@@ -1,0 +1,15 @@
+{
+  "manuscript_items": 34,
+  "mathematical_results": 31,
+  "statuses": {
+    "PARTIAL_CANDIDATE": 16,
+    "DEFINITION_CANDIDATE": 3,
+    "PROOF_CANDIDATE": 4,
+    "OPEN_PARTIAL_SPEC": 6,
+    "OPEN_SPEC": 4,
+    "OPEN_DESIGN": 1
+  },
+  "source_lines": 4751,
+  "kernel_verified": false,
+  "full_formalization": false
+}

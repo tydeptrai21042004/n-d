@@ -1,0 +1,182 @@
+# Multidimensional Hartley Analysis — V11
+
+A Lean 4 development for the manuscript *Multidimensional h-Fourier and h-Hartley transforms and convolution operators on the time scale T_h^d*.
+
+**Status: partial proof candidates and full-paper coverage plan, not a completed formalization.** No Lean compiler or Mathlib checkout was available in the creation environment; no declaration has been kernel-verified here. Compilation/API errors may remain. The `Targets` module states open propositions and does not assert them. No custom axioms or proof placeholders are used. The original manuscript is preserved in `manuscript/source.tex`.
+
+## Run (Linux / WSL / Kaggle)
+
+```bash
+bash scripts/bootstrap.sh   # first setup: pinned toolchain, dependencies, cached oleans
+# after initial setup:
+bash scripts/verify.sh
+```
+
+`lake build` must succeed before proof candidates count as verified. The audit prints dependencies of all implemented theorem candidates; the coverage script checks source labels and explicit placeholders, not proof correctness. First-time setup requires network access, including GitHub; the project does not bundle Mathlib or the Lean toolchain. `lake-manifest.json` is generated on the first dependency resolution. Keep the generated manifest in version control. Lean/Mathlib v4.24.0 was chosen as a reproducible starting pin, not verified in this environment.
+
+## Architecture
+
+- `Algebra`: complex coefficients, involutive mixing, Bracewell identities, generic algebra transport.
+- `Lattice`: indexed lattice, weighted counting/box measures, norms, transforms and inverse integrals.
+- `Convolution`: independent direct series and transported definitions (their equivalence is an open goal).
+- `FrequencyCompression`: additive integer encoding, phase identity and pushforward definition.
+- `Reconstruction`: finite row sharpness, rounding and nested refinement induction, exact rational calculation.
+- `Applications`: Laplacian, symbol, Bessel series, heat/wave kernels and finite transforms.
+- `Targets`: open specifications of major manuscript theorems, **not proofs**. Some specifications capture only portions of compound results; see coverage.csv for missing clauses.
+- `Audit/Axioms.lean`: all implemented theorem candidates audit.
+- `coverage.csv`: all 34 labelled definitions/results, with status and remaining obligations.
+
+## Development order
+
+1. Compile every module and repair API issues. Keep the mathematical definitions unchanged unless a demonstrated mismatch requires a correction.
+2. Establish weighted ℓᵖ normalization, finite-support density, and the torus Fourier orthonormal basis; connect the L² transform with the ℓ¹ series.
+3. Prove interpolation or an appropriate alternative, the exact reflection norms and full operator representation.
+4. Prove eventual integer encoding injectivity, finite pushforward convolution laws, torus convergence, and mixed-norm tensorization. Discharge the dimension invariance and sharp Young targets, including ∞ endpoints.
+5. Establish sharp norm witnesses, strict inequalities, algebra and spectrum, including Wiener invertibility. Reprove cited results where no formal library theorem exists.
+6. Verify Bessel identities, bounded Banach-space ODE solutions and semigroup estimates.
+7. Establish finite periodic orthogonality, all finite sharp transform/inverse constants, sparse sharpness, and closed-loop finite sup-norm formulation.
+8. Replace open specifications by proofs of their exact statements, extend incomplete specs, and audit all manuscript theorem dependencies. Formalize the minimax and midpoint auxiliary claims and remarks where mathematically substantive. Numerical dataset experiments are separate from theorem verification; actual software/float verification is also separate.
+
+Acceptance criteria: all theorem clauses represented and proved; pinned project builds; no `sorryAx` or unauthorized axioms; exact manuscript hypotheses and constants preserved; reproducible results. A green build of V11 alone does not satisfy the full-paper criteria.
+
+## V2 additions (uncompiled candidates)
+
+- `ReflectionTensor`: general reverse-fold inverse, coordinate commutativity, even fixed-point criterion.
+- `EncodingInjectivity`: explicit common bound `2 * digitBound s + 1`, bounded-digit induction; avoids polynomial-root dependencies.
+- `FiniteTransport`: recovery on injective support and finite atomic pair sums for both Hartley products; the bridge to the actual convolution and norm preservation remains open.
+- `WeightedMatrix`: global maximizing row and sign witness, sparse row inequality, midpoint quantization, preservation of previously reconstructed samples.
+- `scripts/audit.py`: audit every declared theorem; only standard Lean axioms permitted; fail closed if output is missing.
+
+V2 has not been compiled: no Lean/Lake in the environment and GitHub DNS unavailable. Source-level changes are not kernel verified. Run `bash scripts/verify.sh` using an existing setup, or `bash scripts/bootstrap.sh` only for initial installation. The exact mathematical specifications are still incomplete; in particular general interpolation, torus convergence, tensorization of norms, and PDE theory remain open.
+
+## V3 additions (uncompiled candidates)
+
+- `FiniteNorms`: weighted finite p-moments, finite p-norm and uniform-bound preservation under injective pushforward; finite weighted l1 endpoint; two-point reflection energy.
+- `FiniteTransforms`: actual trigonometric kernel conversion, finite support series bridge, compression curve identity.
+- `FiniteConvolution`: injective reindexing of arbitrary finite pair kernels, direct Fourier convolution bridge, simultaneous support encoding.
+- `AnalyticReduction`: eventual nonzero frequencies, finite character-moment transfer conditional on each character moment identity, limit and supremum transfer.
+
+These are not complete proofs of the manuscript's general results. V2.1 kernel build/API repair is still blocked: no Lean/Lake and GitHub DNS resolution failed. V3 finite p-norm results are defined using finite real sums; the bridge to the measure-theoretic `seqNorm` is still open. Neither interpolation nor Plancherel nor torus integration has been established. V8's Fourier pair formula is a partial candidate; the direct-series Hartley and mixed pushforward statements and measure-norm equality are still open. All new lemmas are included in the generated audit.
+
+- `OutputCompression`: generic finite signed-pair pushforward and input compression; simultaneous eventual compression for the four output locations of both Hartley convolution products. Direct-series identification is still required.
+
+### V3 validation in creation environment
+
+`python3 scripts/test_finite_math.py` passed 320 finite convolution cases (small Gaussian-integer inputs, dyadic coefficients, exact for these test values). These tests independently check the direct versus atomic formula, finite compression and magnitude preservation; they are not Lean checks. `scripts/verify.sh` exited 2 because Lake is missing. Static coverage and generated dependency audit passed preparation only; no axiom log was produced.
+
+## V4 additions (uncompiled proof candidates)
+
+- `SignedSeries.lean`: explicit signed-location preimages and supported lookup; direct finite Hartley and mixed convolution series agree with the signed-pair product, including the h^d normalization.
+- `FiniteYoungRatio.lean`: output set image equality, counting-moment ratio preservation, coordinate axis embedding and two-way dimension invariance of the finite atomic supremum for arbitrary coefficients. `atomicYoungConstant_dimension` is not yet `Targets.DimensionFreeYoung`: the equivalence to measure-theoretic `K`, arbitrary h, p=∞, and extension to all sequences are open.
+- `FourierAlgebra.lean`: phase/kernel additivity, elementary kernel bound, finite character pair-sum Fourier factorization and finite-to-tsum counting-moment bridge. Fourier orthogonality, completeness, Plancherel and interpolation remain open.
+
+All statements above are source candidates, not kernel-checked results. The finite ratios use arbitrary functions evaluated only on finite sets; no claim is made about arbitrary non-finitely-supported sequences. The manuscript and original target definitions are unchanged.
+
+V4 retains the priority of V2.1: a successful Lean build and axiom audit are required before any proof is marked verified. The audit covers all declared theorem candidates, but does not imply all paper theorems are proved.
+
+### V4 validation in creation environment
+
+- `test_v4_math.py`: 360 finite signed-product cases passed (including an arbitrary complex coefficient system).
+- `test_finite_math.py`: 320 previous regression cases passed.
+- Static coverage: 31 results and 3 definitions tracked; 1,840 Lean source lines; 116 theorem candidates listed in the generated audit.
+- Shell script syntax checks passed. `verify.sh` exited 2 because Lake is not installed; no Lean build or kernel audit was performed. GitHub DNS was also unavailable when checked.
+
+## V5 additions (uncompiled candidates)
+
+- `CountingNorms`: actual `eLpNorm` formulas for counting and positively weighted lattice measures, finite-support moment bridge in ENNReal, and injective compression for every nonzero exponent including infinity. This is the measure-theoretic bridge that was missing in V4; the general weighted embedding inequality is not yet proved.
+- `SummableTransforms`: absolute summability and pointwise Fourier bound on norm-summable inputs, Hartley kernel bound, absolute Hartley summability, series conversion and reflection reindexing, and candidate for the actual joint operator representation on absolutely summable inputs. MemLp identification, uniform convergence, and the separable transform are still open.
+- `MeasureYoung`: exact counting-norm ratios on supported inputs, compression and reverse embedding, and identification with `Targets.K` for the original Hartley and mixed direct series at h=1. The two dimension-invariance candidates `K_H_dimension_one` and `K_HF_dimension_one` include infinite exponents. This is NOT full `Targets.DimensionFreeYoung`: scaling for arbitrary h, full-space extension and verification are still open.
+
+The new manuscript upload matched the previous source exactly. Lean/Lake remain unavailable locally and GitHub name resolution failed. Mathlib documentation was consulted for API design, but the installed/pinned v4.24.0 signatures could not be tested. No new proof is certified. Run `scripts/bootstrap.sh` on an internet-enabled machine and use its log for API repairs. Coverage and audit do not count open target definitions as proofs. No changes were made to the paper.
+
+## V6 additions (uncompiled proof candidates)
+
+- `YoungScaling`: weighted `eLpNorm` scaling, complex scalar homogeneity, direct convolution scaling, cancellation in extended-real norm ratios, and the finite-support `Targets.K` dimension equality at arbitrary positive h. `Targets.KFull` equality is still open.
+- `EvenConvolution`: absolute convergence for summable first factor and bounded second factor, reflection reindexing and cancellation of the direct Hartley convolution series.
+- `SequenceEmbedding`: counting-coordinate bounds, general counting p-to-q inequality, weighted inequality, and weighted `MemLp` to summable bridge; applications to the joint Hartley representation and even kernel lemma. The equality characterization and sharpness of the embedding remain open.
+- Reviewed selected API signatures using the pinned Mathlib v4.24.0 source (not a compiler check). Simplified two earlier `CountingNorms` proof scripts.
+
+V6 still needs compilation and API repair. No claims of completed kernel verification are made. General Young inequality, infinite-input sharp constant extension, Fourier orthogonality/Plancherel, interpolation, and the later analytical/application theorems remain open.
+
+
+## V7 additions (uncompiled proof candidates)
+
+- `YoungConvergence`: invariance of counting norms under bijections, admissible exponents imply the required conjugate embedding, and absolute summability by Mathlib Hölder (`MemLp.mul'`) after each of the four signed affine reindexings.
+- `YoungExtension`: finite support cutoffs and norm monotonicity; positive and finite norms of nonzero finitely supported inputs; finite-output norm limit principle (including infinity); explicit finite preimage support construction, convergence of the cutoff convolution, all-domain signed-series identities, and the equality `KFull = K` for the actual Fourier, Hartley and mixed signed convolutions.
+- `dimensionFreeYoung_candidate : Targets.DimensionFreeYoung` is a full-statement proof candidate for the finite and full-space sharp-constant identities of the manuscript. It depends on the V5/V6 actual measure-norm compression and scaling proofs and the new convergence proofs, not on postulated density at infinity or on the target itself. Since constants are defined in ENNReal, finiteness and the numerical Young upper bounds remain separate open obligations.
+- Added GitHub Actions workflow `.github/workflows/verify.yml` to run the pinned Lean build and axiom audit on an internet-enabled runner; the workflow has not yet been executed. Download its diagnostics artifact even on failure.
+
+### V7 mathematical strategy
+
+For finite output set T and finite first-input set S, retain second-input indices `needed S T = {preimage(j,x,z) | j in Fin 4, x in S, z in T}`. On T the finite-input convolution is exactly the partial sum over S. Both input norms are bounded by their original norms. For admissible exponents Hölder supplies convergence as S increases. Finite output moments inherit the uniform bound by continuity and the full counting norm is recovered by the supremum over finite output sets; at infinity use individual coordinates. This gives the full-space reduction without assuming finite-support density in the sup norm.
+
+### V7 validation
+
+- 720 new output-local cutoff cases (480 random finite examples and 240 constant infinite-second-input cases). Finite dyadic complex sum identities are exact in these tests; norm comparisons use floating-point tolerance. All passed. Previous 680 regression cases also passed. These tests are not formal verification.
+- Static coverage: 31 mathematical results and 3 definitions; 2 full-statement proof candidates, 13 partial candidates, 7 open specifications, 8 open partial specifications, 1 open design. 186 theorem declarations included in the generated audit. 2,976 Lean source lines (including entry module). No explicit proof placeholders/custom axioms detected by the static scanner.
+- Selected Mathlib v4.24.0 API signatures checked against source: `MemLp.mul'`, `ENNReal.HolderTriple`, `ENNReal.div_le_iff`, `ENNReal.le_div_iff_mul_le`, `ENNReal.continuous_rpow_const`, `ENNReal.rpow_inv_le_iff`. No actual elaboration or compilation test was possible.
+- `scripts/verify.sh` exited 2 because Lake is unavailable. No kernel axiom log was produced. The complete project is not self-contained offline.
+
+Priority remains compiling the entire codebase, then proving the sharp Fourier Young bound (including finiteness), interpolation, orthogonality/Plancherel, and the remaining manuscript results. No changes to the original manuscript or the definitions of K/KFull were made.
+
+## V8 — Direct Young inequality via weighted AM–GM
+
+New modules:
+
+- `Hartley/YoungAMGM.lean`: a normalized three-factor Hölder argument from Mathlib's `Real.geom_mean_le_arith_mean3_weighted` (signature inspected at v4.24.0), a zero-overlap-safe power splitting argument, finite row/matrix bounds, injective mass reindexing, and `finite_complex_young_normalized` for actual finite complex convolution sums. For finite admissible positive real exponents, set α=1/p−1/r, β=1/q−1/r, γ=1/r. Normalize A(x)=|f(x)|^p/M and B(y)=|g(y)|^q/N. On an output row z of positive overlap c(z)=Σ A(x)B(z−x), apply weighted AM–GM to A(x), B(z−x), A(x)B(z−x)/c(z), then sum. This gives normalized convolution amplitude ≤ c(z)^γ. Zero-overlap rows are handled separately. Summation over z gives the finite normalized r-moment bound since Σ c(z) ≤ 1. No interpolation theorem is assumed. The complex finite-sum theorem has positive input moments and explicitly assumes p≤r and q≤r (these follow from the admissibility relation for the manuscript exponents).
+- `Hartley/YoungWitness.lean`: unit point mass counting norm for every nonzero extended exponent, direct-series convolution of two unit point masses, and `K_F_lower_one` / `KFull_F_lower_one` for the actual manuscript definitions and every positive lattice spacing, using V6 scaling and V7 extension.
+
+**What remains:** the normalized finite complex moment upper bound is not yet connected to the actual `eLpNorm` and `Targets.K` definitions. Zero-input cases, the separate r=∞ upper bound, the actual weighted full-space Fourier Young inequality, and Fourier factorization are open. Consequently finite-valued Hartley Young constants and their sharp endpoint upper bounds are also open. Riesz–Thorin remains open for the transform theory. No additional complete manuscript theorem is claimed.
+
+V8 validation: 609 new numerical cases (525 finite complex Young cases and 84 point-witness scaling cases) pass. The zero-overlap output and the finite p=1 or q=1 cases are included. 1,400 earlier regression cases pass. Total 2,009 cases; these are sanity checks, not kernel proofs. 3,290 Lean source lines and 199 audited theorem candidates; 31 mathematical results and 3 labelled definitions tracked. `scripts/verify.sh` exits 2 because Lake is not installed. No compiler or kernel audit success is claimed. The original manuscript is unchanged. The GitHub workflow now also runs the V8 regression script.
+
+Priority 0 remains a real pinned Lean build and API repair. Next bridge finite moments to counting `eLpNorm`, complete the r=∞ bound, apply scaling and V7 finite-output extension to the actual `Targets.FourierYoung` inequality, and then prove the uniform Hartley/Hartley–Fourier bound of 2. Do not assume the desired bound as an axiom.
+
+
+## V9 — Sharp Fourier Young norm and finite Hartley constants
+
+Current additions (uncompiled):
+
+- `YoungSharp`: explicit finite real moment to counting-measure `eLpNorm` bridge; support sumset and normalized-to-unnormalized norm conversion; admissibility implies both inputs finite when output is finite; direct finite-exponent inequality from V8; separate extended Hölder proof for infinite output, including the (1,∞,∞) and (∞,1,∞) endpoints. `K_F_eq_one`, `KFull_F_eq_one`, `fourier_young_bound`, `fourierYoung_candidate : Targets.FourierYoung` combine this with V6 scaling and V7 finite-output extension. Zero inputs in the full-domain inequality are handled by V7. The Fourier factorization clause of the manuscript's proposition remains open, so the coverage row is still partial.
+- `HartleyYoungBound`: both direct signed-series products expanded into four ordinary Fourier convolutions of reflected inputs, with coefficients of modulus 1/2. Reflection norm preservation plus triangle inequality yields `hartley_young_two` and `KFull_H_HF_le_two`. These are proof candidates for finiteness of the original constants, not sharpness of 2 at every exponent. Sharper interpolation-dependent bounds and endpoint witnesses remain open.
+- `test_v9_math.py`: weighted finite examples and reflected expansions across all listed exponents, including zero inputs and infinity. Independent numerical tests, not Lean proofs.
+
+The original manuscript and target definitions are unchanged. Selected API signatures were inspected in Mathlib v4.24.0 (`CompareExp.lean`, `TriangleInequality.lean`, `Holder.lean`, `Pow/NNReal.lean`); the source has not been elaborated. Priority 0 is still compiling the whole repository. Next: Fourier factorization, endpoint sharpness, uniform transform convergence, orthogonality and Plancherel. Do not claim full manuscript formalization or a successful kernel audit from static checks.
+
+V9 validation in creation environment: 1,944 new numerical cases plus 2,009 previous cases all passed (3,953 total); observed maximum finite test ratios were 1, 2 and 2 respectively for Fourier, Hartley and mixed convolutions. Static audit generated for 221 theorem candidates; 3,726 Lean source lines; 31 manuscript mathematical results and 3 definitions tracked. The coverage status counts remain unchanged because Fourier factorization and other compound clauses are still open. `scripts/verify.sh` exited 2 before compilation (Lake missing). Shell syntax checked. The `results/` directory contains only local static/build status diagnostics, not a successful kernel log.
+
+## V10 — Fourier factorization and sharp infinite endpoint
+
+New modules (proof candidates, not compiled):
+
+- `SeriesFactorization`: absolute summability of products on a product index type; explicit bijection `(z,m) ↔ (m,z−m)`; character convolution factorization; the actual weighted Fourier convolution theorem; commutativity, normalized delta identity and l1 closure; inverse joint conversion, Bracewell product and even-kernel transform formula. `fourierYoung_with_factorization_candidate` includes the norm bound, sharpness, membership, absolute convergence and factorization. `evenKernel_with_transform_candidate` combines the direct equalities with the transform clause. Associativity, Fourier inversion and injectivity, and the full Banach algebra structure still need proofs.
+- `SharpEndpointWitness`: four-point finite extremizers for both direct convolutions at `(1,∞,∞)`, with exact counting supremum norm, explicit output value 2, sharp constant upper/lower comparison and arbitrary-h scaling. These are only two of the sharp endpoint cases in the paper. The constant-axis input is an equally valid alternative to the paper's first-coordinate witness.
+- `test_v10_math.py`: 1,386 additional independent regression checks, including weighted Fourier and Bracewell identities, even kernel product, normalized delta, commutativity and sharp endpoint witnesses, in dimensions 1–3. All pass; previous 3,953 checks also pass (5,339 total). These are finite numerical checks, not kernel proofs.
+
+Static coverage: 31 mathematical results and 3 labelled definitions, with 4 full-statement proof candidates, 13 partial candidates, 7 open specifications, 6 open partial specifications and 1 open design. There are 4,078 Lean source lines and 248 audited theorem candidates. The original manuscript and target definitions remain unchanged. The build script exited with status 2 before any compilation because Lake is missing; GitHub DNS resolution failed locally. Selected API signatures for Fubini and nonnegative product summability were checked in Mathlib v4.24.0 source (`Topology/Algebra/InfiniteSum/Constructions.lean`, `Ring.lean`, `Real.lean`). No successful kernel verification is claimed. The GitHub workflow includes the new numerical tests.
+
+Next priority: obtain a real pinned Lean build and repair API/proof errors; then prove Fourier associativity, uniform convergence, continuity, orthogonality and Plancherel, the remaining sharp endpoints, and separable operator representation. All remaining manuscript coverage obligations are tracked in coverage.csv.
+
+## V11 — Convolution associativity, uniform series and normalized-torus Plancherel
+
+New proof candidates (not compiled):
+
+- `UniformTransforms`: summable uniform majorants for the actual weighted Fourier series; continuity of the joint and separable Hartley transforms; separable kernel bound `(sqrt 2)^d`; exact weighted l1 norm formula; `fourierBasic_candidate` for the existing partial target; physical coordinate period `2π/h`. Separation of variables and the box-measure orthogonality clause remain open.
+- `SeriesAssociativity`: absolute double summability, explicit bijective reindexing, weighted convolution associativity, complete `Targets.FourierAlgebraLaws` candidate, complex mass multiplicativity. Banach algebra completeness, positivity equality and Fourier inversion/injectivity remain open.
+- `TorusBasis`: normalized Haar probability measure on the quotient unit torus, Mathlib's actual multidimensional Fourier Hilbert basis, coefficient/synthesis isometric equivalence, L2 series and Parseval. The change of variables to the manuscript's `freqMeasure d h`, negative-frequency convention and weighted lattice identification are still open. This is not a proof of `Targets.FourierL2`.
+- `test_v11_math.py`: 1,332 new finite mathematical checks for associativity, mass, coordinate periods, bounds and alias-free finite Parseval. Together with 5,339 prior checks, 6,671 passed. These tests do not establish kernel correctness.
+
+Pinned Mathlib source inspected: `Mathlib/Analysis/Normed/Group/FunctionSeries.lean`, `Mathlib/Analysis/Fourier/AddCircleMulti.lean`, and `Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean` at tag v4.24.0. The theorem candidates have not been elaborated. Static coverage: 4,371 Lean source lines, 274 theorem candidates, 31 mathematical results (4 full-statement candidates, 14 partial candidates, 6 open specs, 6 open partial specs, 1 open design), 3 labelled definitions. The local verification script exits 2 before compilation because Lake is unavailable. No complete manuscript theorem is newly claimed. The GitHub Actions workflow runs all regression scripts before the actual Lean build.
+
+Next: obtain a real build and fix all errors; prove the weighted quotient-torus/frequency-box measure bridge and identify Fourier synthesis with the manuscript's negative-exponential series; then derive Hartley L2 inversion and develop the remaining interpolation and torus compression results.
+
+## V12 — Separable operator representation and exact reflection energy
+
+New proof candidates (not compiled):
+
+- `SeparableOperator`: bounded hybrid kernels with Fourier factors on the unprocessed coordinates and cas factors on the processed coordinates. Absolute summability and involution reindexing transfer each reflection mixture from the coefficients to the kernel. Induction along the actual coordinate list yields `sep_operator_l1` and the combined `operatorRepresentation_candidate : Targets.OperatorRepresentation`, covering both actual weighted l1 series identities.
+- `ReflectionEnergy`: sum the exact two-point energy identity over an involution, reindex and cancel the finite positive factor two in ENNReal. The resulting nonnegative-sum equality yields weighted `eLpNorm` preservation at p=2 for phi, phiInv, tensorPhi, tensorPhiInv, including their original l2 domain membership. This is the sequence-side isometry, not a full proof of Fourier/Hartley Plancherel on the frequency box.
+- `SeparableConvolution`: absolute summability and weighted l1 closure for both reflection operators and inverses, separable convolution closure and factorization, and physical-frequency scaling for all three actual transforms. The measure substitution and sharp norm scaling are still open.
+- `test_v12_math.py`: 2,016 additional finite numerical checks of operator representations, energy, inversion, separable factorization and pointwise scaling across dimensions 1–4 and positive spacings 0.25, 1, 2. All pass. The previous 6,671 numerical checks also pass. Numerical checks are not Lean proofs.
+
+The original manuscript and existing mathematical targets are unchanged. Selected pinned Mathlib v4.24.0 signatures were checked in `Algebra/BigOperators/Group/Finset/Basic.lean`, `Analysis/Complex/Norm.lean`, `Topology/Instances/ENNReal/Lemmas.lean`, and `Data/ENNReal/Operations.lean`. Local `scripts/verify.sh` exits 2 before compilation (Lake missing). No theorem is newly claimed kernel-verified. Four manuscript full-statement candidates remain, with 16 partial candidates, 4 open specifications, 6 open partial specifications and 1 open design. Priority 0 remains a genuine Lean build and repair. Next mathematical priorities: weighted box/torus measure identification, Fourier and Hartley L2 synthesis/inversion, all-exponent reflection norms, and the remaining joint/mixed convolution factorization clauses.

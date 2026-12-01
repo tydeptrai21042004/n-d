@@ -1,0 +1,1908 @@
+% Springer Nature journal template, compatible with pdfLaTeX.
+% Overleaf: Menu > Compiler > pdfLaTeX.
+\documentclass[sn-mathphys-num,pdflatex]{sn-jnl}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{placeins} % Keep figures with their theoretical results.
+% hyperref is loaded by sn-jnl.cls.
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=2em
+\numberwithin{equation}{section}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{thmstylethree}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\proofname}{Proof}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\T}{\mathbb T_h^d}
+\newcommand{\lp}[1]{\ell^{#1}(\mathbb T_h^d)}
+\newcommand{\Lp}[1]{L^{#1}(\Omega_h)}
+\newcommand{\cOO}{c_{00}(\mathbb T_h^d)}
+\newcommand{\cas}{\mathrm{cas}}
+\newcommand{\Ht}{H_d^{\otimes}}
+\newcommand{\Po}{\Phi_d^{\otimes}}
+\newcommand{\cF}{\mathbin{\underset{F}{\ast}}}
+\newcommand{\cH}{\mathbin{\underset{H}{\ast}}}
+\newcommand{\cHF}{\mathbin{\underset{HF}{\ast}}}
+\newcommand{\cHt}{\mathbin{\underset{H_d^{\otimes}}{\ast}}}
+\newcommand{\avg}[1]{\big\langle #1\big\rangle}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+
+\title[Multidimensional $h$-Fourier and $h$-Hartley transforms]
+{Multidimensional $h$-Fourier and $h$-Hartley transforms
+and convolution operators on the time scale
+$\mathbb T_h^d$}
+
+\author*[1]{\fnm{Tran Kim} \sur{Huong}}
+\email{Huong.TK220024D@sis.hust.edu.vn}
+
+\affil[1]{\enspace
+Faculty of Mathematics and Informatics,
+Hanoi University of Science and Technology,
+Hanoi, Vietnam}
+
+\abstract{
+We study the joint-phase and separable $h$-Hartley transforms
+on $\T=(h\Z)^d$. Frequency compression and tensorization give
+$C_p(H_d;d,h)=C_p(H)$ and $C_p(\Ht;d,h)=C_p(H)^d$ for $1\le p\le2$.
+For $d\ge2$ and $p<2$, the latter norm is strictly larger.
+An explicit improved lower bound is obtained at $p=4/3$.
+The optimal Young constants for the joint-phase Hartley and
+Hartley--Fourier convolutions are independent of dimension;
+sharp constants are obtained at selected endpoint exponents. Applications include discrete heat and wave
+equations and error-bounded compression of three-dimensional
+scientific data using sharp finite-periodic reconstruction estimates.
+}
+
+\keywords{
+$h$-Fourier transform;
+$h$-Hartley transform;
+convolution operators;
+Young-type inequalities;
+Hausdorff--Young-type inequalities;
+sharp constants;
+difference equations;
+error-bounded compression
+}
+
+\pacs[Mathematics Subject Classification (2020)]
+{42A38, 42B10, 44A35, 26D10, 39A12, 39A14}
+
+\begin{document}
+\maketitle
+\section{Introduction}\label{sec:introduction}
+
+\subsection{Background}
+
+Sharp Young and Hausdorff--Young inequalities depend on the
+structure of the underlying group; see
+\cite{SteinWeiss,Beckner,BrascampLieb,Fournier}.
+Fourier analysis on time scales and the one-dimensional
+$h$-Hartley transform were studied in \cite{Hilger,Marks,HuongThao}.
+The algebraic structure and applications of the $h$-Hartley convolution
+on $\mathbb T_h=h\Z$ were investigated in \cite{HuongAlgebraic2026};
+mixed Young-type bounds, spectral representations and stability of
+coupled convolution systems were obtained in \cite{HuongTySMJ2026}.
+
+Unlike the Fourier kernel, the Hartley kernel $\cas\theta:=\cos\theta+\sin\theta$
+does not factor over the coordinates. In general, for $d\ge2$,
+\[
+\cas\Big(\sum_{j=1}^d\theta_j\Big)\ne\prod_{j=1}^d\cas\theta_j.
+\]
+The corresponding joint-phase and separable transforms have been
+considered in two dimensions \cite{BracewellEtAl,WatsonPoirson}.
+We examine the dependence of their optimal transform and convolution
+constants on dimension.
+On $\T=(h\Z)^d$, for $1\le p\le2$ and
+$p_1,q_1,r_1\in[1,\infty]$ satisfying
+$1/p_1+1/q_1=1+1/r_1$, the principal identities
+for the operator norms and optimal Young constants are
+\[
+\begin{gathered}
+C_p(H_d;d,h)=C_p(H),\qquad C_p(\Ht;d,h)=C_p(H)^d,\\
+K_{H,d}(p_1,q_1,r_1)=K_{H,1}(p_1,q_1,r_1),\qquad
+K_{HF,d}(p_1,q_1,r_1)=K_{HF,1}(p_1,q_1,r_1).
+\end{gathered}
+\]
+For $d\ge2$ and $1\le p<2$,
+\[
+\frac{C_p(\Ht;d,h)}{C_p(H_d;d,h)}=C_p(H)^{d-1}>1.
+\]
+The analysis also yields an explicit lower bound at $p=4/3$ and sharp Young constants at selected endpoint triples.
+
+\subsection{Preliminary results}
+
+Let $d\ge1$ be an integer and $h>0$.
+We consider the $d$-dimensional time scale
+$\T:=(h\Z)^d=\{nh:\ n\in\Z^d\}$.
+For $n\in\Z^d$ and $y\in\R^d$, set
+$nh\cdot y:=h\sum_{j=1}^dn_jy_j$ and
+$|n|_\infty:=\max_j|n_j|$.
+The vectors $e_1,\dots,e_d$ denote the standard
+basis of $\Z^d$.
+
+For $f:\T\to\C$, define
+\[
+\begin{aligned}
+\|f\|_{\lp p}&:=\Big(h^d\sum_{n\in\Z^d}|f(nh)|^p\Big)^{1/p},
+&& 1\le p<\infty,\\
+\|f\|_{\lp\infty}&:=\sup_{n\in\Z^d}|f(nh)|.
+\end{aligned}
+\]
+The inner product on $\lp2$ is given by
+\[
+\langle f,g\rangle_{\lp2}
+:=h^d\sum_{n\in\Z^d}f(nh)\overline{g(nh)}.
+\]
+Let $\cOO$ denote the space of finitely supported
+sequences. It is dense in $\lp p$ for $p<\infty$.
+
+Set $\Omega_h:=\big[-\frac\pi h,\frac\pi h\big]^d$.
+Functions that are $\frac{2\pi}h$-periodic
+in each coordinate are identified with their
+restrictions to $\Omega_h$.
+Define
+\begin{equation}\label{eq:Lp}
+\begin{aligned}
+\|G\|_{\Lp p}&:=\Big(\frac1{(2\pi)^d}\int_{\Omega_h}|G(y)|^pdy\Big)^{1/p},
+&& 1\le p<\infty,\\
+\|G\|_{\Lp\infty}&:=\esssup_{\Omega_h}|G|.
+\end{aligned}
+\end{equation}
+The inner product on $\Lp2$ is
+$\langle G,K\rangle_{\Lp2}
+:=(2\pi)^{-d}\int_{\Omega_h}G\overline K\,dy$.
+
+For $p\in[1,\infty]$, let $p'\in[1,\infty]$
+be its conjugate exponent, defined by
+$1/p+1/p'=1$, with $1/\infty:=0$.
+
+On the frequency torus
+$\mathbb T_{\mathrm{freq}}^d=(\R/2\pi\Z)^d$ (with $\mathbb T_{\mathrm{freq}}=\R/2\pi\Z$),
+integration is taken with respect to the
+normalized Haar probability measure
+$d\mu_d=(2\pi)^{-d}d\vartheta$.
+The measure $(2\pi)^{-d}dy$ on $\Omega_h$ has total mass $h^{-d}$.
+
+For $m,n\in\Z^d$, define the normalized
+point mass by
+\[
+\delta_m(nh):=h^{-d}\mathbf 1_{\{m\}}(n),
+\qquad m,n\in\Z^d,
+\qquad\|\delta_m\|_{\lp p}=h^{-d/p'}.
+\]
+The reflection operators
+$(Rf)(nh):=f(-nh)$ and
+$(R_jf)(nh):=f\big((n-2n_je_j)h\big)$,
+where $R_j$ reverses the sign of the
+$j$th coordinate, are isometries on every $\lp p$.
+Moreover, $R^2=R_j^2=I$, and the operators
+$R_j$ commute pairwise.
+
+\begin{lemma}[Embedding inequality]\label{lem:embedding}
+For $1\le p\le q\le\infty$,
+\begin{equation}\label{eq:embedding}
+\|f\|_{\lp q}\le h^{-d\left(\frac1p-\frac1q\right)}
+\|f\|_{\lp p},\qquad f\in\lp p.
+\end{equation}
+The constant is sharp.
+If $p<q$ and $f\ne0$, equality holds
+if and only if
+$f=c\,\delta_m$
+for some $c\ne0$ and $m\in\Z^d$.
+\end{lemma}
+
+\begin{proof}
+For $p<q<\infty$,
+\[
+\|f\|_{\lp q}^{q}\le \|f\|_{\lp\infty}^{q-p}\|f\|_{\lp p}^{p}
+\le h^{-d(q-p)/p}\|f\|_{\lp p}^{q},
+\]
+using $\|f\|_{\lp\infty}\le h^{-d/p}\|f\|_{\lp p}$, which also gives the case $q=\infty$. For $p<q$ and $f\ne0$, equality requires saturation of the latter bound. Since a nonzero $\ell^p$ sequence ($p<\infty$) attains its supremum, this occurs precisely when its support consists of a single point. Such sequences establish sharpness.
+\end{proof}
+
+For $f\in\lp1$, define the $h$-Fourier transform on $\T$ by
+\begin{equation}\label{eq:F}
+(Ff)(y):=h^d\sum_{n\in\Z^d}
+f(nh)e^{-i\,nh\cdot y},\qquad y\in\R^d.
+\end{equation}
+When $d=1$, this reduces to the
+one-dimensional $h$-Fourier transform
+considered in \cite{Hilger}.
+
+\begin{proposition}\label{prop:F-basic}
+Let $f\in\lp1$. Then the following
+properties hold:
+\begin{enumerate}[label=(\roman*)]
+
+\item
+The series in \eqref{eq:F} converges
+absolutely and uniformly on $\R^d$.
+The function $Ff$ is continuous,
+$\frac{2\pi}h$-periodic in each coordinate,
+and satisfies
+$\max_{\R^d}|Ff|\le\|f\|_{\lp1}$.
+
+\item
+(Separation of variables)
+If $f(nh)=\prod_{j=1}^df_j(n_jh)$
+with $f_j\in \ell^1(\mathbb T_h)$, then
+$\|f\|_{\lp1}
+=\prod_{j=1}^d\|f_j\|_{\ell^1(\mathbb T_h)}$
+and
+$(Ff)(y)=\prod_{j=1}^d(Ff_j)(y_j)$.
+
+\item
+For $n,m\in\Z^d$,
+\begin{equation}\label{eq:orth}
+\frac1{(2\pi)^d}
+\int_{\Omega_h}e^{i(n-m)h\cdot y}\,dy
+=h^{-d}\delta_{n,m},
+\end{equation}
+and the family
+$\{h^{d/2}e^{i\,nh\cdot y}\}_{n\in\Z^d}$
+forms an orthonormal basis of $\Lp2$.
+
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) follows from the Weierstrass $M$-test and $|e^{-inh\cdot y}|=1$; (ii) follows from Fubini--Tonelli. For (iii),
+\[
+\frac1{(2\pi)^d}\int_{\Omega_h}e^{i(n-m)h\cdot y}\,dy
+=\prod_{j=1}^d\frac1{2\pi}\int_{-\pi/h}^{\pi/h}e^{i(n_j-m_j)hy_j}\,dy_j
+=h^{-d}\delta_{n,m}.
+\]
+Completeness follows from the density of trigonometric polynomials in $C((\R/(2\pi h^{-1}\Z))^d)$ and hence in $\Lp2$ \cite[Theorem~4.51 and Proposition~7.9]{Folland}.
+\end{proof}
+
+\begin{proposition}[Plancherel theorem and Fourier inversion]
+\label{thm:plancherel-F}
+For $f\in\lp2$, define
+\[
+S_Nf(y):=h^d\sum_{\substack{n\in\Z^d\\|n|_\infty\le N}}
+f(nh)e^{-i\,nh\cdot y}.
+\]
+As $N\to\infty$, the partial sums converge
+in $\Lp2$.
+Their limit, still denoted by $Ff$,
+agrees almost everywhere with \eqref{eq:F}
+whenever $f\in\lp1\cap\lp2$.
+
+The operator $F:\lp2\to\Lp2$ is unitary.
+In particular,
+\begin{equation}\label{eq:parseval-F}
+\frac1{(2\pi)^d}\int_{\Omega_h}
+(Ff)(y)\overline{(Fg)(y)}\,dy
+=h^d\sum_{n\in\Z^d}
+f(nh)\overline{g(nh)},
+\qquad f,g\in\lp2,
+\end{equation}
+and, for every $G\in\Lp2$ and $n\in\Z^d$,
+\begin{equation}\label{eq:F-inverse}
+(F^{-1}G)(nh)=(F^*G)(nh)
+=\frac1{(2\pi)^d}
+\int_{\Omega_h}G(y)e^{i\,nh\cdot y}\,dy.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+With $E_n(y)=h^{d/2}e^{inh\cdot y}$, Proposition~\ref{prop:F-basic}(iii) gives the orthonormal expansion
+\[
+S_Nf=\sum_{\substack{n\in\Z^d\\|n|_\infty\le N}}h^{d/2}f(nh)E_{-n}.
+\]
+Parseval's identity and completeness yield convergence in $\Lp2$, \eqref{eq:parseval-F}, and surjectivity. For $f\in\lp1\cap\lp2$, the uniform convergence in Proposition~\ref{prop:F-basic}(i) identifies the limit with \eqref{eq:F}. Taking the coefficient of $G$ with respect to $E_{-n}$ gives \eqref{eq:F-inverse}.
+\end{proof}
+
+\begin{remark}\label{rem:F-l2}
+The Fourier series converges in $\Lp2$ along any increasing finite exhaustion of $\Z^d$.
+\end{remark}
+
+\section{Main theoretical results}\label{sec:main-results}
+
+\subsection{Discrete Laplacian and $h$-Fourier convolution}\label{subsec:fourier-theory}
+
+The discrete Laplacian on $\T$ is defined by
+\[
+(\Delta_hu)(nh):=\frac1{h^2}\sum_{j=1}^d\Big[u(nh+he_j)+u(nh-he_j)-2u(nh)\Big].
+\]
+Since the shift operators $\tau_j^{\pm}u(nh):=u(nh\pm he_j)$ are isometries on $\lp p$, the triangle inequality yields
+\begin{equation}\label{eq:laplace-lp}
+\|\Delta_h\|_{\lp p\to\lp p}\le\frac{4d}{h^2},\qquad 1\le p\le\infty.
+\end{equation}
+
+\begin{proposition}\label{thm:symbol}
+Let $\omega_h(y):=\frac4{h^2}\sum_{j=1}^d\sin^2\big(\frac{hy_j}2\big)$. For $u\in\lp2$,
+\begin{equation}\label{eq:symbol}
+F(\Delta_hu)=-\omega_h\,Fu\quad\text{a.e. on }\Omega_h,\qquad\text{equivalently}\quad -\Delta_h=F^{-1}M_{\omega_h}F,
+\end{equation}
+where $M_\varphi$ denotes the multiplication operator with symbol $\varphi$. Consequently:
+\begin{enumerate}[label=(\roman*)]
+\item $-\Delta_h$ is a nonnegative self-adjoint operator on $\lp2$, and
+\[
+\begin{gathered}
+\langle-\Delta_hu,u\rangle_{\lp2}=h^{d-2}\sum_{j=1}^d\sum_{n\in\Z^d}\big|u(nh+he_j)-u(nh)\big|^2,\\
+\sigma(-\Delta_h)=\Big[0,\frac{4d}{h^2}\Big],\qquad\|\Delta_h\|_{\lp2\to\lp2}=\frac{4d}{h^2}.
+\end{gathered}
+\]
+\item For $t\ge0$, $e^{t\Delta_h}:=\sum_{k=0}^{\infty}\frac{t^k\Delta_h^k}{k!}=F^{-1}M_{e^{-t\omega_h}}F$ defines a uniformly continuous contraction semigroup with generator $\Delta_h$, and $e^{-4dt/h^2}\|u\|_{\lp2}\le\|e^{t\Delta_h}u\|_{\lp2}\le\|u\|_{\lp2}$.
+\item For every $h>0$ and $y\in\R^d$,
+\[
+\omega_h(y)=|y|^2-\frac{h^2}{12}\sum_{j=1}^dy_j^4+r_h(y),\qquad |r_h(y)|\le\frac{h^4}{360}\sum_{j=1}^dy_j^6\le\frac{h^4}{360}|y|^6.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The identity $F(\tau_j^\pm u)=e^{\pm ihy_j}Fu$ holds on $\cOO$ and extends to $\lp2$ by density. Thus
+\[
+ F(\Delta_hu)=h^{-2}\sum_{j=1}^d(e^{ihy_j}+e^{-ihy_j}-2)Fu=-\omega_h Fu.
+\]
+The real nonnegative multiplier $\omega_h$ gives self-adjointness and nonnegativity. Since $(\tau_j^+)^*=\tau_j^-$,
+\[
+\begin{aligned}
+\langle-\Delta_hu,u\rangle_{\lp2}
+&=h^{-2}\sum_{j=1}^d\|(\tau_j^+-I)u\|_{\lp2}^2\\
+&=h^{d-2}\sum_{j=1}^d\sum_{n\in\Z^d}|u(nh+he_j)-u(nh)|^2.
+\end{aligned}
+\]
+By the spectral characterization of multiplication operators,
+\[
+\sigma(-\Delta_h)=\operatorname{ess\,ran}\omega_h
+=\omega_h(\Omega_h)=[0,4d/h^2],
+\]
+where continuity and the values at $0$ and $(\pi/h,\ldots,\pi/h)$ give the range. The norm follows by self-adjointness.
+
+Since $\Delta_h$ is bounded, the operator exponential defines a uniformly continuous semigroup with generator $\Delta_h$. By \eqref{eq:symbol},
+\[
+ e^{t\Delta_h}=F^{-1}M_{e^{-t\omega_h}}F,
+ \qquad e^{-4dt/h^2}\le e^{-t\omega_h}\le1,
+\]
+which gives the asserted bounds. Finally, Taylor's theorem gives
+$|\sin^2s-s^2+s^4/3|\le 2|s|^6/45$; substitute $s=hy_j/2$ and sum over $j$.
+\end{proof}
+
+\begin{remark}\label{rem:aniso}
+For $d\ge2$, the nonradial quartic correction $\sum_{j=1}^dy_j^4$ gives lattice anisotropy at order $h^2$. The expansion is uniform on fixed bounded frequency sets, not on the expanding domain $\Omega_h$.
+\end{remark}
+
+\begin{definition}\label{def:convF}
+The $h$-Fourier convolution of $f$ and $g$ is defined by
+\begin{equation}\label{eq:convF}
+(f\cF g)(nh):=h^d\sum_{m\in\Z^d}f(mh)g((n-m)h),\qquad n\in\Z^d,
+\end{equation}
+whenever the series converges absolutely for every $n$.
+\end{definition}
+
+\begin{proposition}[Young's inequality for Fourier convolution]\label{thm:young}
+Let $p,q,r\in[1,\infty]$ satisfy $\frac1p+\frac1q=1+\frac1r$, with $f\in\lp p$ and $g\in\lp q$. Then the series in \eqref{eq:convF} converges absolutely for every $n$, $f\cF g\in\lp r$, and
+\begin{equation}\label{eq:young}
+\|f\cF g\|_{\lp r}\le\|f\|_{\lp p}\|g\|_{\lp q}.
+\end{equation}
+The constant $1$ is sharp for all admissible $p,q,r$ and every $h>0$. If $f,g\in\lp1$, then
+\begin{equation}\label{eq:factF}
+F(f\cF g)(y)=(Ff)(y)(Fg)(y),\qquad y\in\R^d.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The identity $1/p+1/q=1+1/r$ implies $q\le p'$. Lemma~\ref{lem:embedding} and H\"older's inequality ensure absolute convergence of \eqref{eq:convF}. The classical Young inequality on the additive group $\Z^d$, applied to the sequences $h^df(nh)$ and $h^dg(nh)$ with the corresponding normalization, yields \eqref{eq:young}; see \cite{Grafakos}. Taking $f=g=\delta_0$, we have $\delta_0\cF\delta_0=\delta_0$ and $\|\delta_0\|_{\lp r}=\|\delta_0\|_{\lp p}\|\delta_0\|_{\lp q}$ because $1/p+1/q=1+1/r$. Thus the constant is optimal. For $f,g\in\lp1$, the Fubini--Tonelli theorem permits interchange of the absolutely convergent sums and gives \eqref{eq:factF}.
+\end{proof}
+
+\begin{remark}
+The discrete group $\T$ has the compact open subgroup $\{0\}$, which is consistent with the sharp constant $1$ in \eqref{eq:young} (see \cite{Fournier}). For Euclidean groups, sharp constants at interior exponent triples were studied in \cite{Beckner,BrascampLieb}.
+\end{remark}
+
+\begin{proposition}[Banach algebra structure]\label{prop:banach-algebra}
+The space $(\lp1,\cF)$ is a commutative unital Banach algebra with identity $\delta_0$, and $\|\delta_0\|_{\lp1}=1$. Moreover, $\|f\cF g\|_{\lp1}=\|f\|_{\lp1}\|g\|_{\lp1}$ whenever $f,g\ge0$. The map $F:(\lp1,\cF)\to\big(C(\Omega_h),\cdot\big)$ is an injective, unital, contractive algebra homomorphism, and the inversion formula \eqref{eq:F-inverse} holds for every $f\in\lp1$.
+\end{proposition}
+
+\begin{proof}
+The map $J_hf(n)=h^df(nh)$ is an isometric algebra isomorphism onto the standard convolution algebra $\ell^1(\Z^d)$, since $J_h(f\cF g)=J_hf*J_hg$ and $J_h\delta_0=\mathbf1_{\{0\}}$. Equality for nonnegative sequences follows from Tonelli's theorem. The homomorphism and contraction properties are \eqref{eq:factF} and Proposition~\ref{prop:F-basic}(i), with $F\delta_0=1$. Termwise integration of \eqref{eq:F} using \eqref{eq:orth} yields \eqref{eq:F-inverse} and injectivity.
+\end{proof}
+
+\subsection{Two multidimensional $h$-Hartley transforms}\label{subsec:hartley-transform}
+
+\begin{definition}\label{def:Hartley}
+For $f\in\lp1$, the joint-phase $h$-Hartley transform $H_d$ and the separable $h$-Hartley transform $\Ht$ are defined by
+\begin{align*}
+(H_df)(y)&:=h^d\sum_{n\in\Z^d}f(nh)\cas(nh\cdot y),\\
+(\Ht f)(y)&:=h^d\sum_{n\in\Z^d}f(nh)\prod_{j=1}^d\cas(n_jhy_j),\qquad y\in\R^d.
+\end{align*}
+For $d=1$, write $H=H_1=H_1^{\otimes}$ \cite{HuongThao}.
+\end{definition}
+
+Set
+\[
+a:=\frac{1+i}2,\quad b:=\frac{1-i}2,\qquad \Phi:=aI+bR,\qquad \Po:=\prod_{j=1}^d(aI+bR_j).
+\]
+Then
+\begin{equation}\label{eq:ab}
+\begin{gathered}
+a+b=1,\quad ab=\tfrac12,\quad a^2=\tfrac i2=-b^2,\quad a^3+b^3=-\tfrac12,\\
+\bar a=b,\quad |a|=|b|=2^{-1/2},\quad \cas\theta=ae^{-i\theta}+be^{i\theta}.
+\end{gathered}
+\end{equation}
+
+\begin{theorem}[Operator representations]\label{thm:operator-form}
+\begin{enumerate}[label=(\roman*)]
+\item On $\lp1$, $H_d=F\Phi$ and $\Ht=F\Po$. In particular, for every $y\in\R^d$,
+\begin{equation}\label{eq:F-from-H}
+\begin{aligned}
+(H_df)(y)&=a(Ff)(y)+b(Ff)(-y),\\
+(Ff)(y)&=b(H_df)(y)+a(H_df)(-y).
+\end{aligned}
+\end{equation}
+\item The operators $\Phi$ and $\Po$ are unitary on $\lp2$, with $\Phi^{-1}=\Phi^*=bI+aR=-i(aI-bR)$ and $(\Po)^{-1}=(\Po)^*=\prod_{j=1}^d(bI+aR_j)$.
+\item For $1\le p\le\infty$, $\Phi^{\pm1}$ and $(\Po)^{\pm1}$ are bounded isomorphisms of $\lp p$, and
+\begin{equation}\label{eq:Phi-norm}
+\|\Phi^{\pm1}\|_{\lp p\to\lp p}=2^{\left|\frac1p-\frac12\right|},\qquad \|(\Po)^{\pm1}\|_{\lp p\to\lp p}=2^{d\left|\frac1p-\frac12\right|}.
+\end{equation}
+\item The transforms $H_d$ and $\Ht$ extend to the unitary operators $F\Phi,\ F\Po:\lp2\to\Lp2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) By $F(Rf)(y)=(Ff)(-y)$ and \eqref{eq:ab},
+\[
+ H_df=aFf+bF(Rf)=F\Phi f,\qquad \Ht f=F\Po f,
+\]
+where the second identity follows by expanding the product kernel coordinatewise.
+
+(ii) Since $R^*=R$ and $R^2=I$,
+\[
+ \Phi^*\Phi=\Phi\Phi^*=2abI+(a^2+b^2)R=I.
+\]
+Thus $\Phi^{-1}=\Phi^*=bI+aR=-i(aI-bR)$ and $F=H_d\Phi^{-1}$, giving \eqref{eq:F-from-H}. Applying the same identity to each $R_j$ and using commutativity yields $(\Po)^{-1}=\prod_{j=1}^d(bI+aR_j)$.
+
+(iii) For $T=\alpha I+\beta R$ with $\{\alpha,\beta\}=\{a,b\}$, the triangle inequality gives $\|T\|_{\lp p\to\lp p}\le|\alpha|+|\beta|=\sqrt2$ for $p\in\{1,\infty\}$, while $\|T\|_{\lp2\to\lp2}=1$. The Riesz--Thorin interpolation theorem \cite[Theorem~1.3.4]{Grafakos} implies $\|T\|_{\lp p\to\lp p}\le2^{|\frac1p-\frac12|}$. Apply this estimate to each factor of $(\Po)^{\pm1}$.
+
+For the reverse estimates, let $m\in\Z^d$, $m\ne0$, and $T=\alpha I+\beta R$, with $\{\alpha,\beta\}=\{a,b\}$. For $1\le p\le2$, $T\delta_m=\alpha\delta_m+\beta\delta_{-m}$, hence $\|T\delta_m\|_{\lp p}/\|\delta_m\|_{\lp p}=(|\alpha|^p+|\beta|^p)^{1/p}=2^{\frac1p-\frac12}$. For $2\le p\le\infty$, choose $g=\delta_m+\frac\alpha\beta\delta_{-m}$. Then $Tg=2\alpha\delta_m+\frac{\alpha^2+\beta^2}\beta\delta_{-m}=2\alpha\delta_m$, and $\|Tg\|_{\lp p}/\|g\|_{\lp p}=\sqrt2\cdot2^{-1/p}=2^{\frac12-\frac1p}$. For $(\Po)^{\pm1}$, take tensor products $f(nh)=\prod_{j=1}^dg_j(n_jh)$ of one-dimensional extremizers. Since $(\Po)^{\pm1}$ acts on separate coordinates and the $\ell^p$ norm of a tensor product is the product of the component norms, the resulting ratio is $2^{d|\frac1p-\frac12|}$.
+
+(iv) A composition of unitary operators is unitary. On $\lp1\cap\lp2$, the two definitions agree a.e. by (i) and Proposition~\ref{thm:plancherel-F}.
+\end{proof}
+
+\begin{corollary}[Hartley inversion formulas]\label{thm:plancherel-H}
+By Theorem~\ref{thm:operator-form}(iv), $H_d,\Ht:\lp2\to\Lp2$ are unitary; in particular,
+\[
+\|H_df\|_{\Lp2}=\|\Ht f\|_{\Lp2}=\|f\|_{\lp2},\qquad f\in\lp2.
+\]
+For every $G\in\Lp2$ and $n\in\Z^d$,
+\begin{equation}\label{eq:H-adjoint}
+\begin{gathered}
+(H_d^{-1}G)(nh)=\frac1{(2\pi)^d}\int_{\Omega_h}G(y)\cas(nh\cdot y)\,dy,\\
+((\Ht)^{-1}G)(nh)=\frac1{(2\pi)^d}\int_{\Omega_h}G(y)\prod_{j=1}^d\cas(n_jhy_j)\,dy;
+\end{gathered}
+\end{equation}
+In particular, for every $f\in\lp2$,
+\begin{equation}\label{eq:H-inverse}
+\begin{aligned}
+f(nh)&=\frac1{(2\pi)^d}\int_{\Omega_h}(H_df)(y)\cas(nh\cdot y)\,dy\\
+&=\frac1{(2\pi)^d}\int_{\Omega_h}(\Ht f)(y)\prod_{j=1}^d\cas(n_jhy_j)\,dy.
+\end{aligned}
+\end{equation}
+The families $\{h^{d/2}\cas(nh\cdot y)\}_{n\in\Z^d}$ and $\{h^{d/2}\prod_{j=1}^d\cas(n_jhy_j)\}_{n\in\Z^d}$ form orthonormal bases of $\Lp2$.
+\end{corollary}
+
+\begin{proof}
+For $\mathcal H\in\{H_d,\Ht\}$, denote its real kernel by $k_n(y)$. Theorem~\ref{thm:operator-form} gives unitarity, so
+\[
+ (\mathcal H^{-1}G)(nh)=\langle G,\mathcal H\delta_n\rangle_{\Lp2}
+ =\frac1{(2\pi)^d}\int_{\Omega_h}G(y)k_n(y)\,dy.
+\]
+The inversion formula follows with $G=\mathcal H f$, and the image of the orthonormal basis $\{h^{d/2}\delta_n\}$ is $\{h^{d/2}k_n\}$.
+\end{proof}
+
+\begin{proposition}[Conversion formulas]\label{thm:conversion}
+For $\epsilon\in\{-1,1\}^d$, set $\epsilon\odot y=(\epsilon_1y_1,\dots,\epsilon_dy_d)$ and $\sigma(\epsilon)=\sum_{j=1}^d\epsilon_j$.
+
+Further define $\gamma_\epsilon=2^{-d/2}e^{-i\pi\sigma(\epsilon)/4}$ and $E_d=\{\epsilon:\epsilon_1=1\}$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $\theta\in\R^d$,
+\begin{equation}\label{eq:kernel-identity}
+\begin{aligned}
+\prod_{j=1}^d\cas\theta_j
+&=\sum_{\epsilon\in\{-1,1\}^d}\gamma_\epsilon e^{i\epsilon\cdot\theta}\\
+&=2^{1-\frac d2}\sum_{\epsilon\in E_d}
+\cos\Big(\epsilon\cdot\theta-\frac\pi4\sigma(\epsilon)\Big).
+\end{aligned}
+\end{equation}
+\item For all $f\in\lp1$ and $y\in\R^d$,
+\begin{equation}\label{eq:conversion}
+(\Ht f)(y)=\sum_{\epsilon\in\{-1,1\}^d}\gamma_\epsilon(Ff)(-\epsilon\odot y);
+\end{equation}
+if $f$ is real-valued, then
+\[
+(\Ht f)(y)=2^{1-\frac d2}\sum_{\epsilon\in E_d}
+\Re\!\left[e^{i\pi\sigma(\epsilon)/4}(Ff)(\epsilon\odot y)\right].
+\]
+\item $\Ht=H_d\Phi^{-1}\Po$ on $\lp1$ and $\lp2$; the operator $\Phi^{-1}\Po$ is unitary on $\lp2$ and has norm at most $2^{(d+1)|\frac1p-\frac12|}$ on $\lp p$.
+\item If $d\ge2$, then $\Ht\ne H_d$, or equivalently $\Phi^{-1}\Po\ne I$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By \eqref{eq:ab}, $\cas\theta_j=\sum_{\epsilon_j=\pm1}2^{-1/2}e^{-i\epsilon_j\pi/4}e^{i\epsilon_j\theta_j}$. Expanding the product yields the first identity. Terms indexed by $\epsilon$ and $-\epsilon$ are complex conjugates, so pairing them over $\epsilon\in E_d$ gives the second identity.
+
+(ii) With $\theta_j=n_jhy_j$, we have $\epsilon\cdot\theta=-nh\cdot(-\epsilon\odot y)$. Multiplying by $h^df(nh)$ and summing the $2^d$ absolutely convergent series yields \eqref{eq:conversion}. For real-valued $f$, $\overline{(Ff)(z)}=h^d\sum_{n\in\Z^d}f(nh)e^{i\,nh\cdot z}$, and the real-valued representation follows from the second equality in \eqref{eq:kernel-identity}.
+
+(iii) follows from Theorem~\ref{thm:operator-form}. (iv) Take $f=\delta_{e_1+e_2}$ and $y^*=\frac\pi{2h}(e_1+e_2)$. Then $(H_df)(y)=\cas(hy_1+hy_2)$ and $(\Ht f)(y)=\cas(hy_1)\cas(hy_2)$. At $y^*$ these take the values $-1$ and $1$, respectively; continuity shows that $H_df\ne\Ht f$ on a set of positive measure.
+\end{proof}
+
+For real-valued $f$ in dimension one, \eqref{eq:F-from-H} gives $Hf=\Re Ff-\Im Ff$.
+
+\subsection{Hausdorff--Young inequalities and sharp constants}\label{subsec:HY}
+
+For $p\in[1,2]$ and $T\in\{F,H_d,\Ht\}$, define
+\begin{equation}\label{eq:Cp}
+C_p(T;d,h):=\sup\Big\{\frac{\|Tf\|_{\Lp{p'}}}{\|f\|_{\lp p}}:\ f\in\cOO\setminus\{0\}\Big\},
+\end{equation}
+and write $C_p(H):=C_p(H;1,h)$. We also set
+\[
+\begin{gathered}
+M_q:=\frac1{2\pi}\int_{-\pi}^{\pi}|\cos\vartheta|^q\,d\vartheta=\frac{\Gamma(\frac{q+1}2)}{\sqrt\pi\,\Gamma(\frac q2+1)}\quad(1\le q<\infty),\\
+\kappa_p:=\sqrt2\,M_{p'}^{1/p'}\ (1<p\le2),\qquad\kappa_1:=\sqrt2,
+\end{gathered}
+\]
+and $\beta_p:=2^{\frac1p-\frac12}$. For a $2\pi$-periodic function $v$, denote its mean by $\avg{v}:=(2\pi)^{-1}\int_{-\pi}^{\pi}v(\vartheta)\,d\vartheta$. The formula for $M_q$ follows from $M_q=\frac2\pi\int_0^{\pi/2}\cos^q\vartheta\,d\vartheta$ and the Beta integral \cite[\S5.12]{DLMF}; in particular, $M_2=\frac12$ and $M_4=\frac38$.
+
+\begin{lemma}\label{lem:scaling}
+The constant $C_p(T;d,h)$ is independent of $h>0$.
+\end{lemma}
+
+\begin{proof}
+Let $\tilde f(n):=f(nh)$ and let $T^{(1)}$ denote the corresponding transform with $h=1$. Then $\|f\|_{\lp p}=h^{d/p}\|\tilde f\|_{\ell^p(\Z^d)}$ and $(Tf)(y)=h^d(T^{(1)}\tilde f)(hy)$. The substitution $\eta=hy$ gives $\|Tf\|_{\Lp{p'}}=h^{d-d/p'}\|T^{(1)}\tilde f\|_{L^{p'}(\Omega_1)}=h^{d/p}\|T^{(1)}\tilde f\|_{L^{p'}(\Omega_1)}$ (for $p'=\infty$, use $\esssup=\max$ for trigonometric polynomials). The factors $h^{d/p}$ cancel in \eqref{eq:Cp}.
+\end{proof}
+
+With the probability measure $|\Omega_h|^{-1}dy$ instead of the measure in \eqref{eq:Lp}, the optimal constant is $h^{d/p'}C_p(T;d,1)$.
+
+\begin{proposition}\label{thm:HY-F}
+For $p\in[1,2]$ and $f\in\lp p$, we have $Ff\in\Lp{p'}$ and
+\begin{equation}\label{eq:HY-F}
+\|Ff\|_{\Lp{p'}}\le\|f\|_{\lp p},
+\end{equation}
+with equality for $f=c\mathbf 1_{\{m\}}$, $c\in\C$, $m\in\Z^d$. Thus $C_p(F;d,h)=1$.
+\end{proposition}
+
+\begin{proof}
+Riesz--Thorin interpolation \cite[Theorem~1.3.4]{Grafakos} between the $\lp1\to\Lp\infty$ bound of Proposition~\ref{prop:F-basic}(i) and Plancherel gives \eqref{eq:HY-F} on $\cOO$. For $1<p<2$, density and Lemma~\ref{lem:embedding} identify the extension in $\Lp{p'}$ with the $\Lp2$ transform (both limits agree in measure). For $f=c\mathbf1_{\{m\}}$,
+\[
+\|Ff\|_{\Lp{p'}}=|c|h^{d-d/p'}=\|f\|_{\lp p}.
+\]
+\end{proof}
+
+\begin{lemma}[Frequency compression on the torus]\label{lem:compression}
+Suppose that $h=1$, $d\ge1$, and $f\in c_{00}(\Z^d)$. For $N\in\N$, set
+\[
+\pi_N(n):=\sum_{j=1}^d n_jN^{j-1},\qquad
+v_N=(1,N,\ldots,N^{d-1}).
+\]
+For sufficiently large $N$, the map $\pi_N$ is injective on $\operatorname{supp}f$. Define $g_N(\pi_N(n))=f(n)$ for $n\in\operatorname{supp}f$, and set $g_N(k)=0$ elsewhere. Then
+\begin{equation}\label{eq:compression-norm}
+\|g_N\|_{\ell^p(\Z)}=\|f\|_{\ell^p(\Z^d)}
+\quad(1\le p\le\infty),\qquad
+(Hg_N)(t)=(H_df)(tv_N),
+\end{equation}
+and for every $1\le q\le\infty$,
+\begin{equation}\label{eq:compression-limit}
+\lim_{N\to\infty}\|Hg_N\|_{L^q(\mathbb T_{\mathrm{freq}})}
+ =\|H_df\|_{L^q(\mathbb T_{\mathrm{freq}}^d)},
+\end{equation}
+where the $L^q$ norms in this lemma are taken with respect to Haar probability measure.
+\end{lemma}
+
+\begin{proof}
+For distinct $m,n$ in the finite support of $f$, the equality $\pi_N(m)=\pi_N(n)$ requires $\sum_{j=1}^d(m_j-n_j)N^{j-1}=0$. This is a nonzero polynomial in $N$, so it has only finitely many integer roots. This proves injectivity for sufficiently large $N$ and the first norm identity. The remaining identity in \eqref{eq:compression-norm} follows directly from the $\cas$ kernel.
+
+For $m\in\Z^d\setminus\{0\}$, character orthogonality gives
+\[
+\frac1{2\pi}\int_{-\pi}^{\pi}e^{it\pi_N(m)}\,dt=0
+\]
+for all sufficiently large $N$. When $m=0$, the integral equals $1$. Uniform density of trigonometric polynomials therefore implies that for every $G\in C(\mathbb T_{\mathrm{freq}}^d)$,
+\begin{equation}\label{eq:torus-compression}
+\lim_{N\to\infty}\frac1{2\pi}\int_{-\pi}^{\pi}G(tv_N)\,dt
+ =\frac1{(2\pi)^d}\int_{[-\pi,\pi]^d}G(y)\,dy.
+\end{equation}
+For $1\le q<\infty$, apply this limit to $G=|H_df|^q$ to obtain \eqref{eq:compression-limit}. When $q=\infty$, $|H_df|$ attains its maximum since it is continuous on the compact torus. Every open neighborhood of a maximum point has positive Haar measure. Applying \eqref{eq:torus-compression} to a nonnegative continuous function supported in such a neighborhood shows that the curve $t\mapsto tv_N$ meets that neighborhood for all sufficiently large $N$. Consequently, $\liminf_N\max_t|H_df(tv_N)|\ge\max_y|H_df(y)|$; the reverse inequality holds for every $N$. This establishes the result.
+\end{proof}
+
+\begin{theorem}[Hausdorff--Young norms and dimension invariance]\label{thm:HY-Hd}
+For every $1\le p\le2$, $d\ge1$, and $h>0$, we have
+\begin{equation}\label{eq:HY-Hd}
+1\le\kappa_p\le C_p(H)=C_p(H_d;d,h)
+=C_p(H_{d+1};d+1,h)\le\beta_p,
+\end{equation}
+and
+\begin{equation}\label{eq:HY-Ht-bounds}
+\kappa_p^{\,d}\le C_p(H)^d\le C_p(\Ht;d,h)\le\beta_p^{\,d}.
+\end{equation}
+At $p=1$, $C_1(H)=\kappa_1=\beta_1=\sqrt2$; at $p=2$, $C_2(H)=\kappa_2=\beta_2=1$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:scaling}, it suffices to prove the norm identity for $h=1$. Let $0\ne f\in c_{00}(\Z^d)$, and take $g_N$ from Lemma~\ref{lem:compression}. For $q=p'$, equations \eqref{eq:compression-norm} and \eqref{eq:compression-limit} give
+\[
+\|H_df\|_{L^{p'}(\mathbb T_{\mathrm{freq}}^d)}
+ =\lim_{N\to\infty}\|Hg_N\|_{L^{p'}(\mathbb T_{\mathrm{freq}})}
+ \le C_p(H)\|f\|_{\ell^p(\Z^d)}.
+\]
+For the reverse inequality, set $Ef=f\otimes\mathbf1_{\{0\}}^{\otimes(d-1)}$. Then
+\[
+ \|Ef\|_{\ell^p(\Z^d)}=\|f\|_{\ell^p(\Z)},\qquad
+ (H_dEf)(y)=(Hf)(y_1).
+\] Lemma~\ref{lem:scaling} gives the identity for all $h>0$.
+
+By $H_d=F\Phi$, \eqref{eq:HY-F} and \eqref{eq:Phi-norm},
+\[
+ C_p(H_d;d,h)\le\beta_p,\qquad C_p(\Ht;d,h)\le\beta_p^d.
+\]
+Taking $h=1$ and $f=\mathbf1_{\{1\}}$, we have
+$Hf(\vartheta)=\cas\vartheta=\sqrt2\cos(\vartheta-\pi/4)$; thus, for $p>1$,
+\[
+\begin{aligned}
+ \frac{\|Hf\|_{L^{p'}(\mathbb T_{\mathrm{freq}})}}{\|f\|_{\ell^p(\Z)}}
+ &=\left(\frac1{2\pi}\int_{-\pi}^{\pi}
+       |\sqrt2\cos(\vartheta-\pi/4)|^{p'}d\vartheta\right)^{1/p'}\\
+ &=\sqrt2\,M_{p'}^{1/p'}=\kappa_p.
+\end{aligned}
+\]
+At $p=1$, the $L^\infty$ norm gives $\kappa_1=\sqrt2$. Monotonicity of $L^q$ norms on a probability space yields $\kappa_p\ge1$. Tensor-product sequences $f(nh)=\prod_{j=1}^d f_j(n_jh)$ give $C_p(\Ht;d,h)\ge C_p(H)^d$ by taking suprema over the individual $f_j$; the scaling factors in $h$ cancel as in Lemma~\ref{lem:scaling}. At $p=1,2$, the upper and lower bounds coincide.
+\end{proof}
+
+\begin{theorem}\label{thm:HY-Ht}
+For $p\in[1,2]$, every $d\ge1$, and every $h>0$,
+\[
+C_p(\Ht;d,h)=C_p(H)^d.
+\]
+Moreover, if $g^*\in c_{00}(\mathbb T_h)\setminus\{0\}$ attains $C_p(H)$, then $g^*\otimes\cdots\otimes g^*$ attains $C_p(\Ht;d,h)$.
+\end{theorem}
+
+\begin{proof}
+Let $d\ge2$, $q=p'$, $n=(n',n_d)$, and $y=(y',y_d)$, and $\Omega_h^{(d-1)}=[-\pi/h,\pi/h]^{d-1}$, with measure $(2\pi)^{-(d-1)}dy'$. For $f\in\cOO$, set
+\[
+f_{n_d}(n'h)=f(n'h,n_dh),\qquad G(y',n_d)=(H_{d-1}^{\otimes}f_{n_d})(y').
+\]
+ Then $(\Ht f)(y',y_d)=(H G(y',\cdot))(y_d)$. By the one-dimensional bound, Minkowski's inequality in $L^{q/p}(\Omega_h^{(d-1)})$ and induction on $d$,
+\[
+\begin{aligned}
+\|\Ht f\|_{\Lp q}
+&\le C_p(H)\left\|h\sum_{n_d\in\Z}|G(\cdot,n_d)|^p\right\|_{L^{q/p}(\Omega_h^{(d-1)})}^{1/p}\\
+&\le C_p(H)\left(h\sum_{n_d\in\Z}\|G(\cdot,n_d)\|_{L^q(\Omega_h^{(d-1)})}^p\right)^{1/p}\\
+&\le C_p(H)^d\left(h\sum_{n_d\in\Z}\|f_{n_d}\|_{\ell^p(\mathbb T_h^{d-1})}^p\right)^{1/p}\\
+&= C_p(H)^d\|f\|_{\lp p}.
+\end{aligned}
+\]
+For $q=\infty$, the Minkowski step is replaced by the supremum of a sum bounded by the sum of suprema. The reverse bound is \eqref{eq:HY-Ht-bounds}. For a finitely supported extremizer $g^*$, factorization of the domain and range norms gives equality for $(g^*)^{\otimes d}$.
+\end{proof}
+
+\begin{corollary}[Exact distinction between the two extensions]\label{cor:HY-dichotomy}
+\begin{enumerate}[label=(\roman*)]
+\item For every $1<p<2$, $C_p(H)>\kappa_p>1$; in particular, no point mass attains $C_p(H)$.
+\item For $1\le p\le2$ and every $d\ge1$,
+\begin{equation}\label{eq:HY-ratio}
+\frac{C_p(\Ht;d,h)}{C_p(H_d;d,h)}=C_p(H)^{d-1}.
+\end{equation}
+Consequently, for $1\le p<2$ and $d\ge2$,
+$C_p(\Ht;d,h)>C_p(H_d;d,h)$; for $p=2$, the two norms coincide.
+\item For $1\le p<2$, $C_p(\Ht;d,h)\ge\kappa_p^d\to\infty$ as $d\to\infty$, whereas $C_p(H_d;d,h)=C_p(H)$ for all $d$.
+\item At $p=4/3$ and $d\ge2$,
+\[
+C_{4/3}(\Ht;d,h)\ge\left(\frac32\right)^{d/4}
+>2^{1/4}\ge C_{4/3}(H_d;d,h).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Let $q=p'\in(2,\infty)$ and $h=1$. The Gamma-function formula and the recurrence $\Gamma(z+1)=z\Gamma(z)$ yield
+\[
+ \frac{M_{q+2}}{M_q}=\frac{q+1}{q+2}.
+\]
+Using $\cos3\psi=4\cos^3\psi-3\cos\psi$, we obtain
+\[
+A_q:=\avg{|\cos\psi|^{q-2}\cos\psi\cos3\psi}
+=4M_{q+2}-3M_q=\frac{q-2}{q+2}M_q>0.
+\]
+Take $f_s=\mathbf1_{\{1\}}-s\mathbf1_{\{-3\}}$, $0<s\le1$, and let $\psi=\vartheta-\pi/4$. Then $Hf_s=\sqrt2(\cos\psi+s\cos3\psi)$. For all $x,y\in\R$, convexity gives
+$|x+sy|^q\ge|x|^q+qs|x|^{q-2}xy$. Substituting $x=\cos\psi$ and $y=\cos3\psi$, then averaging, gives
+\[
+\begin{aligned}
+ \avg{|\cos\psi+s\cos3\psi|^q}
+ &\ge M_q+qs\avg{|\cos\psi|^{q-2}\cos\psi\cos3\psi}\\
+ &=M_q+qs\frac{q-2}{q+2}M_q\\
+ &=M_q(1+c_1s),\qquad c_1=\frac{q(q-2)}{q+2}>0.
+\end{aligned}
+\]
+On the other hand, $\|f_s\|_{\ell^p(\Z)}^{q}=(1+s^p)^{q-1}\le1+c_2s^p$ with $c_2=(q-1)2^{q-2}$. Choosing $0<s<\min\{1,(c_1/c_2)^{1/(p-1)}\}$ gives
+\[
+\left(\frac{\|Hf_s\|_{L^q(\mathbb T_{\mathrm{freq}})}}{\|f_s\|_{\ell^p(\Z)}}\right)^q
+\ge\kappa_p^q\frac{1+c_1s}{1+c_2s^p}>\kappa_p^q.
+\]
+A point mass at $m\ne0$ yields the ratio $\kappa_p$, whereas a point mass at $m=0$ yields $1$. Since $q>2$, strict monotonicity of the $L^q$ norms relative to $L^2$ on a probability space, applied to the nonconstant function $|\cos\psi|$, gives $\kappa_p>1$.
+
+(ii) By Theorems~\ref{thm:HY-Hd} and \ref{thm:HY-Ht}, the numerator equals $C_p(H)^d$ and the denominator equals $C_p(H)$. If $p=1$, then $C_1(H)=\sqrt2>1$; if $1<p<2$, apply (i).
+
+(iii) This follows from \eqref{eq:HY-ratio}, $C_p(H)\ge\kappa_p>1$ when $p<2$, and \eqref{eq:HY-Hd}.
+
+(iv) We have $\kappa_{4/3}=(3/2)^{1/4}$ and $\beta_{4/3}=2^{1/4}$. Since $(3/2)^2>2$, it follows that $(3/2)^{d/4}>2^{1/4}$ for $d\ge2$; the remaining bounds are \eqref{eq:HY-Ht-bounds} and \eqref{eq:HY-Hd}.
+\end{proof}
+
+\begin{proposition}[Explicit lower bound at $p=4/3$]\label{prop:HY-lower-four-thirds}
+For the one-dimensional transform $H$, we have
+\[
+C_{4/3}(H)^4\ge\frac{15107}{9826}>\frac32.
+\]
+Consequently, $C_{4/3}(H_d;d,h)^4\ge15107/9826$ and
+$C_{4/3}(\Ht;d,h)^{4}\ge(15107/9826)^d$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:scaling}, take $h=1$. With $f_s=\mathbf1_{\{1\}}-s\mathbf1_{\{-3\}}$ and $\psi=\vartheta-\pi/4$, trigonometric orthogonality gives
+\[
+\begin{aligned}
+\|Hf_s\|_{L^4(\mathbb T_{\mathrm{freq}})}^4&=4\avg{(\cos\psi+s\cos3\psi)^4}
+=\tfrac32+2s+6s^2+\tfrac32s^4,\\
+\|f_s\|_{\ell^{4/3}(\Z)}^4&=(1+s^{4/3})^3.
+\end{aligned}
+\]
+At $s=1/8$,
+\[
+\frac{\|Hf_s\|_{L^4(\mathbb T_{\mathrm{freq}})}^4}{\|f_s\|_{\ell^{4/3}(\Z)}^4}
+=\frac{15107}{9826}>\frac32.
+\]
+Theorems~\ref{thm:HY-Hd} and \ref{thm:HY-Ht} give the multidimensional bounds.
+\end{proof}
+
+For $R_p(d)$ denoting the ratio in \eqref{eq:HY-ratio},
+\[
+\kappa_p^{d-1}\le R_p(d)\le\beta_p^{d-1}.
+\]
+Figure~\ref{fig:hartley-ratio-clean} includes the improved lower bound from Proposition~\ref{prop:HY-lower-four-thirds}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.88\linewidth]{figure1_clean_color_no_text.pdf}
+\caption{Lower and upper bounds for $R_p(d)$, including the improved lower bound at $p=4/3$.}
+\label{fig:hartley-ratio-clean}
+\end{figure}
+
+In the proof of Corollary~\ref{cor:HY-dichotomy}(i), with $h=1$ and $f_s=\mathbf1_{\{1\}}-s\mathbf1_{\{-3\}}$, define
+\[
+Q_p(s):=\frac{\|Hf_s\|_{L^{p'}(\mathbb T_{\mathrm{freq}})}}{\kappa_p\|f_s\|_{\ell^p(\mathbb Z)}},\qquad
+1<p<2,\quad s>0.
+\]
+Figure~\ref{fig:hartley-two-point-clean} illustrates $Q_p(s)>1$ for the selected parameter values.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.88\linewidth]{figure2_clean_color_no_text.pdf}
+\caption{Normalized Hartley norm ratio $Q_p(s)$ for the two-point sequence $f_s$.}
+\label{fig:hartley-two-point-clean}
+\end{figure}
+
+\subsection{Hartley convolutions, algebraic structure, and sharp constants}\label{subsec:Hartley-convolution}
+
+For a function $X$ on $\R^d$, define $\check X(y):=X(-y)$, $X_{\rm e}:=\frac12(X+\check X)$, and $X_{\rm o}:=\frac12(X-\check X)$. For a sequence $f$, put $f_{\rm e}:=\frac12(f+Rf)$ and $f_{\rm o}:=\frac12(f-Rf)$; we call $f$ \emph{even} if $Rf=f$.
+
+\begin{proposition}\label{prop:bracewell}
+For $f,g\in\lp1$, set $A=H_df$ and $B=H_dg$. Then
+\begin{equation}\label{eq:bracewell}
+H_d(f\cF g)=\frac12\Big[AB+A\check B+\check A B-\check A\check B\Big]=A_{\rm e}B+A_{\rm o}\check B,
+\end{equation}
+and
+\begin{equation}\label{eq:defect}
+H_d(f\cF g)-AB=-2A_{\rm o}B_{\rm o},\qquad A_{\rm o}=H_df_{\rm o},\quad B_{\rm o}=H_dg_{\rm o}.
+\end{equation}
+If $f,g\in\cOO$, then $H_d(f\cF g)=AB$ if and only if either $f$ or $g$ is even. In particular, $H_d(\delta_{e_1}\cF\delta_{e_1})\ne(H_d\delta_{e_1})^2$, and \eqref{eq:bracewell} remains valid a.e. for $f\in\lp2$ and $g\in\lp1$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:F-from-H} and \eqref{eq:factF},
+\[
+\begin{aligned}
+H_d(f\cF g)
+&=a(bA+a\check A)(bB+a\check B)\\
+&\quad+b(aA+b\check A)(aB+b\check B)\\
+&=\tfrac12(AB+A\check B+\check A B-\check A\check B)\\
+&=A_{\rm e}B+A_{\rm o}\check B.
+\end{aligned}
+\]
+Subtracting $AB$ gives \eqref{eq:defect}, since $H_d(Rf)=\check A$.
+
+For finitely supported $f,g$, the functions $A_{\rm o},B_{\rm o}$ are Laurent polynomials in $e^{ihy_j}$; their product vanishes identically only if one factor vanishes, since the Laurent polynomial ring is an integral domain. Injectivity of $H_d$ gives the evenness criterion. At $f=g=\delta_{e_1}$ and $y=\pi e_1/(2h)$, the two sides of the proposed product identity take values $-1$ and $1$. For fixed $g\in\lp1$, both sides of \eqref{eq:bracewell} define continuous maps from $\lp2$ to $\Lp2$ by Young's inequality and boundedness of $H_dg$; the extension follows by density.
+\end{proof}
+
+Proposition~\ref{prop:bracewell} shows that $\cF$ is not diagonalized multiplicatively by $H_d$. We therefore introduce the following convolutions.
+
+\begin{definition}\label{def:conv-H}
+The $h$-Hartley and $h$-Hartley--Fourier convolutions on $\T$ are defined by
+\begin{equation}\label{eq:convH}
+\begin{aligned}
+(f\cH g)(nh)
+&:=\frac{h^d}{2}\sum_{m\in\Z^d}f(mh)
+ \Big[g((n-m)h)+g((m-n)h)\\
+&\hspace{8em}+g((n+m)h)-g((-n-m)h)\Big].
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:convHF}
+\begin{aligned}
+(f\cHF g)(nh)
+&:=\frac{h^d}{2}\sum_{m\in\Z^d}f(mh)
+ \Big[g((n-m)h)+g((n+m)h)\\
+&\hspace{8em}+ig((-n-m)h)-ig((m-n)h)\Big].
+\end{aligned}
+\end{equation}
+for $n\in\Z^d$, whenever the defining series converge absolutely. The separable $h$-Hartley convolution is defined by $f\cHt g:=(\Po)^{-1}\big(\Po f\cF\Po g\big)$.
+\end{definition}
+
+Equivalently,
+\[
+\begin{aligned}
+ f\cH g&=f\cF g_{\rm e}+Rf\cF g_{\rm o},\\
+ f\cHF g&=\tfrac12\big[f\cF g+Rf\cF g+i\,Rf\cF Rg-i\,f\cF Rg\big].
+\end{aligned}
+\]
+For $d=1$, these formulas agree with \cite{HuongAlgebraic2026}. For $1\le p,q,r\le\infty$, put
+\[
+\Theta(p,q,r):=\Big|\frac1p-\frac12\Big|+\Big|\frac1q-\frac12\Big|+\Big|\frac1r-\frac12\Big|,\qquad \Theta'(q,r):=\Big|\frac1q-\frac12\Big|+\Big|\frac1r-\frac12\Big|.
+\]
+
+\begin{theorem}\label{thm:conv-H}
+\begin{enumerate}[label=(\roman*)]
+\item For $f,g\in\lp1$,
+\begin{equation}\label{eq:conv-repr}
+\begin{aligned}
+f\cH g&=\Phi^{-1}\big(\Phi f\cF\Phi g\big),\qquad
+f\cHF g=\Phi^{-1}\big(f\cF\Phi g\big),\\
+f\cH g&=(\Phi f)\cHF g.
+\end{aligned}
+\end{equation}
+and all three convolutions belong to $\lp1$.
+\item For $f,g\in\lp1$ and every $y\in\R^d$,
+\begin{gather}
+H_d(f\cH g)=(H_df)(H_dg),\qquad H_d(f\cHF g)=(Ff)(H_dg),\label{eq:fact-H}\\
+\Ht(f\cHt g)=(\Ht f)(\Ht g).\notag
+\end{gather}
+\item (Young-type inequalities) If $\frac1p+\frac1q=1+\frac1r$, $f\in\lp p$, and $g\in\lp q$, then the series in Definition~\ref{def:conv-H} converge absolutely, \eqref{eq:conv-repr} remains valid, and
+\begin{equation}\label{eq:young-H}
+\begin{gathered}
+\|f\cH g\|_{\lp r}\le\min\{2,2^{\Theta(p,q,r)}\}\|f\|_{\lp p}\|g\|_{\lp q},\\
+\|f\cHF g\|_{\lp r}\le\min\{2,2^{\Theta'(q,r)}\}\|f\|_{\lp p}\|g\|_{\lp q},\\
+\|f\cHt g\|_{\lp r}\le2^{d\Theta(p,q,r)}\|f\|_{\lp p}\|g\|_{\lp q}.
+\end{gathered}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Using $R(u\cF v)=Ru\cF Rv$ and \eqref{eq:ab}, we obtain
+\[
+\begin{aligned}
+\Phi^{-1}(f\cF\Phi g)
+&=\tfrac12(f\cF g+Rf\cF g+iRf\cF Rg-if\cF Rg),\\
+\Phi^{-1}(\Phi f\cF\Phi g)
+&=\tfrac12(f\cF g+f\cF Rg+Rf\cF g-Rf\cF Rg).
+\end{aligned}
+\]
+These are \eqref{eq:convHF} and \eqref{eq:convH}, respectively. The third identity and $\lp1$ closure follow from the representations and Theorem~\ref{thm:operator-form}.
+
+(ii) Applying \eqref{eq:factF} to \eqref{eq:conv-repr} and the definition of $\cHt$ gives
+\[
+\begin{aligned}
+H_d(f\cH g)&=F(\Phi f\cF\Phi g)=(H_df)(H_dg),\\
+H_d(f\cHF g)&=F(f\cF\Phi g)=(Ff)(H_dg),\\
+\Ht(f\cHt g)&=F(\Po f\cF\Po g)=(\Ht f)(\Ht g).
+\end{aligned}
+\]
+(iii) Since $q\le p'$, Lemma~\ref{lem:embedding} and H\"older's inequality give absolute convergence of every Fourier convolution in these representations. The same algebraic identities therefore apply. For $\cH$ and $\cHF$, each of the four terms has coefficient of modulus $1/2$, giving the bound $2$ by \eqref{eq:young}. Alternatively, \eqref{eq:Phi-norm} and \eqref{eq:young} give
+\[
+\begin{aligned}
+\|f\cH g\|_{\lp r}&\le\|\Phi^{-1}\|_{\lp r\to\lp r}\|\Phi f\|_{\lp p}\|\Phi g\|_{\lp q}\\
+&\le2^{\Theta(p,q,r)}\|f\|_{\lp p}\|g\|_{\lp q}.
+\end{aligned}
+\]
+The same estimate for $\cHF$ and $\cHt$, using the corresponding representations, gives $2^{\Theta'(q,r)}$ and $2^{d\Theta(p,q,r)}$.
+\end{proof}
+
+\begin{proposition}[Young bound via interpolation]\label{prop:young-interpolation}
+Suppose that $1\le p,q\le2$, $1\le r\le\infty$, and $1/p+1/q=1+1/r$.
+Set
+\[
+B(r):=\begin{cases}2^{1/r},&1\le r\le2,\\sqrt2,&2\le r\le\infty.\end{cases}
+\]
+Then, for all $f\in\lp p$ and $g\in\lp q$,
+\begin{equation}\label{eq:young-H-improved}
+\|f\cH g\|_{\lp r}\le
+\min\{2,2^{\Theta(p,q,r)},B(r)\}
+\|f\|_{\lp p}\|g\|_{\lp q}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \cite[Theorem~3.10]{HuongTySMJ2026} and Theorem~\ref{thm:dimension-free-Young},
+\[
+ K_{H,d}(p,q,r)=K_{H,1}(p,q,r)\le B(r).
+\]
+Combine this with \eqref{eq:young-H}.
+\end{proof}
+
+The basic algebraic properties of $\cH$ for $d=1$ were studied in \cite{HuongAlgebraic2026}. With the notation in \eqref{eq:conv-repr}, we obtain the following results.
+
+\begin{proposition}[Algebraic structure]\label{prop:algebra}
+\begin{enumerate}[label=(\roman*)]
+\item The unique two-sided identity for the convolution \eqref{eq:convH} is
+\[
+ \delta_0(nh)=h^{-d}\mathbf1_{\{0\}}(n),\qquad n\in\Z^d.
+\]
+Write $\ell^1_\Phi(\T)$ for $\lp1$ equipped with the norm
+\[
+ \begin{gathered}
+\|f\|_{\ell^1_\Phi(\T)}:=\|\Phi f\|_{\lp1},\\
+2^{-1/2}\|f\|_{\lp1}\le\|f\|_{\ell^1_\Phi(\T)}\le2^{1/2}\|f\|_{\lp1}.
+\end{gathered}
+\]
+$(\lp1,\cH,\|\cdot\|_{\ell^1_\Phi(\T)})$ is a commutative unital Banach algebra, isometrically isomorphic to $(\lp1,\cF)$ via $\Phi$. Both norm-equivalence constants are sharp, and
+\[
+ \begin{gathered}
+\|\delta_0\|_{\ell^1_\Phi(\T)}=1,\\
+\|f\cH g\|_{\ell^1_\Phi(\T)}\le\|f\|_{\ell^1_\Phi(\T)}\|g\|_{\ell^1_\Phi(\T)},\qquad f,g\in\lp1.
+\end{gathered}
+\]
+\item For the convolution \eqref{eq:convHF}, $\delta_0$ is the unique left identity. There is no right identity on $\lp1$, and $\cHF$ is neither associative nor commutative. For every $g\in\lp1$,
+\begin{equation}\label{eq:right-delta}
+ g\cHF\delta_0=b g+aRg,\qquad
+ (g\cHF\delta_0)\cHF\delta_0=Rg.
+\end{equation}
+Nevertheless, $(\lp1,\|\cdot\|_{\ell^1_\Phi(\T)})$ is a unital Banach left module over $(\lp1,\cF)$, with
+\[
+\begin{aligned}
+ (f\cF g)\cHF k&=f\cHF(g\cHF k),\\
+ \|f\cHF k\|_{\ell^1_\Phi(\T)}&\le\|f\|_{\lp1}\|k\|_{\ell^1_\Phi(\T)},
+ \qquad f,g,k\in\lp1.
+\end{aligned}
+\]
+Moreover, the closed subspace
+\[
+ E_h^d:=\{f\in\lp1:Rf=f\}
+\]
+equipped with $\|f\|_{E_h^d}:=\|f\|_{\lp1}$ is a commutative unital Banach algebra $(E_h^d,\cHF,\|\cdot\|_{E_h^d})$ with identity $\delta_0$. On $E_h^d$, all three products $\cF$, $\cH$ and $\cHF$ coincide. It is the largest subalgebra of $(\lp1,\cHF)$ on which $\delta_0$ is a two-sided identity.
+\item Write $\ell^1_{\Po}(\T)$ for $\lp1$ equipped with the norm $\|f\|_{\ell^1_{\Po}(\T)}:=\|\Po f\|_{\lp1}$. Then the separable convolution algebra $(\lp1,\cHt,\|\cdot\|_{\ell^1_{\Po}(\T)})$ is also a commutative unital Banach algebra with identity $\delta_0$. The three Banach algebras associated with $\cF$, $\cH$ and $\cHt$, equipped with their respective norms, are pairwise isometrically isomorphic via $\Phi$, $\Po$ and $(\Po)^{-1}\Phi$.
+\item (Wiener-type theorem) The characters of $(\lp1,\cH)$ are precisely the maps $f\mapsto(H_df)(y)$, $y\in\Omega_h$, and those of $(\lp1,\cHt)$ are precisely $f\mapsto(\Ht f)(y)$, $y\in\Omega_h$. Consequently, $f$ is invertible in $(\lp1,\cH)$ if and only if $H_df$ has no zeros on $\Omega_h$. For example, if $t\in\R$ and $f_t=\delta_0+t\delta_{e_1}$, then $f_t$ is invertible if and only if $|t|<2^{-1/2}$, in which case
+\[
+\|f_t^{-1}\|_{\ell^1_\Phi(\T)}=\frac1{1-\sqrt2\,|t|}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Since $\Phi\delta_0=\delta_0$, the representation \eqref{eq:conv-repr} gives
+\[
+ \delta_0\cH f=f\cH\delta_0=f,\qquad
+ \Phi(f\cH g)=\Phi f\cF\Phi g.
+\]
+The algebraic properties, completeness and submultiplicativity follow from Proposition~\ref{prop:banach-algebra} through $\Phi$. The sharp norm-equivalence constants follow from \eqref{eq:Phi-norm} at $p=1$.
+
+(ii) For $f,g\in\lp1$, \eqref{eq:conv-repr} gives
+\[
+ \delta_0\cHF g=g,\qquad f\cHF\delta_0=\Phi^{-1}f.
+\]
+If $e$ is a left identity, $e\cHF\delta_0=\delta_0$ implies $e=\Phi\delta_0=\delta_0$. If $e$ is a right identity, $\delta_0\cHF e=\delta_0$ implies $e=\delta_0$, contradicting $\delta_{e_1}\cHF\delta_0=b\delta_{e_1}+a\delta_{-e_1}$. Since $(\Phi^{-1})^2=R$, \eqref{eq:right-delta} also shows that $\cHF$ is nonassociative (take $g=\delta_{e_1}$). Noncommutativity follows from the absence of a right identity. By \eqref{eq:conv-repr},
+\[
+\begin{aligned}
+ \Phi((f\cF g)\cHF k)&=f\cF(g\cF\Phi k)
+ =\Phi(f\cHF(g\cHF k)),\\
+ \|f\cHF k\|_{\ell^1_\Phi(\T)}&=\|f\cF\Phi k\|_{\lp1}
+ \le\|f\|_{\lp1}\|k\|_{\ell^1_\Phi(\T)}.
+\end{aligned}
+\]
+For $f,g\in E_h^d$, $\Phi f=f$, $\Phi g=g$ and $R(f\cF g)=f\cF g$. Thus $E_h^d$ is closed under the three coincident products and inherits the unital Banach algebra structure of Fourier convolution. Conversely, $f\cHF\delta_0=f$ is equivalent to $Rf=f$ by \eqref{eq:right-delta}, proving maximality.
+
+(iii) The assertion follows from $\Po\delta_0=\delta_0$ and $\Po(f\cHt g)=\Po f\cF\Po g$, with completeness in the transported norm.
+
+(iv) Let $\chi$ be a character of $(\lp1,\cF)$. Then $|\chi(u)|\le\|u\|_{\lp1}$ \cite[Theorem~10.7]{Rudin}, and $\delta_{e_j}\cF\delta_{-e_j}=\delta_0$ implies $|\chi(\delta_{e_j})|=1$. Hence $\chi(\delta_{e_j})=e^{-ihy_j}$ for some $y_j\in[-\frac\pi h,\frac\pi h)$. Since $\chi(\delta_n)=e^{-inh\cdot y}$ and the point-mass expansion converges in $\lp1$,
+\[
+ \chi(f)=h^d\sum_{n\in\Z^d}f(nh)e^{-inh\cdot y}=(Ff)(y).
+\] Conversely, each $f\mapsto(Ff)(y)$ is a character by \eqref{eq:factF}. Transporting these characters through the isomorphisms $\Phi$ and $\Po$, and using $F\Phi=H_d$, $F\Po=\Ht$, gives the stated descriptions. The invertibility criterion follows from Gelfand theory \cite[Theorem~11.5]{Rudin}.
+
+For the example, $(H_df_t)(y)=1+\sqrt2\,t\cos(hy_1-\frac\pi4)$ has a zero if and only if $|t|\ge2^{-1/2}$. Suppose $s:=\sqrt2|t|<1$ and put $\varrho:=(1-\sqrt{1-s^2})/s$ (with $\varrho=0$ when $s=0$). The definition of $\varrho$ gives
+\[
+  s=\frac{2\varrho}{1+\varrho^2},\qquad
+  \sqrt{1-s^2}=\frac{1-\varrho^2}{1+\varrho^2}.
+\]
+The Poisson expansion
+\[
+\frac1{1+s\cos\phi}=\frac1{\sqrt{1-s^2}}\sum_{k\in\Z}(-\varrho)^{|k|}e^{ik\phi}
+\]
+gives Fourier coefficient moduli $\varrho^{|k|}/\sqrt{1-s^2}$ for $1/H_df_t=F(\Phi f_t^{-1})$. Thus
+\[
+\|f_t^{-1}\|_{\ell^1_\Phi(\T)}=\frac1{\sqrt{1-s^2}}\frac{1+\varrho}{1-\varrho}=\frac1{1-s}.
+\]
+
+\end{proof}
+
+\begin{remark}\label{rem:continuous-identity}
+In the continuous setting, neither of the analogues of \eqref{eq:convH} and \eqref{eq:convHF} admits a left or right identity in $L^1(\R^d)$, for $d=1$ or $d\ge2$. Here the lattice sums are replaced by Lebesgue integrals, and $F_{\rm c}$ and $H_{\rm c}$ denote the corresponding continuous Fourier and joint-phase Hartley transforms. Indeed, applying the continuous factorization identities to an even Gaussian with nowhere-vanishing transforms would force an identity $e\in L^1(\R^d)$ to satisfy either
+\[
+ H_{\rm c}e\equiv1\qquad\text{or}\qquad F_{\rm c}e\equiv1,
+\]
+contrary to the Riemann--Lebesgue lemma. The same argument applies to the even subspace. Thus the normalized point mass $\delta_0\in\lp1$ is a feature of the discrete setting; the continuous Dirac measure does not belong to $L^1(\R^d)$.
+\end{remark}
+
+\begin{proposition}[Spectrum via multiplication operators]\label{prop:spectrum-H}
+Let $K\in\lp1$ and define $T_Kf:=K\cH f$ on $\lp2$. Then $T_K$ is a bounded normal operator and
+\[
+\begin{aligned}
+H_dT_KH_d^{-1}&=M_{H_dK},\\
+\sigma(T_K)&=(H_dK)(\Omega_h),\\
+\|T_K\|_{\lp2\to\lp2}&=\|H_dK\|_{\Lp\infty}.
+\end{aligned}
+\]
+For $z\notin\sigma(T_K)$,
+\[
+ (T_K-zI)^{-1}=H_d^{-1}M_{((H_dK)-z)^{-1}}H_d.
+\]
+\end{proposition}
+
+\begin{proof}
+Young's inequality and density extend \eqref{eq:fact-H} to $K\in\lp1$, $f\in\lp2$. Hence $H_dT_KH_d^{-1}=M_{H_dK}$. The norm, spectrum, normality and resolvent follow from the corresponding multiplication-operator properties, since $H_d$ is unitary and $H_dK$ is continuous on the frequency torus.
+\end{proof}
+
+One-dimensional coupled operators with matrix-valued symbols and resolvents are treated in \cite[Sections~3.3--3.5]{HuongTySMJ2026}.
+
+\begin{proposition}[Sharp constants]\label{prop:sharp}
+For $\ast\in\{\cH,\cHF,\cHt\}$, let $K_\ast(p,q,r)$ denote the best constant in the corresponding Young-type inequality, defined as the supremum of $\|f\ast g\|_{\lp r}/(\|f\|_{\lp p}\|g\|_{\lp q})$ over nonzero $f,g\in\cOO$. This constant is independent of $h$.
+\begin{enumerate}[label=(\roman*)]
+\item For $m,j\in\Z^d$,
+\begin{gather*}
+\|\delta_m\cH\delta_j\|_{\lp1}=\begin{cases}2,&m\ne0,\ j\ne0,\ m+j\ne0,\\1,&\text{otherwise};\end{cases}\\
+\|\delta_m\cHF\delta_j\|_{\lp1}=\begin{cases}2,&m,j\ne0,\ m+j\ne0,\ m\ne j,\\1+\frac{\sqrt2}2,&m,j\ne0,\ m+j=0\text{ or }m=j,\\\sqrt2,&m\ne0,\ j=0,\\1,&m=0;\end{cases}
+\end{gather*}
+and $\|\delta_m\cHt\delta_k\|_{\lp1}=2^{\nu(m,k)}$ where $\nu(m,k)=\#\{i\in\{1,\ldots,d\}:\ m_i\ne0,\ k_i\ne0,\ m_i+k_i\ne0\}$.
+\item $K_{\cH}(1,1,1)=K_{\cHF}(1,1,1)=2$ and $K_{\cHt}(1,1,1)=2^d$. In particular, the original $\lp1$ norm is not submultiplicative on the full space for either Hartley product.
+\item $K_{\cH}(1,\infty,\infty)=K_{\cHF}(1,\infty,\infty)=2$.
+\item $K_{\cH}(1,2,2)=\sqrt2$, and this constant is not attained on $\cOO$.
+\item $K_{\cHF}(1,2,2)=1$. For a fixed $f\ne0$, there exists $g\ne0$ attaining equality if and only if $f=c\,\delta_m$; in that case every $g$ attains equality.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By the proof of Theorem~\ref{thm:conv-H}(i), $\delta_m\cF\delta_j=\delta_{m+j}$ and $R\delta_n=\delta_{-n}$, so
+\[
+\begin{aligned}
+\delta_m\cH\delta_j&=\tfrac12\big[\delta_{m+j}+\delta_{m-j}+\delta_{j-m}-\delta_{-m-j}\big],\\
+\delta_m\cHF\delta_j&=\tfrac12\big[\delta_{m+j}+\delta_{j-m}+i\delta_{-m-j}-i\delta_{m-j}\big].
+\end{aligned}
+\]
+For $\cH$, the coefficient $-\frac12$ at $-m-j$ cancels a positive term precisely when $m=0$, $j=0$, or $m+j=0$; other coincident support points only add positive coefficients. For $\cHF$, consider coincident support points: $m=0$ gives $\delta_j$; $j=0\ne m$ gives $b\delta_m+a\delta_{-m}$; when $m+j=0$ or $m=j$ (with $m\ne0$), two coefficients $\frac12,\pm\frac i2$ combine into a coefficient of modulus $\frac{\sqrt2}2$, while the remaining two coefficients have modulus $\frac12$ each; otherwise, all four points are distinct. For $\cHt$, since $\Po$ acts separately on tensor factors, $\delta_m\cHt\delta_k=\bigotimes_{i=1}^d(\delta_{m_i}\underset{H}{\ast}\delta_{k_i})$ (one-dimensional convolution), and the $\lp1$ norm of the tensor product factors.
+
+(ii) Since $\cOO$ is dense in $\lp1$ and the convolutions are continuous bilinear maps, it suffices to consider finitely supported $f,g$. Their expansions
+$f=\sum_{m\in\Z^d}h^df(mh)\delta_m$ and $g=\sum_{k\in\Z^d}h^dg(kh)\delta_k$ yield
+\[
+\|B(f,g)\|_{\lp1}\le
+\Big(\sup_{m,k}\|B(\delta_m,\delta_k)\|_{\lp1}\Big)
+\|f\|_{\lp1}\|g\|_{\lp1}.
+\]
+By (i), the bound is attained at $(m,j)=(e_1,2e_1)$ for $\cH$ and $\cHF$,
+and at $(m,k)=(e,2e)$ for $\cHt$, where $e=(1,\dots,1)$.
+
+(iii) The upper bound $2$ follows as in the proof of Theorem~\ref{thm:conv-H}(iii). Take $f=\delta_{e_1}$. If $g(\pm e_1h)=g(3e_1h)=1$ and $g(-3e_1h)=-1$, then $(f\cH g)(2e_1h)=g_{\rm e}(e_1h)+g_{\rm o}(3e_1h)=2$. For $\tilde g(e_1h)=\tilde g(3e_1h)=1$, $\tilde g(-3e_1h)=-i$, and $\tilde g(-e_1h)=i$ (all other values being zero), we obtain $(f\cHF\tilde g)(2e_1h)=\frac12[1+1+1+1]=2$.
+
+(iv) By \eqref{eq:fact-H} and Corollary~\ref{thm:plancherel-H}, $\|f\cH g\|_{\lp2}=\|AB\|_{\Lp2}$ for $A=H_df$, $B=H_dg$, and $|A|\le\sqrt2\|f\|_{\lp1}$. Equality would require $|A|=\sqrt2\|f\|_{\lp1}$ a.e. on $\{B\ne0\}$, which has positive measure because $B$ is a nonzero trigonometric polynomial. If $f(nh)\ne0$ for some $n\ne0$, then $|A(y)|=\sqrt2\|f\|_{\lp1}$ forces $nh\cdot y\in\frac\pi4+\pi\Z$, a set of measure zero. If $f=c\delta_0$, then $|A|\equiv\|f\|_{\lp1}$. Thus the inequality is strict. To establish sharpness, take $f=\delta_{e_1}$ and $g_N=\Phi^{-1}u_N$, where $u_N\in\cOO$ satisfies $(Fu_N)(y)=(1+\cos\phi)^N$, $\phi=hy_1-\frac\pi4$. Then $H_dg_N=Fu_N$, $|H_df|^2=1+\cos2\phi$, and the expansion $(1+\cos\phi)^{2N}=\sum_{k=-2N}^{2N}c_ke^{ik\phi}$, with $c_k=2^{-2N}\binom{4N}{2N-k}$, gives
+\begin{equation}\label{eq:rhoN}
+\frac{\|f\cH g_N\|_{\lp2}^2}{\|f\|_{\lp1}^2\|g_N\|_{\lp2}^2}=1+\frac{c_2}{c_0}=1+\frac{2N(2N-1)}{(2N+1)(2N+2)}\nearrow2.
+\end{equation}
+
+(v) With $B=H_dg$, \eqref{eq:fact-H} gives $\|f\cHF g\|_{\lp2}=\|(Ff)B\|_{\Lp2}\le\|f\|_{\lp1}\|g\|_{\lp2}$, with equality for $f=\delta_0$. If $f=c\delta_m$, then $|Ff|\equiv\|f\|_{\lp1}$. If the support of $f$ contains distinct points $n_1\ne n_2$, equality would require $|Ff|=\|f\|_{\lp1}$ on a set of positive measure, so the terms $f(nh)e^{-i\,nh\cdot y}$ must have a common phase. This forces $(n_1-n_2)h\cdot y$ to lie in a fixed congruence class modulo $2\pi$, a measure-zero set.
+\end{proof}
+
+\begin{theorem}[Dimension-independent sharp Young constants]\label{thm:dimension-free-Young}
+For $1\le p,q,r\le\infty$ satisfying $1/p+1/q=1+1/r$, write $K_{H,d}(p,q,r)$ and $K_{HF,d}(p,q,r)$ for the sharp constants of $\cH$ and $\cHF$ on $\mathbb T_h^d$, as defined in Proposition~\ref{prop:sharp}. Then, for every $d\ge1$ and $h>0$,
+\[
+\begin{aligned}
+K_{H,d}(p,q,r)&=K_{H,1}(p,q,r),\\
+K_{HF,d}(p,q,r)&=K_{HF,1}(p,q,r).
+\end{aligned}
+\]
+The identities also hold when the sharp constants are taken over all pairs in $\lp p\times\lp q$, including endpoint cases with an infinite exponent.
+\end{theorem}
+
+\begin{proof}
+Set $\widetilde f(n)=f(nh)$ and $\widetilde g(n)=g(nh)$. Since $f\cH g$ and $f\cHF g$ carry the normalization factor $h^d$, each Young ratio contains the factor $h^{d(1+1/r-1/p-1/q)}=1$. We may therefore assume $h=1$.
+
+For $N\in\N$, let $\pi_N$ be as in Lemma~\ref{lem:compression}, and define
+\[
+(P_Nf)(k):=\sum_{\substack{n\in\Z^d\\\pi_N(n)=k}}f(n),\qquad k\in\Z,
+\]
+on $c_{00}(\Z^d)$. Because $\pi_N(m+n)=\pi_N(m)+\pi_N(n)$ and all sequences have finite support, the sums can be rearranged:
+\[
+\begin{aligned}
+ P_N(f\cF g)(k)
+ &=\sum_{\substack{n\in\Z^d\\\pi_N(n)=k}}\sum_{m\in\Z^d}f(m)g(n-m)\\
+ &=\sum_{\substack{u,v\in\Z\\u+v=k}}\left(\sum_{\substack{m\in\Z^d\\\pi_N(m)=u}}f(m)\right)
+                         \left(\sum_{\substack{\ell\in\Z^d\\\pi_N(\ell)=v}}g(\ell)\right)\\
+ &=((P_Nf)\cF(P_Ng))(k),\\
+ P_N(Rf)(k)&=\sum_{\substack{n\in\Z^d\\\pi_N(n)=k}}f(-n)
+  =\sum_{\substack{m\in\Z^d\\\pi_N(m)=-k}}f(m)=(RP_Nf)(k).
+\end{aligned}
+\]
+Using $\Phi=aI+bR$ and \eqref{eq:conv-repr}, we obtain
+\begin{equation}\label{eq:compression-conv}
+P_N(f\cH g)=(P_Nf)\cH(P_Ng),\qquad
+P_N(f\cHF g)=(P_Nf)\cHF(P_Ng),
+\end{equation}
+where the convolutions on the right are taken over $\Z$.
+
+Let $f,g\in c_{00}(\Z^d)$. Each $B(f,g)$, $B\in\{\cH,\cHF\}$, has finite support. Choose $N$ sufficiently large that $\pi_N$ is injective on the three finite sets $\operatorname{supp}f$, $\operatorname{supp}g$, and $\operatorname{supp}B(f,g)$ simultaneously. This is possible by the polynomial argument in Lemma~\ref{lem:compression}. Then, for $p,q,r$, including $\infty$,
+\[
+\begin{aligned}
+\|P_Nf\|_{\ell^p(\Z)}&=\|f\|_{\ell^p(\Z^d)},\\
+\|P_Ng\|_{\ell^q(\Z)}&=\|g\|_{\ell^q(\Z^d)},\\
+\|P_NB(f,g)\|_{\ell^r(\Z)}&=\|B(f,g)\|_{\ell^r(\Z^d)}.
+\end{aligned}
+\]
+By \eqref{eq:compression-conv}, for $B\in\{\cH,\cHF\}$,
+\[
+\begin{aligned}
+ \frac{\|B(f,g)\|_{\ell^r(\Z^d)}}
+ {\|f\|_{\ell^p(\Z^d)}\|g\|_{\ell^q(\Z^d)}}
+ &=\frac{\|P_NB(f,g)\|_{\ell^r(\Z)}}
+ {\|P_Nf\|_{\ell^p(\Z)}\|P_Ng\|_{\ell^q(\Z)}}\\
+ &=\frac{\|B(P_Nf,P_Ng)\|_{\ell^r(\Z)}}
+ {\|P_Nf\|_{\ell^p(\Z)}\|P_Ng\|_{\ell^q(\Z)}}\\
+ &\le K_{B,1}(p,q,r).
+\end{aligned}
+\]
+Taking the supremum over $c_{00}(\Z^d)\times c_{00}(\Z^d)$ gives $K_{B,d}\le K_{B,1}$. Conversely, embed a one-dimensional sequence along the first coordinate axis of $\Z^d$. The embedding preserves norms and intertwines reflection and both convolutions, so $K_{B,1}\le K_{B,d}$.
+
+If $p,q<\infty$, density of finitely supported sequences and bilinear continuity from Theorem~\ref{thm:conv-H} show that the optimal norm on the full product space equals the supremum over finitely supported pairs. If $p=\infty$ or $q=\infty$, the Young relation permits only $(p,q,r)=(\infty,1,\infty)$ or $(1,\infty,\infty)$. For $B\in\{\cH,\cHF\}$, let $C_B=2$ be the bilinear bound in \eqref{eq:young-H}. In the case $(\infty,1,\infty)$, choose $g_M\in c_{00}$ with $\|g-g_M\|_{\ell^1(\Z^d)}\to0$. Then
+\[
+\|B(f,g)-B(f,g_M)\|_{\ell^\infty(\Z^d)}
+\le C_B\|f\|_{\ell^\infty(\Z^d)}\|g-g_M\|_{\ell^1(\Z^d)}\to0.
+\]
+For fixed $M$ and $n$, the value $B(f,g_M)(n)$ depends on only finitely many values of $f$. Hence there exists $f_{M,n}\in c_{00}$ such that
+\[
+ B(f_{M,n},g_M)(n)=B(f,g_M)(n),\qquad
+ \|f_{M,n}\|_{\ell^\infty(\Z^d)}\le\|f\|_{\ell^\infty(\Z^d)}.
+\]
+The finite-support estimate gives $|B(f,g_M)(n)|\le K_{B,1}\|f\|_{\ell^\infty(\Z^d)}\|g_M\|_{\ell^1(\Z^d)}$. Letting $M\to\infty$ and then taking $\sup_n$ establishes the bound. The case $(1,\infty,\infty)$ is analogous, with the two arguments interchanged.
+\end{proof}
+
+\begin{remark}
+For the separable convolution, Proposition~\ref{prop:sharp}(ii) gives
+\[
+ K_{\cHt}(1,1,1)=2^d<2^{3d/2},\qquad d\ge1,
+\]
+so the corresponding bound in \eqref{eq:young-H} is not sharp.
+\end{remark}
+
+\begin{proposition}[Hausdorff--Young-type convolution bounds and sharp endpoints]\label{thm:HY-conv}
+Suppose that $p,q\in[1,2]$, $1\le\frac1p+\frac1q\le\frac32$, and $r\in[1,2]$ is defined by $\frac1{p'}+\frac1{q'}=\frac1r$; equivalently, $\frac1{r'}=\frac1p+\frac1q-1$. Then, for $f\in\lp p$ and $g\in\lp q$,
+\begin{align}
+\|f\cHF g\|_{\lp{r'}}&\le2^{\frac1{p'}}\|f\|_{\lp p}\|g\|_{\lp q},\label{eq:HY-HF}\\
+\|f\cH g\|_{\lp{r'}}&\le\sqrt2\,\|f\|_{\lp p}\|g\|_{\lp q}.\label{eq:HY-H}
+\end{align}
+Moreover, $1\le K_{\cHF}(p,q,r')\le2^{1/p'}$, with $K_{\cHF}(1,2,2)=1$, and
+\begin{equation}\label{eq:HY-endpoint-sharp}
+\begin{aligned}
+K_{\cHF}(2,2,\infty)&=K_{\cH}(2,2,\infty)
+=K_{\cHF}(2,1,2)\\
+&=K_{\cH}(2,1,2)
+=K_{\cH}(1,2,2)=\sqrt2.
+\end{aligned}
+\end{equation}
+The values $\sqrt2$ in \eqref{eq:HY-endpoint-sharp} are not attained by pairs of nonzero finitely supported sequences. Both \eqref{eq:HY-HF} and \eqref{eq:HY-H} are sharp at $(p,q)\in\{(1,2),(2,1),(2,2)\}$.
+\end{proposition}
+
+\begin{proof}
+The inequalities \eqref{eq:HY-HF} and \eqref{eq:HY-H} are precisely the second bounds in \eqref{eq:young-H}, since
+\[
+\begin{gathered}
+\frac1{r'}=\frac1p+\frac1q-1,
+\qquad \frac1{r'}\in[0,\tfrac12],\\
+\Theta'(q,r')=\frac1{p'},
+\qquad \Theta(p,q,r')=\frac12.
+\end{gathered}
+\]
+It therefore remains to prove sharpness at the endpoints listed in \eqref{eq:HY-endpoint-sharp}.
+
+For every $1\le s\le\infty$, we have
+\[
+\|\delta_0\|_{\lp s}=h^{-d/s'},\qquad
+\frac{\|\delta_0\cHF\delta_0\|_{\lp{r'}}}
+{\|\delta_0\|_{\lp p}\|\delta_0\|_{\lp q}}
+=h^{d(1+1/r'-1/p-1/q)}=1.
+\]
+At $p=1$, the assumptions imply $q=r'=2$, hence $2^{1/p'}=1$.
+
+At $(p,q,r')=(2,2,\infty)$, for $f,g\in\cOO\setminus\{0\}$, set $A=H_df$ and $B=H_dg$. The inversion formula \eqref{eq:H-inverse} gives $(f\cH g)(nh)=(2\pi)^{-d}\int_{\Omega_h}AB\cas(nh\cdot y)\,dy$, so $|(f\cH g)(nh)|\le\sqrt2\|A\|_{\Lp2}\|B\|_{\Lp2}=\sqrt2\|f\|_{\lp2}\|g\|_{\lp2}$. The inequality is strict, since $|\cas(nh\cdot y)|<\sqrt2$ a.e. As $f\cH g$ is finitely supported, $\|f\cH g\|_{\lp\infty}<\sqrt2\|f\|_{\lp2}\|g\|_{\lp2}$. The argument for $\cHF$ is analogous, with $Ff$ in place of $A$. Let $G_N(y)=(1+\cos\phi)^N$, $\phi=hy_1-\frac\pi4$, and set $f_N=g_N=H_d^{-1}G_N$ and $\tilde f_N=F^{-1}G_N$, all belonging to $\cOO$. With $c_k$ as in \eqref{eq:rhoN},
+\[
+\begin{aligned}
+\frac{|(f_N\cH g_N)(e_1h)|}{\|f_N\|_{\lp2}\|g_N\|_{\lp2}}
+&=\frac{|(\tilde f_N\cHF g_N)(e_1h)|}{\|\tilde f_N\|_{\lp2}\|g_N\|_{\lp2}}\\
+&=\sqrt2\,\frac{c_1}{c_0}=\sqrt2\,\frac{2N}{2N+1}\nearrow\sqrt2.
+\end{aligned}
+\]
+
+At $(p,q,r')=(2,1,2)$, by \eqref{eq:fact-H} and Plancherel's theorem,
+\[
+\|f\cHF g\|_{\lp2}=\|(Ff)B\|_{\Lp2}\le\sqrt2\|f\|_{\lp2}\|g\|_{\lp1}.
+\]
+Strictness follows by the argument in the proof of Proposition~\ref{prop:sharp}(iv). The sequence $\tilde f_N$, together with $g=\delta_{e_1}$, gives the ratios in \eqref{eq:rhoN}. Since $\cH$ is commutative, $K_{\cH}(2,1,2)=K_{\cH}(1,2,2)=\sqrt2$ by Proposition~\ref{prop:sharp}(iv).
+\end{proof}
+
+\begin{lemma}\label{lem:even}
+If $K\in\lp1$ satisfies $RK=K$, then for every $f\in\lp p$, $1\le p\le\infty$,
+\[
+K\cH f=K\cHF f=K\cF f,\qquad H_d(K\cF f)=(FK)(H_df)\quad (f\in\lp1).
+\]
+\end{lemma}
+
+\begin{proof}
+For $RK=K$, the convolution representations following Definition~\ref{def:conv-H} give $K\cH f=K\cHF f=K\cF f$. Apply \eqref{eq:fact-H}.
+\end{proof}
+\FloatBarrier
+\section{Applications}\label{sec:applications}
+
+\subsection{Heat kernel and semigroup}\label{subsec:heat-kernel}
+
+\begin{proposition}[Heat kernel]\label{prop:heat}
+For $t>0$ and $s:=\frac{2t}{h^2}$, define
+\begin{equation}\label{eq:heat}
+K_t(nh):=\frac1{(2\pi)^d}\int_{\Omega_h}e^{-t\omega_h(y)}e^{i\,nh\cdot y}\,dy=h^{-d}\prod_{j=1}^de^{-s}I_{n_j}(s),
+\end{equation}
+with the convention $K_0:=\delta_0$.
+For $t>0$, $I_k(s)=\sum_{m=0}^{\infty}\frac{(s/2)^{2m+|k|}}{m!\,(m+|k|)!}$
+denotes the modified Bessel function of the first kind.
+Then $K_t(nh)>0$ for every $n$, $K_t\in\lp1$,
+$\|K_t\|_{\lp1}=1$,
+$FK_t=e^{-t\omega_h}$ on $\R^d$,
+and $K_t\cF K_{t'}=K_{t+t'}$.
+Moreover, for every $f\in\lp2$,
+\[
+e^{t\Delta_h}f=f\cF K_t,\qquad
+\|f\cF K_t\|_{\lp2}\le\|f\|_{\lp2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $t\omega_h=s\sum_{j=1}^d(1-\cos(hy_j))$, the integral separates into one-dimensional Bessel integrals \cite[\S10.32]{DLMF}, giving \eqref{eq:heat}. From $I_k(s)>0$ for $s>0$ and $\sum_{k\in\Z}I_k(s)=e^s$ \cite[\S10.35]{DLMF}, we have $K_t>0$ and $\|K_t\|_{\lp1}=1$. Fourier inversion gives $FK_t=e^{-t\omega_h}$, and \eqref{eq:factF} gives $K_t\cF K_{t'}=K_{t+t'}$. The factorization extends to $\lp2\times\lp1$ by Young's inequality and density, so
+\[
+ F(f\cF K_t)=e^{-t\omega_h}Ff=F(e^{t\Delta_h}f),\qquad
+ \|f\cF K_t\|_{\lp2}\le\|f\|_{\lp2}.
+\]
+\end{proof}
+
+\subsection{Heat equation on
+\texorpdfstring{$\mathbb T_h^d$}{Thd}}
+
+Consider the initial-value problem
+\begin{equation}\label{eq:heat-eq}
+\frac{\partial u}{\partial t}(nh,t)=\kappa(\Delta_hu)(nh,t),\qquad u(nh,0)=f(nh),\qquad t>0,\ n\in\Z^d,
+\end{equation}
+where $\kappa>0$ is the diffusion coefficient.
+
+\begin{theorem}\label{thm:heat-eq}
+Let $f\in\lp p$, where $1\le p\le\infty$.
+Then the problem \eqref{eq:heat-eq}
+admits a unique solution
+$u\in C^1([0,\infty);\lp p)$, given by
+\begin{equation}\label{eq:heat-sol}
+u(\cdot,t)=K_{\kappa t}\cHF f=K_{\kappa t}\cF f,
+\end{equation}
+where $K_t$ is defined by \eqref{eq:heat},
+with $K_0=\delta_0$.
+
+If $f\in\lp2$, in particular if $1\le p\le2$,
+then
+$H_du(\cdot,t)=e^{-\kappa t\omega_h}H_df$
+in $\Lp2$.
+Furthermore,
+\begin{equation}\label{eq:heat-bound}
+\|u(\cdot,t)\|_{\lp p}\le\|f\|_{\lp p},
+\qquad t\ge0.
+\end{equation}
+If $f\ge0$, then $u\ge0$.
+If $f\in\lp1$, the total mass is conserved:
+$h^d\sum_{n\in\Z^d}u(nh,t)=h^d\sum_{n\in\Z^d}f(nh)$.
+\end{theorem}
+
+\begin{proof}
+Since $\Delta_h$ is bounded on $\lp p$, the unique solution is $u(t)=e^{\kappa t\Delta_h}f$. From $\Delta_h f=(\Delta_h\delta_0)\cF f$ we obtain
+\[
+ \Delta_h^k f=(\Delta_h^k\delta_0)\cF f,\qquad k\ge0.
+\]
+The series for $e^{\kappa t\Delta_h}\delta_0$ converges in $\lp1$ by \eqref{eq:laplace-lp}; hence by Young's inequality and Proposition~\ref{prop:heat},
+\[
+ e^{\kappa t\Delta_h}f=(e^{\kappa t\Delta_h}\delta_0)\cF f=K_{\kappa t}\cF f=K_{\kappa t}\cHF f,
+\]
+where the last equality uses $RK_t=K_t$ and Lemma~\ref{lem:even}. As $R\Delta_h=\Delta_hR$, \eqref{eq:symbol} gives $H_d\Delta_h=-\omega_h H_d$ on $\lp2$ and therefore $H_du(t)=e^{-\kappa t\omega_h}H_df$.
+
+Positivity and \eqref{eq:heat-bound} follow from $K_t\ge0$ and $\|K_t\|_{\lp1}=1$. For $f\in\lp1$, the mass identity follows by summing the convolution and using the same normalization.
+\end{proof}
+
+\subsection{Wave equation on
+\texorpdfstring{$\mathbb T_h^d$}{Thd}}
+
+Consider the initial-value problem
+\begin{equation}\label{eq:wave-eq}
+\frac{\partial^2u}{\partial t^2}(nh,t)=c^2(\Delta_hu)(nh,t),\qquad u(nh,0)=f(nh),\quad \frac{\partial u}{\partial t}(nh,0)=g(nh),
+\end{equation}
+where $c>0$ is the wave propagation speed.
+Let $C_t$ and $S_t$ be the sequences
+defined by their Fourier transforms:
+\begin{equation}\label{eq:wave-kernels}
+\begin{aligned}
+(FC_t)(y)&=\cos\big(ct\sqrt{\omega_h(y)}\big),\\
+(FS_t)(y)&=\frac{\sin\big(ct\sqrt{\omega_h(y)}\big)}{c\sqrt{\omega_h(y)}}.
+\end{aligned}
+\end{equation}
+The quotient
+$\sin(ct\sqrt{\omega_h})/(c\sqrt{\omega_h})$
+is extended continuously by the value $t$
+at $\omega_h=0$.
+
+\begin{theorem}\label{thm:wave-eq}
+Let $f,g\in\lp p$, where $1\le p\le\infty$.
+Then $C_t,S_t\in\lp1$ are real-valued,
+even sequences, and the problem
+\eqref{eq:wave-eq} admits a unique solution
+$u\in C^2([0,\infty);\lp p)$, given by
+\begin{equation}\label{eq:wave-sol}
+u(\cdot,t)=C_t\cHF f+S_t\cHF g=C_t\cF f+S_t\cF g.
+\end{equation}
+Moreover, for
+$\beta:=\frac{2c\sqrt d}h$ and $t\ge0$,
+\begin{equation}\label{eq:wave-bound}
+\|u(\cdot,t)\|_{\lp p}\le\cosh(\beta t)\|f\|_{\lp p}
++\frac{\sinh(\beta t)}{\beta}\|g\|_{\lp p}.
+\end{equation}
+If, in addition, $f,g\in\lp2$, then
+\begin{equation}\label{eq:wave-l2}
+\|u(\cdot,t)\|_{\lp2}\le\|f\|_{\lp2}+t\|g\|_{\lp2}.
+\end{equation}
+For $d=1$,
+$C_t(nh)=h^{-1}J_{2n}\big(\frac{2ct}h\big)$,
+where $J_k$ denotes the Bessel function
+of the first kind.
+\end{theorem}
+
+\begin{proof}
+Set $A=-\Delta_h$ and $\beta=2c\sqrt d/h$. By \eqref{eq:laplace-lp}, $c^2\|A\|_{\lp p\to\lp p}\le\beta^2$. The series
+\[
+\begin{aligned}
+C(t)&=\sum_{k=0}^{\infty}\frac{(-1)^k(ct)^{2k}}{(2k)!}A^k,\\
+S(t)&=\sum_{k=0}^{\infty}\frac{(-1)^kc^{2k}t^{2k+1}}{(2k+1)!}A^k
+\end{aligned}
+\]
+converge locally uniformly in operator norm together with their derivatives. Thus $u(t)=C(t)f+S(t)g$ solves \eqref{eq:wave-eq}; uniqueness follows from the associated bounded first-order system. The series give
+\[
+ \|C(t)\|_{\lp p\to\lp p}\le\cosh(\beta t),\qquad
+ \|S(t)\|_{\lp p\to\lp p}\le\frac{\sinh(\beta t)}\beta,
+\]
+and hence \eqref{eq:wave-bound}.
+
+As in Theorem~\ref{thm:heat-eq}, $A^k f=(A^k\delta_0)\cF f$. The series applied to $\delta_0$ converge in $\lp1$, yielding $C_t=C(t)\delta_0$, $S_t=S(t)\delta_0$ and
+\[
+ u(t)=C_t\cF f+S_t\cF g.
+\]
+By \eqref{eq:symbol}, $F(A^k\delta_0)=\omega_h^k$, so the kernels satisfy \eqref{eq:wave-kernels}. Their Fourier symbols are real and even, hence the kernels are real and even. Lemma~\ref{lem:even} gives \eqref{eq:wave-sol}. Plancherel yields
+\[
+\begin{aligned}
+\|u(t)\|_{\lp2}&\le\|(FC_t)(Ff)\|_{\Lp2}+\|(FS_t)(Fg)\|_{\Lp2}\\
+&\le\|f\|_{\lp2}+t\|g\|_{\lp2}.
+\end{aligned}
+\]
+For $d=1$, substituting $\varphi=hy/2$ and applying the Bessel integral formula \cite[\S10.9]{DLMF} yields
+\[
+\begin{aligned}
+ C_t(nh)&=\frac1{2\pi}\int_{-\pi/h}^{\pi/h}
+ \cos\Big(\frac{2ct}h\sin\frac{hy}2\Big)e^{inhy}\,dy\\
+ &=h^{-1}J_{2n}\Big(\frac{2ct}h\Big).
+\end{aligned}
+\]
+\end{proof}
+
+\subsection{Error-bounded compression of multidimensional scientific data}
+\label{subsec:hartley-compression}
+
+Consider a real array $u$ on a finite grid $\mathcal G$ and a prescribed tolerance $\varepsilon>0$.
+The reconstruction $\widehat u$ must satisfy
+\[
+ \|u-\widehat u\|_{\ell^\infty(\mathcal G)}\le\varepsilon.
+\]
+We first derive finite-periodic analogues of the norm identities in
+Theorems~\ref{thm:HY-Hd} and \ref{thm:HY-Ht}.
+
+Let $G_{m,d}=(\Z/m\Z)^d$, $L=m^d$, and let $\mu_{m,d}(\{k\})=L^{-1}$ for $k\in G_{m,d}$. Write
+$\|v\|_{\ell^p(G_{m,d})}=(\sum_{n\in G_{m,d}}|v(n)|^p)^{1/p}$ and
+$\|V\|_{L^p(G_{m,d},\mu_{m,d})}=(L^{-1}\sum_{k\in G_{m,d}}|V(k)|^p)^{1/p}$,
+with the usual supremum convention. The finite transforms, corresponding
+to $h=1$ and sampled frequencies, are
+\begin{equation}\label{eq:comp-finite-H}
+\begin{aligned}
+ (\mathcal H_{m,d}v)(k)&=\sum_{n\in G_{m,d}}v(n)\cas(2\pi n\cdot k/m),\\
+ (\mathcal S_{m,d}v)(k)&=\sum_{n\in G_{m,d}}v(n)\prod_{j=1}^d\cas(2\pi n_jk_j/m).
+\end{aligned}
+\end{equation}
+The operator identities of Theorem~\ref{thm:operator-form} hold with
+modular reflections and the finite Fourier transform. By character
+orthogonality and symmetry of the real transform matrices,
+\[
+ \|\mathcal T v\|_{L^2(G_{m,d},\mu_{m,d})}=\|v\|_{\ell^2(G_{m,d})},\qquad
+ \mathcal T^{-1}=L^{-1}\mathcal T,
+ \qquad \mathcal T\in\{\mathcal H_{m,d},\mathcal S_{m,d}\}.
+\]
+
+\begin{theorem}\label{thm:comp-finite-sharp}
+Let $8\mid m$, $d\ge1$ and $1\le p\le2$. Then
+\begin{equation}\label{eq:comp-finite-sharp}
+\begin{aligned}
+ \|\mathcal H_{m,d}\|_{\ell^p(G_{m,d})\to L^{p'}(G_{m,d},\mu_{m,d})}&=2^{1/p-1/2},\\
+ \|\mathcal S_{m,d}\|_{\ell^p(G_{m,d})\to L^{p'}(G_{m,d},\mu_{m,d})}&=2^{d(1/p-1/2)}.
+\end{aligned}
+\end{equation}
+The inverse operators $\mathcal T^{-1}:L^p(G_{m,d},\mu_{m,d})\to\ell^{p'}(G_{m,d})$ have the same optimal constants.
+\end{theorem}
+\begin{proof}
+The kernel bounds $\sqrt2$ and $2^{d/2}$ give the upper estimates
+at $p=1$, while unitarity gives the constant $1$ at $p=2$.
+Interpolation gives the upper bounds in \eqref{eq:comp-finite-sharp}.
+For $d=1$, take $v=\mathbf1_{\{m/8\}}-\mathbf1_{\{5m/8\}}$.
+Its transform equals $(1-(-1)^k)\cas(\pi k/4)$, with absolute
+value $2\sqrt2$ on exactly $m/4$ indices and zero elsewhere. Hence
+\[
+ \frac{\|\mathcal H_{m,1}v\|_{L^{p'}(G_{m,1},\mu_{m,1})}}{\|v\|_{\ell^p(G_{m,1})}}
+ =\frac{2\sqrt2\,4^{-1/p'}}{2^{1/p}}
+ =2^{1/p-1/2}.
+\]
+For the joint-phase transform, extend $v$ by a point mass in
+each of the remaining $d-1$ coordinates. This preserves the norm
+ratio. For the separable transform, use $\prod_{j=1}^dv(n_j)$;
+both norms factor into products of their one-dimensional counterparts.
+The inverse norm identities follow by duality, since the inverse
+operators are the adjoints with respect to the indicated measures.
+\end{proof}
+
+For a transform $\mathcal T\in\{\mathcal H_{m,d},\mathcal S_{m,d}\}$,
+write $A_{\mathcal T}(n,k)$ for its kernel in \eqref{eq:comp-finite-H}.
+For $E=\mathcal T\widehat u-\mathcal T u$, Theorem~\ref{thm:comp-finite-sharp} gives, for $8\mid m$ and $1\le p\le2$,
+\[
+ \begin{aligned}
+\|\widehat u-u\|_{\ell^{p'}(G_{m,d})}&=\|\mathcal T^{-1}E\|_{\ell^{p'}(G_{m,d})}\\
+&\le\begin{cases}
+ 2^{1/p-1/2}\|E\|_{L^p(G_{m,d},\mu_{m,d})},&\mathcal T=\mathcal H_{m,d},\\
+ 2^{d(1/p-1/2)}\|E\|_{L^p(G_{m,d},\mu_{m,d})},&\mathcal T=\mathcal S_{m,d}.
+\end{cases}
+\end{aligned}
+\]
+Individual coefficient tolerances yield the following endpoint estimate.
+
+\begin{proposition}\label{prop:comp-weighted}
+For nonnegative weights $b=(b_k)_{k\in G_{m,d}}$,
+\begin{equation}\label{eq:comp-weighted}
+ B_{\mathcal T}(b):=\sup_{|E(k)|\le b_k}\|\mathcal T^{-1}E\|_{\ell^\infty(G_{m,d})}
+ =\frac1L\max_{n\in G_{m,d}}\sum_{k\in G_{m,d}}b_k|A_{\mathcal T}(n,k)|.
+\end{equation}
+In particular, if $|\operatorname{supp}E|\le s$ and
+$\|E\|_{L^\infty(G_{m,d},\mu_{m,d})}\le\delta$, then
+\begin{equation}\label{eq:comp-sparse}
+\begin{aligned}
+ \|\mathcal H_{m,d}^{-1}E\|_{\ell^\infty(G_{m,d})}&\le\sqrt2\,s\delta/L,\\
+ \|\mathcal S_{m,d}^{-1}E\|_{\ell^\infty(G_{m,d})}&\le2^{d/2}s\delta/L.
+\end{aligned}
+\end{equation}
+For $8\mid m$, the first estimate is sharp for $1\le s\le L/4$
+and the second for $1\le s\le L/4^d$.
+\end{proposition}
+\begin{proof}
+The inverse formula and the triangle inequality give the upper bound
+in \eqref{eq:comp-weighted}. At a maximizing index $n_*$, take
+$E(k)=b_k\operatorname{sgn}A_{\mathcal T}(n_*,k)$; this attains the
+bound (with zero sign at a zero kernel entry).
+The kernel maxima give \eqref{eq:comp-sparse}. For the joint-phase
+case, take $n_*=(m/8,0,\ldots,0)$; the maximum absolute kernel value
+$\sqrt2$ occurs at $L/4$ frequency indices. For the separable case,
+take $n_*=(m/8,\ldots,m/8)$, for which the maximum $2^{d/2}$ occurs
+at $L/4^d$ indices. On any $s$ of these indices choose perturbations
+of magnitude $\delta$ with the kernel signs, and set the rest to zero.
+\end{proof}
+
+For known signed errors,
+\[
+ \|\mathcal T^{-1}E\|_{\ell^\infty(G_{m,d})}\le B_{\mathcal T}(|E|),
+\]
+with possible strict inequality due to cancellation.
+
+The joint-phase representation is used to compress coarse-grid
+samples, followed by interpolation and quantization of the residuals
+on successively finer grids. In a block of $m^d$ samples, the signed
+spectral encoder quantizes nonconstant Hartley coefficients using a
+finite set of quantization steps. For a fixed reconstruction $v$
+from the nonconstant modes, set $r=u-v$. Since
+$\|r-c\|_{\ell^\infty(G_{m,d})}=\max\{\max r-c,c-\min r\}$, the optimal spatial
+constant and the minimum error are
+\begin{equation}\label{eq:comp-minimax}
+ c_* = \tfrac12(\max r+\min r),\qquad
+ \min_c\|r-c\|_{\ell^\infty(G_{m,d})}=\tfrac12(\max r-\min r).
+\end{equation}
+Quantizing $c_*$ with step $\eta$ increases the minimum error by at
+most $\eta/2$. The constant mode is therefore quantized separately.
+
+For midpoint prediction, consider the real trigonometric interpolant
+of four samples $f_j$ at $j=0,1,2,3$:
+\[
+ I_f(t)=\frac14\sum_{j=0}^3 f_j
+ \left[1+2\cos\frac{\pi(t-j)}2+\cos\bigl(\pi(t-j)\bigr)\right].
+\]
+It is obtained from the finite Fourier representation, or equivalently
+from the Hartley representation by \eqref{eq:F-from-H}. Evaluation
+at $t=3/2$ gives the midpoint functional
+\begin{equation}\label{eq:comp-midpoint}
+ P_H f=\frac{1-\sqrt2}{4}(f_0+f_3)
+       +\frac{1+\sqrt2}{4}(f_1+f_2).
+\end{equation}
+As a functional on real $\ell^\infty(\{0,1,2,3\})$, $P_H$ attains its norm at $f=(-1,1,1,-1)$:
+\[
+ \|P_H\|_{\ell^\infty(\{0,1,2,3\})\to\R}=\tfrac{2(\sqrt2-1)+2(1+\sqrt2)}4=\sqrt2.
+\]
+
+\begin{proposition}\label{prop:comp-closed-loop}
+Let $G_0\subset\cdots\subset G_J$ be nested finite sampling grids.
+Assume $\|u-\widehat u\|_{\ell^\infty(G_0)}\le\varepsilon$ and let $P_j$
+be a deterministic predictor on $G_j\setminus G_{j-1}$ constructed
+from previously reconstructed samples. For $n\in G_j\setminus G_{j-1}$,
+define
+\begin{equation}\label{eq:comp-refinement}
+\begin{aligned}
+ q_j(n)&=\operatorname{round}\left(
+ \frac{u(n)-P_j(\widehat u)(n)}{\Delta}\right),\\
+ \widehat u(n)&=P_j(\widehat u)(n)+\Delta q_j(n).
+\end{aligned}
+\end{equation}
+If $0<\Delta\le2\varepsilon$, then in exact arithmetic
+$\|u-\widehat u\|_{\ell^\infty(G_J)}\le\varepsilon$.
+\end{proposition}
+\begin{proof}
+For $n\in G_j\setminus G_{j-1}$, \eqref{eq:comp-refinement} gives
+\[
+ |u(n)-\widehat u(n)|
+ =\Delta\left|\frac{u(n)-P_j(\widehat u)(n)}{\Delta}-q_j(n)\right|
+ \le\frac{\Delta}{2}.
+\]
+Previously reconstructed samples are unchanged. Hence
+\[
+ \|u-\widehat u\|_{\ell^\infty(G_j)}
+ \le\max\left\{\|u-\widehat u\|_{\ell^\infty(G_{j-1})},\frac{\Delta}{2}\right\}
+ \le\varepsilon
+\]
+by induction, starting from $G_0$.
+\end{proof}
+
+The proposal method combines blockwise Hartley coding ($m=8$) with
+multiresolution prediction on nested grids of initial strides $8$ and $16$.
+The coarse-grid tolerance is $0.98\varepsilon$, and refinement uses
+\eqref{eq:comp-refinement} with $\Delta<2\varepsilon$.
+Direct spectral coding and integer-grid residual coding with a Hartley
+predictor provide alternative representations. Candidates are screened on
+pilot subarrays, and the smallest tested representation satisfying the
+prescribed error bound is selected; otherwise, lossless coding is used.
+Residual indices are encoded losslessly.
+
+% Implementation record for reproducibility (not part of the typeset article):
+% Boundary predictor: adjacent-node average, repeating the last node as needed.
+% Refinement: axis-wise dyadic; residuals use variable-width integers,
+% byte-plane rearrangement and Zstandard. Integer-grid residual coding
+% reconstructs the quantized spatial grid exactly. Pilot crop edge <= 32;
+% test the best candidate and the second if its pilot size <= 1.25 times
+% the best. Verify the final decoded array in floating-point arithmetic.
+
+The proposal method is compared with ZFP \cite{Lindstrom2014,Diffenderfer2019}
+and SZ3 \cite{LiangSZ32023}, in fixed-accuracy and absolute-error modes,
+respectively, on the temperature (TC), pressure (P) and
+wind velocity (U) fields of Hurricane ISABEL \cite{SDRBench2020}, each of
+size $100\times500\times500$ (single precision). The array grid is
+$\mathcal G=\{0,\ldots,99\}\times\{0,\ldots,499\}^2$. For all methods,
+\[
+ \varepsilon=\rho(\max u-\min u),\qquad
+ \rho\in\{10^{-5},10^{-4},10^{-3},5\times10^{-3},10^{-2}\}.
+\]
+The compression ratio and normalized reconstruction error are
+\[
+ \mathrm{CR}=B_0/B_c,\qquad
+ \gamma=\|u-\widehat u\|_{\ell^\infty(\mathcal G)}/\varepsilon,
+\]
+where $B_0$ and $B_c$ are the original and complete compressed sizes.
+
+% Experimental record: time index 48 (also specified in Data availability),
+% single precision, no invalid entries, 100 MB per field (decimal units). ZFP fixed-accuracy
+% mode (zfpy 1.0.1.post0); SZ3 absolute-error mode (pysz 1.0.3).
+% Compressed size includes stream headers and required metadata.
+% Proposal encoding time includes pilot selection and reconstruction verification.
+
+\begin{table}[htbp]
+\centering
+\caption{Compression ratios at prescribed range-relative tolerances $\rho$.}\label{tab:comp-ratios}
+\begin{tabular}{lrrrr}
+\hline
+Field & $\rho$ & Proposal method & ZFP & SZ3\\
+\hline
+TC & $10^{-5}$ & \textbf{6.145} & 3.140 & 5.226 \\
+ & $10^{-4}$ & \textbf{12.850} & 4.423 & 12.249 \\
+ & $10^{-3}$ & 36.835 & 7.186 & \textbf{62.012} \\
+ & $5\times10^{-3}$ & 145.316 & 14.398 & \textbf{401.392} \\
+ & $10^{-2}$ & 203.078 & 18.958 & \textbf{863.871} \\
+\hline
+P & $10^{-5}$ & \textbf{9.057} & 3.633 & 8.681 \\
+ & $10^{-4}$ & 18.394 & 5.333 & \textbf{21.665} \\
+ & $10^{-3}$ & 63.933 & 9.081 & \textbf{116.340} \\
+ & $5\times10^{-3}$ & 257.431 & 19.340 & \textbf{431.386} \\
+ & $10^{-2}$ & 149.367 & 25.760 & \textbf{914.988} \\
+\hline
+U & $10^{-5}$ & \textbf{4.901} & 2.709 & 4.530 \\
+ & $10^{-4}$ & \textbf{9.847} & 4.077 & 8.775 \\
+ & $10^{-3}$ & 23.735 & 6.408 & \textbf{32.128} \\
+ & $5\times10^{-3}$ & 66.929 & 9.707 & \textbf{145.120} \\
+ & $10^{-2}$ & 126.236 & 12.485 & \textbf{321.425} \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comp-ratios} shows higher compression ratios than ZFP in
+all 15 comparisons and than SZ3 in five. At $\rho=10^{-5}$, the proposal
+method achieves the highest ratio on all three fields, reducing the
+combined compressed size by $9.50\%$ relative to SZ3. SZ3 achieves
+higher ratios at the more relaxed tolerances.
+
+% Detailed results: at rho=1e-5 the combined compressed sizes are
+% 47.719 MB (proposal), 52.729 MB (SZ3), 96.287 MB (ZFP).
+% Multiresolution coding selected in 13 cases, direct signed Hartley in 2.
+% Pressure-field CR is nonmonotonic at the two largest tolerances.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary over 15 configurations per method. Times are single-run
+means in seconds; proposal encoding includes selection and verification.}
+\label{tab:comp-summary}
+\begin{tabular}{lrrr}
+\hline
+Quantity & Proposal method & ZFP & SZ3\\
+\hline
+Mean CR & 75.603 & 9.776 & 223.319 \\
+Mean bits/value & 1.794 & 5.169 & 1.796 \\
+Combined size (MB) & 84.111 & 242.293 & 84.195 \\
+Mean $\gamma$ & 0.996966 & 0.208710 & 0.999996 \\
+Mean encode time & 18.522 & 0.871 & 0.935 \\
+Mean decode time & 1.370 & 0.452 & 0.487 \\
+Error-bound violations & 0 & 0 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+The sharp Young inequality also controls error propagation under
+lattice convolution: for zero-extended arrays, $e=\widehat u-u$ and
+$K\in\lp1$,
+\[
+ \|K\cH\widehat u-K\cH u\|_{\lp2}
+ \le\sqrt2\,\|K\|_{\lp1}\|e\|_{\lp2}.
+\]
+On the periodic grid $\mathcal G=\prod_{j=1}^d(\Z/m_j\Z)$, Proposition~\ref{thm:symbol} similarly yields
+\begin{equation}\label{eq:comp-downstream}
+ \begin{aligned}
+\|\Delta_h e\|_{\ell^\infty(\mathcal G)}&\le\frac{4d}{h^2}\|e\|_{\ell^\infty(\mathcal G)},\\
+\|e^{t\Delta_h}e\|_{\ell^2(\mathcal G)}&\le\|e\|_{\ell^2(\mathcal G)}\quad(t\ge0).
+\end{aligned}
+\end{equation}
+All measured errors satisfy \eqref{eq:comp-downstream} for unit spacing
+and periodic boundaries ($t=0.1,1$ for heat evolution). Relative to SZ3,
+the proposal method yields smaller Laplacian errors in eight of 15
+configurations and smaller heat evolution errors at $t=1$ in nine.
+
+\section*{Declarations}
+
+\noindent\textbf{Funding.}
+The author received no financial support
+for the research presented in this article.
+
+\medskip
+\noindent\textbf{Conflict of interest.}
+The author declares that there is
+no conflict of interest related to this research.
+
+\medskip
+\noindent\textbf{Author contributions.}
+The author conceived the study,
+developed the theoretical results,
+established the mathematical proofs,
+and prepared the manuscript.
+The author has read and approved
+the final version of the manuscript.
+
+\medskip
+\noindent\textbf{Data availability.}
+The Hurricane ISABEL data used in the numerical experiments are
+publicly available through SDRBench at
+\url{https://huggingface.co/datasets/sdrbench/hurricane-isabel}.
+The experiments use the fields TC, P and U at time index 48.
+
+\medskip
+\noindent\textbf{Ethics approval.}
+Not applicable.
+
+\medskip
+\noindent\textbf{Consent to participate and publication.}
+Not applicable.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{SteinWeiss}
+Stein, E.M., Weiss, G.:
+\emph{Introduction to Fourier Analysis on Euclidean Spaces}.
+Princeton Mathematical Series, vol.~32.
+Princeton University Press, Princeton (1971).
+
+\bibitem{Beckner}
+Beckner, W.:
+Inequalities in Fourier analysis.
+\emph{Annals of Mathematics}
+\textbf{102}(1), 159--182 (1975).
+\url{https://doi.org/10.2307/1970980}
+
+\bibitem{BrascampLieb}
+Brascamp, H.J., Lieb, E.H.:
+Best constants in Young's inequality, its converse,
+and its generalization to more than three functions.
+\emph{Advances in Mathematics}
+\textbf{20}(2), 151--173 (1976).
+\url{https://doi.org/10.1016/0001-8708(76)90184-5}
+
+\bibitem{Fournier}
+Fournier, J.J.F.:
+Sharpness in Young's inequality for convolution.
+\emph{Pacific Journal of Mathematics}
+\textbf{72}(2), 383--397 (1977).
+\url{https://doi.org/10.2140/pjm.1977.72.383}
+
+\bibitem{Hilger}
+Hilger, S.:
+An application of calculus on measure chains to
+Fourier theory and Heisenberg's uncertainty principle.
+\emph{Journal of Difference Equations and Applications}
+\textbf{8}(10), 897--936 (2002).
+\url{https://doi.org/10.1080/1023619021000000960}
+
+\bibitem{Marks}
+Marks, R.J., II, Gravagne, I.A., Davis, J.M.:
+A generalized Fourier transform and convolution
+on time scales.
+\emph{Journal of Mathematical Analysis and Applications}
+\textbf{340}(2), 901--919 (2008).
+\url{https://doi.org/10.1016/j.jmaa.2007.08.056}
+
+\bibitem{HuongThao}
+Huong, T.K., Thao, N.X.:
+The $h$-Hartley-cosine discrete generalized convolution
+on the time scale $\mathbb{T}_h$.
+\emph{Integral Transforms and Special Functions}
+(2026).
+\url{https://doi.org/10.1080/10652469.2026.2665812}
+
+\bibitem{HuongAlgebraic2026}
+Huong, T.K.:
+Algebraic properties and applications of the
+$h$-Hartley convolution on $\mathbb{T}_h$.
+\emph{Integral Transforms and Special Functions}
+(2026).
+\url{https://doi.org/10.1080/10652469.2026.2741895}
+
+\bibitem{HuongTySMJ2026}
+Tran, K.H., Dang, B.T.:
+Sharp inequalities, spectrum, and structured stability
+for coupled discrete $h$-Hartley convolution systems.
+\emph{Siberian Mathematical Journal}
+\textbf{67}(6), 1361--1381 (2026).
+\url{https://doi.org/10.1134/S0037446626060145}
+
+\bibitem{Bracewell1986}
+Bracewell, R.N.:
+\emph{The Hartley Transform}.
+Clarendon Press, Oxford (1986).
+
+\bibitem{BracewellEtAl}
+Bracewell, R.N., Buneman, O., Hao, H., Villasenor, J.:
+Fast two-dimensional Hartley transform.
+\emph{Proceedings of the IEEE}
+\textbf{74}(9), 1282--1283 (1986).
+\url{https://doi.org/10.1109/PROC.1986.13619}
+
+\bibitem{WatsonPoirson}
+Watson, A.B., Poirson, A.:
+Separable two-dimensional discrete Hartley transform.
+\emph{Journal of the Optical Society of America A}
+\textbf{3}(12), 2001--2004 (1986).
+\url{https://doi.org/10.1364/JOSAA.3.002001}
+
+\bibitem{Folland}
+Folland, G.B.:
+\emph{Real Analysis: Modern Techniques and Their
+Applications}, 2nd edn.
+Wiley, New York (1999).
+
+\bibitem{Grafakos}
+Grafakos, L.:
+\emph{Classical Fourier Analysis}, 3rd edn.
+Graduate Texts in Mathematics, vol.~249.
+Springer, New York (2014).
+\url{https://doi.org/10.1007/978-1-4939-1194-3}
+
+\bibitem{Rudin}
+Rudin, W.:
+\emph{Functional Analysis}, 2nd edn.
+McGraw-Hill, New York (1991).
+
+\bibitem{DLMF}
+Olver, F.W.J., Olde Daalhuis, A.B., Lozier, D.W.,
+Schneider, B.I., Boisvert, R.F., Clark, C.W.,
+Miller, B.R., Saunders, B.V., Cohl, H.S.,
+McClain, M.A. (eds.):
+\emph{NIST Digital Library of Mathematical Functions}.
+Release 1.2.8 (15 September 2026).
+Sections 5.12, 10.9, 10.25, 10.32 and 10.35.
+\url{https://dlmf.nist.gov/}
+
+\bibitem{SDRBench2020}
+Zhao, K., Di, S., Lian, X., Li, S., Tao, D.,
+Bessac, J., Chen, Z., Cappello, F.:
+SDRBench: Scientific data reduction benchmark
+for lossy compressors.
+In: \emph{2020 IEEE International Conference on Big Data},
+pp.~2716--2724 (2020).
+\url{https://doi.org/10.1109/BigData50022.2020.9378449}
+
+\bibitem{Lindstrom2014}
+Lindstrom, P.:
+Fixed-rate compressed floating-point arrays.
+\emph{IEEE Transactions on Visualization and Computer Graphics}
+\textbf{20}(12), 2674--2683 (2014).
+\url{https://doi.org/10.1109/TVCG.2014.2346458}
+
+\bibitem{Diffenderfer2019}
+Diffenderfer, J., Fox, A., Hittinger, J.,
+Sanders, G., Lindstrom, P.:
+Error analysis of ZFP compression for floating-point data.
+\emph{SIAM Journal on Scientific Computing}
+\textbf{41}(3), A1867--A1898 (2019).
+\url{https://doi.org/10.1137/18M1168832}
+
+\bibitem{LiangSZ32023}
+Liang, X., Zhao, K., Di, S., Li, S., Underwood, R.,
+Gok, A.M., Tian, J., Deng, J., Calhoun, J.C.,
+Tao, D., Chen, Z., Cappello, F.:
+SZ3: A modular framework for composing prediction-based
+error-bounded lossy compressors.
+\emph{IEEE Transactions on Big Data}
+\textbf{9}(2), 485--498 (2023).
+\url{https://doi.org/10.1109/TBDATA.2022.3201176}
+
+\end{thebibliography}
+
+
+\end{document}
