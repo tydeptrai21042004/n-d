@@ -5,7 +5,7 @@ import re, pathlib, sys, json
 root = pathlib.Path(__file__).resolve().parents[1]
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 names = []
-for p in sorted((root/'Hartley').glob('*.lean')):
+for p in sorted((root/'Hartley').rglob('*.lean')):
     for name in re.findall(r'^\s*(?:theorem|lemma)\s+([\w\'₀-₉]+)', p.read_text(), re.M):
         names.append('Hartley.' + name)
 assert len(names)==len(set(names)), 'Duplicate audited name'

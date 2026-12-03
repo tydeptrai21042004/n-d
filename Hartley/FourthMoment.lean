@@ -1,0 +1,86 @@
+import Hartley.CharacterAlgebra
+
+open MeasureTheory
+open scoped BigOperators ENNReal
+namespace Hartley
+
+noncomputable def twoPointFrequency : Fin 4 → ℤ := ![1, -1, -3, 3]
+noncomputable def twoPointCoefficient (s : ℝ) : Fin 4 → ℂ := ![a, b, -(s : ℂ)*a, -(s : ℂ)*b]
+
+/-- Exact Fourier expansion of the manuscript's witness δ₁ - s δ₋₃ at h=1. -/
+theorem twoPoint_expansion (s t : ℝ) :
+    ((cas t - s*cas (-3*t) : ℝ) : ℂ) =
+      ∑ i : Fin 4, twoPointCoefficient s i * fourierKernel ((twoPointFrequency i : ℝ)*t) := by
+  push_cast
+  rw [cas_fourier_kernel, cas_fourier_kernel]
+  simp [Fin.sum_univ_succ, twoPointCoefficient, twoPointFrequency] <;> ring_nf
+
+/-- The exact coefficient at frequency zero after taking the fourth power.
+The arithmetic is over ℂ with exact real symbolic s, not a sampled integral. -/
+theorem twoPoint_zero_fourth (s : ℝ) :
+    (∑ i : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4,
+      if twoPointFrequency i + twoPointFrequency j + twoPointFrequency k + twoPointFrequency l = 0
+      then twoPointCoefficient s i * twoPointCoefficient s j * twoPointCoefficient s k * twoPointCoefficient s l
+      else 0) = ((3/2 + 2*s + 6*s^2 + (3/2)*s^4 : ℝ) : ℂ) := by
+  simp [Fin.sum_univ_succ, twoPointFrequency, twoPointCoefficient, a, b]
+  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im] <;> ring
+
+/-- General integration rule for four character sums, with exact moments on
+[-π,π]. This is the finite algebra needed to identify the fourth-power integral. -/
+theorem circle_four_character_integral (i j k l : ℤ) (c : ℂ) :
+    (∫ t, c * fourierKernel ((i : ℝ)*t) * fourierKernel ((j : ℝ)*t) *
+      fourierKernel ((k : ℝ)*t) * fourierKernel ((l : ℝ)*t) ∂circleInterval) =
+      if i+j+k+l = 0 then c else 0 := by
+  have H : (fun t : ℝ => c * fourierKernel ((i : ℝ)*t) * fourierKernel ((j : ℝ)*t) *
+      fourierKernel ((k : ℝ)*t) * fourierKernel ((l : ℝ)*t)) =
+      fun t => c * fourierKernel (((i+j+k+l : ℤ) : ℝ)*t) := by
+    funext t
+    simp only [mul_assoc, ← fourierKernel_add, Int.cast_add]
+    congr 2
+    ring
+  rw [H, integral_const_mul, circle_integral_character]
+  split_ifs <;> simp
+
+/-- Candidate for the actual fourth moment of the manuscript's two-point
+witness. All sums are finite, and character integration uses the real box. -/
+set_option maxHeartbeats 2000000 in
+theorem twoPoint_fourth_integral (s : ℝ) :
+    (∫ t, (((cas t - s*cas (-3*t))^4 : ℝ) : ℂ) ∂circleInterval) =
+      ((3/2 + 2*s + 6*s^2 + (3/2)*s^4 : ℝ) : ℂ) := by
+  let C := twoPointCoefficient s
+  let K := twoPointFrequency
+  let T : Fin 4 → ℝ → ℂ := fun i t => C i * fourierKernel ((K i : ℝ)*t)
+  let Q : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ → ℂ := fun i j k l t => T i t*T j t*T k t*T l t
+  have E : (fun t : ℝ => (((cas t-s*cas (-3*t))^4 : ℝ) : ℂ)) =
+      fun t => ∑ i : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t := by
+    funext t
+    rw [Complex.ofReal_pow, twoPoint_expansion, pow_succ, pow_succ, pow_succ, pow_one]
+    simp only [T, Q, C, K, Finset.sum_mul, Finset.mul_sum]
+  letI : IsFiniteMeasure circleInterval := ⟨by rw [circleInterval_mass]; exact ENNReal.one_lt_top⟩
+  have hi (i j k l : Fin 4) : Integrable (Q i j k l) circleInterval := by
+    apply Integrable.of_bound (by apply Continuous.aestronglyMeasurable; unfold Q T; fun_prop) (‖C i‖*‖C j‖*‖C k‖*‖C l‖)
+    apply Filter.Eventually.of_forall
+    intro t
+    simp [Q,T,norm_mul,fourierKernel_norm]
+  have hij (i j k : Fin 4) : Integrable (fun t => ∑ l : Fin 4, Q i j k l t) circleInterval :=
+    integrable_finset_sum _ (fun l _ => hi i j k l)
+  have hi' (i j : Fin 4) : Integrable (fun t => ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t) circleInterval :=
+    integrable_finset_sum _ (fun k _ => hij i j k)
+  have hI (i : Fin 4) : Integrable (fun t => ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t) circleInterval :=
+    integrable_finset_sum _ (fun j _ => hi' i j)
+  rw [E, integral_finset_sum (fun i _ => hI i)]
+  simp_rw [integral_finset_sum (fun j _ => hi' _ j), integral_finset_sum (fun k _ => hij _ _ k),
+    integral_finset_sum (fun l _ => hi _ _ _ l)]
+  have H (i j k l : Fin 4) : (∫ t, Q i j k l t ∂circleInterval) =
+      if K i+K j+K k+K l = 0 then C i*C j*C k*C l else 0 := by
+    have H' : Q i j k l = fun t => (C i*C j*C k*C l) * fourierKernel ((K i : ℝ)*t) *
+      fourierKernel ((K j : ℝ)*t) * fourierKernel ((K k : ℝ)*t) * fourierKernel ((K l : ℝ)*t) := by
+      funext t
+      unfold Q T
+      ring
+    rw [H', circle_four_character_integral]
+  simp_rw [H]
+  exact twoPoint_zero_fourth s
+
+end Hartley
