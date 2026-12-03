@@ -1,0 +1,5 @@
+exact coordinate transport identities: 200 PASS
+sampled separable norm bounds: 80 PASS
+exact sharp tensor witnesses: 4 PASS
+sampled Laplacian lp bounds: 500 PASS
+V39 diagnostics: 784 PASS (not kernel verification)

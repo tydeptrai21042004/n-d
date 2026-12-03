@@ -1,0 +1,5 @@
+forward_HY: 1176 passed
+inverse_HY: 1176 passed
+extremizing_witness: 56 passed
+resolvent: 36 passed
+Total: 2444 passed (floating-point diagnostics only)

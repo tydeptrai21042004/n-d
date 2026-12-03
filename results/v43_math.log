@@ -1,0 +1,5 @@
+row_values 184 PASS
+parseval 34 PASS
+flat_moments 272 PASS
+sharp_ratios 272 PASS
+Total 762 PASS (floating-point diagnostics only)

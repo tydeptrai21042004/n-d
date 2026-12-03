@@ -1,18 +1,25 @@
-# Multidimensional Hartley Analysis — V11
+# Multidimensional Hartley Analysis — V44
 
-A Lean 4 development for the manuscript *Multidimensional h-Fourier and h-Hartley transforms and convolution operators on the time scale T_h^d*.
+Companion Lean 4 development for *Multidimensional h-Fourier and h-Hartley transforms and convolution operators on the time scale T_h^d*.
 
-**Status: partial proof candidates and full-paper coverage plan, not a completed formalization.** No Lean compiler or Mathlib checkout was available in the creation environment; no declaration has been kernel-verified here. Compilation/API errors may remain. The `Targets` module states open propositions and does not assert them. No custom axioms or proof placeholders are used. The original manuscript is preserved in `manuscript/source.tex`.
+**Status: integrated source candidates; NOT kernel verified.** V44 assembles the original finite sharpness target and an expanded target including inverse sharp constants for every manuscript exponent. These are uncompiled proof candidates, not certified results. See `FULL_PAPER_SCOPE.md`.
 
-## Run (Linux / WSL / Kaggle)
+## Build and verify (Linux / WSL / Kaggle)
 
 ```bash
-bash scripts/bootstrap.sh   # first setup: pinned toolchain, dependencies, cached oleans
-# after initial setup:
-bash scripts/verify.sh
+bash scripts/bootstrap.sh  # first setup; requires network
+bash scripts/verify.sh     # subsequent full verification
 ```
 
-`lake build` must succeed before proof candidates count as verified. The audit prints dependencies of all implemented theorem candidates; the coverage script checks source labels and explicit placeholders, not proof correctness. First-time setup requires network access, including GitHub; the project does not bundle Mathlib or the Lean toolchain. `lake-manifest.json` is generated on the first dependency resolution. Keep the generated manifest in version control. Lean/Mathlib v4.24.0 was chosen as a reproducible starting pin, not verified in this environment.
+Lean and Mathlib are pinned to v4.24.0. The root imports every local module in dependency order. `scripts/integration.py` rejects missing modules, unresolved local imports and cycles before building. If new modules are added, regenerate the root with `python3 scripts/integration.py --write-root` and rerun verification. `lake build Hartley` must succeed, then all named theorem candidates must pass the axiom audit. The audit rejects missing, duplicated or unexpected records and unauthorized axioms. It permits only `propext`, `Classical.choice`, and `Quot.sound`. The source audit is a static inventory of the repository's named theorem/lemma declarations, not a completeness proof for arbitrary Lean declarations.
+
+Results: `results/integration.json`, `results/static_coverage.json`, `results/regression.log`, `results/verification.log`, `results/build_status.json`, and (only after the corresponding phase runs) `results/axioms.log` and `results/axiom_audit.json`. The status file records the phase and pass flags separately. A full build and clean named-theorem audit are necessary but not sufficient to certify the entire manuscript.
+
+For an isolated failing module: `bash scripts/check_module.sh Hartley.FrequencyMeasure` (replace the module name with the first actual failure). Do not remove modules, insert placeholders, or weaken hypotheses to obtain a green build. `coverage.csv` now identifies several expanded targets; `PROOF_CANDIDATE` means a source proof candidate, not a verified manuscript clause. Remaining open statements, exact statement correspondence and application results still require review.
+
+## Historical development notes (V11–V34)
+
+The following notes record earlier milestones and may describe obligations subsequently addressed by later candidates. The current integration report and coverage table supersede historical counts.
 
 ## Architecture
 
@@ -180,3 +187,7 @@ New proof candidates (not compiled):
 - `test_v12_math.py`: 2,016 additional finite numerical checks of operator representations, energy, inversion, separable factorization and pointwise scaling across dimensions 1–4 and positive spacings 0.25, 1, 2. All pass. The previous 6,671 numerical checks also pass. Numerical checks are not Lean proofs.
 
 The original manuscript and existing mathematical targets are unchanged. Selected pinned Mathlib v4.24.0 signatures were checked in `Algebra/BigOperators/Group/Finset/Basic.lean`, `Analysis/Complex/Norm.lean`, `Topology/Instances/ENNReal/Lemmas.lean`, and `Data/ENNReal/Operations.lean`. Local `scripts/verify.sh` exits 2 before compilation (Lake missing). No theorem is newly claimed kernel-verified. Four manuscript full-statement candidates remain, with 16 partial candidates, 4 open specifications, 6 open partial specifications and 1 open design. Priority 0 remains a genuine Lean build and repair. Next mathematical priorities: weighted box/torus measure identification, Fourier and Hartley L2 synthesis/inversion, all-exponent reflection norms, and the remaining joint/mixed convolution factorization clauses.
+
+### V40: cyclic orthogonality and concentrating witnesses
+
+New source-level proof candidates for cyclic character sums, the joint and separable finite Gram identities, finite inversion, normalized squared-moment Parseval, and actual finite Fourier/Hartley preimages of the manuscript's concentrating polynomial. General finite sharp norms, endpoint moment identities, nonattainment and full kernel verification remain open. See `FULL_PAPER_SCOPE.md`. Run `python3 scripts/test_v40_math.py` for the independent numerical checks. These checks are not Lean proofs.

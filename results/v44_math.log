@@ -1,0 +1,5 @@
+inversion 12 PASS
+forward_sharp 108 PASS
+inverse_sharp 108 PASS
+ratio_bridge 108 PASS
+Total 336 PASS (floating-point diagnostics only)

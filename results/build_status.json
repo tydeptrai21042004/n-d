@@ -1,1 +1,1 @@
-{"exit_code":2,"full_manuscript_verified":false}
+{"exit_code":2,"phase":"toolchain","integration_pass":true,"kernel_build_pass":false,"axiom_audit_pass":false,"full_manuscript_verified":false}

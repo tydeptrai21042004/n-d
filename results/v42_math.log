@@ -1,0 +1,5 @@
+inverse_ratios: 336 PASS
+endpoint_norms: 126 PASS
+heat_bounds: 640 PASS
+heat_semigroup: 16000 PASS
+Total: 17102 PASS (floating-point diagnostics only)
