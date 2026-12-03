@@ -1,8 +1,151 @@
-# Multidimensional Hartley Analysis — V44
+# Hartley formalization — V75
+
+**Provisional full-statement source-candidate inventory: 31/31; 0 partial; 0 open; 3 definitions.** The previous 29 classifications are inherited from V73. V74–V75 add combined proof attempts for the two remaining manuscript propositions. This is not a report of 31 verified proofs: the Lean compiler has not elaborated these declarations or their dependencies locally. The formal statements still require an exact semantic correspondence audit.
+
+## New modules
+
+- `SeparableCollisionV74`: arbitrary-coordinate tensor factorization on actual weighted l1, product of normalized atoms, exact separable collision count, spacing invariance for all three Young constants.
+- `MixedEqualityV74`: null character level sets, strict scaled two-term triangle, a.e. Fourier strictness for at least two nonzero coefficients, strict mixed l2 estimate on c00.
+- `SharpCompleteV74`: equality iff a nonzero finite first input is a scalar atom (nonzero finite second input), sufficient equality for all l2 second inputs, all collision/endpoint/spacing/nonattainment clauses, non-submultiplicativity; `sharpAllWithDefect_v74_candidate`.
+- `AlgebraTransportV75`: separable l1 coefficient isometry and product transport, unit, character classification on the complete carrier and both Hartley coordinate systems, closed complete even carrier.
+- `InverseExampleV75`: exact physical symbol, arccos zero at or beyond the threshold, atom transported norm, extremal evaluation, exact inverse norm via the existing Wiener candidate and inverse equation.
+- `AlgebraCompleteV75`: full algebra proposition attempt `algebraAll_v75_candidate`, including Fourier laws, sharp norm equivalence, isometry, unique identities, mixed defects/module, even subspace and inverse example.
+
+The necessary mixed equality result is formulated on c00, as in the printed sharp constant definition. Sufficiency covers every l2 second input. An arbitrary-l1/l2 necessity extension is not claimed. Algebra completeness is expressed using explicit isometric coordinate carriers, not global convolution multiplication instances.
+
+Independent tests: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v75_math.py` (6396/6396 numerical checks passed). The current manuscript and original `Hartley/Targets.lean` are unchanged. Static integration and proof-placeholder scans pass. Actual kernel build and axiom audit remain blocked by missing Lake; pinned Mathlib API compatibility is unknown. Historical regressions were skipped. The sole remaining phase is real build, repair and exact statement/axiom audit; no acceptance or verification claim is made on the strength of source counts.
+
+Historical documentation follows.
+
+# Hartley formalization — V73
+
+Current provisional source inventory: **29/31 full-statement proof candidates; 2 partial; 0 open; 3 definitions.** The earlier 28 classifications are inherited, not independently verified. V73 contains a combined source attempt for all printed HY-convolution clauses. No successful Lean compilation is claimed.
+
+- `CollisionCompleteV71.lean`: distinct finite atom norm, equal/opposite and generic collision cases, zero-input branches, combined joint/mixed collision norm candidate.
+- `WienerV72.lean`: local convolution-ring instances on the existing weighted Fourier L1 carrier; general nonunit-character theorem and full `Targets.Wiener` proof attempt; exact inverse norm using an extremal contractive character and the inverse equation.
+- `StrictMultiplierV73.lean`: null affine phase levels, countable saturation sets, finite Hartley a.e. strictness, strict L2 comparison and multiplier estimate.
+- `HYNonattainmentV73.lean`: three strict joint endpoint estimates, two strict mixed estimates by unitary Phi transport, weighted scaling, and `hyConvolutionAll_v73_candidate` assembling the printed HY proposition.
+
+Independent regression: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v73_math.py` — **9972/9972 numerical checks passed**. These are finite support collision/endpoint computations, scaling and numerical inverse coefficient checks, not kernel proofs. Current public Mathlib API documentation was consulted; pinned v4.24.0 compatibility is unverified. Original manuscript and Targets.lean unchanged. Remaining partial results: `prop:sharp` (separable coordinate collision count and mixed equality characterization), `prop:algebra` (full transport and printed inverse example instantiation). Lake is unavailable locally; the kernel audit cannot run. Historical regression suites skipped.
+
+Historical documentation follows.
+
+# Hartley formalization — V70
+
+Current provisional source inventory: **28/31 full-statement proof candidates; 3 partial; 0 open; 3 definitions.** The 27 earlier classifications are inherited, not independently certified. V70 is an uncompiled full-statement attempt at the Laplacian proposition, not a completed formal verification.
+
+V69–V70 additions:
+
+- `LaplacianTaylorV69.lean`: six derivative steps for the global cosine remainder, physical stencil remainder, and both multidimensional bounds.
+- `LaplacianEnergyV69.lean`: absolute summability of cross products, infinite-lattice translation/reindexing, weighted complex energy, nonnegativity, and operator exponential semigroup law.
+- `LaplacianCompleteV70.lean`: weighted physical-L2/coefficient bridge, intertwining of the negative spectral generator with the physical heat evolution, combined `laplacianAll_v70_candidate` including the Fourier multiplier, self-adjointness, spectrum, norm, energy, exponential and Taylor clauses.
+- `CharacterBasisV70.lean`: lattice atoms as unit coordinate vectors, multiplicative character determined by basis, principal-argument frequency parametrization and extension to continuous Fourier-algebra functionals on all l1. Wiener sufficiency and full Hartley algebra assembly remain partial.
+- `CollisionNormV70.lean`: exact weighted norm of a finite sum of distinct atoms, collision-location distinctness, and the opposite-point Hartley norm. Other norm cases and equality classifications remain partial.
+
+Independent regression: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v70_math.py` — **6032/6032 numerical assertions passed** (NumPy, mpmath). This is high-precision scalar and finite periodic grid testing plus finite atom/character calculations, not a Lean proof. Historical suites were skipped. Original manuscript and Targets.lean unchanged. Three remaining partial results: `prop:sharp`, `thm:HY-conv`, `prop:algebra`. Lean/Lake unavailable locally; kernel build, API compatibility and axiom audit remain unverified. Run pinned CI or bootstrap/verify on a network-enabled machine.
+
+Historical documentation follows.
+
+# Hartley formalization — V68
+
+Current provisional source inventory: **27/31 full-statement proof candidates; 4 partial; 0 open; 3 definitions.** The 26 previous classifications are inherited from V66, not independently certified. The new wave classification is a source-level attempt at all printed clauses, not a successful Lean proof or a completed statement-equivalence audit.
+
+V67–V68 changes:
+
+- `Hartley/Extensions/WaveBesselV67.lean`: signed even-order Bessel J coefficient extraction, alternating exponential identity, circle normalization, half-angle integral equality for pi-periodic functions, and the exact physical Bessel target `waveBesselIdentity_v67_candidate` (all real times).
+- `Hartley/Extensions/WaveCompleteV67.lean`: `waveEquationAll_v67_candidate` combines real/even L1 kernels, all-exponent weighted C2 evolution, initial velocity, closed-halfline first-order uniqueness, mixed and Fourier convolution formulas, hyperbolic and L2 bounds, and the one-dimensional Bessel identity.
+- `Hartley/Extensions/CharacterContractiveV68.lean`: convolution powers of the actual Fourier L1 algebra, norm and character evaluation identities, automatic contractivity for continuous unital multiplicative functionals and atom unit modulus without assuming contractivity.
+
+Independent regression: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v68_math.py` — **1866/1866 numerical assertions passed**. It checks quadrature, Bessel series and finite-periodic character identities, not Lean proof terms. Historical numerical suites were skipped in this run. Remaining partial manuscript results: `prop:sharp`, `thm:HY-conv`, `prop:algebra`, `thm:symbol`. No change to the manuscript or original Targets.lean. Lean/Lake unavailable locally; run the pinned toolchain CI or the existing bootstrap/verify commands on a network-enabled machine. No kernel verification or successful API repair is claimed. Current public Mathlib documentation was consulted for the interval-integral and Archimedean APIs; compatibility with the pinned v4.24.0 release remains to be checked by compilation.
+
+Historical documentation follows.
+
+# Hartley formalization — V66
+
+Current source inventory: **26/31 full-statement proof candidates; 5 partial; 0 open; 3 definitions.** This is a provisional source classification, not verified theorem coverage. The 24 earlier classifications are inherited from V63, not independently re-certified. No candidate has been kernel-certified in this environment.
+
+V64–V66 changes:
+
+- `EvolutionUniquenessV61.lean`: revised integrating-factor uniqueness using derivatives on the closed halfline.
+- `AllExponentEvolutionV64.lean`: bounded convolution action from the normalized L1 carrier into the actual weighted Lp space (including infinity), intertwining with the lattice Laplacian, heat kernel/orbit identification and combined `heatEquationAll_v64_candidate`.
+- `WaveOrbitV65.lean`: scalar Fourier evaluation of the first-order wave block, both kernel orbits, all-p representation, C2 and initial velocity/halfline uniqueness candidates. The Bessel J bridge and combined wave theorem remain partial.
+- `BesselPhysicalV66.lean`: signed exponential diagonal extraction, Bessel I coefficient, inverse Fourier scaling and multidimensional product integral candidates.
+- `HeatCompleteV66.lean`: L2 exponential identification and combined `heatKernelAll_v66_candidate` for the original heat kernel proposition.
+
+New independent regression: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v66_math.py` (NumPy/SciPy), **2532/2532 numerical assertions passed**. These tests use finite periodic matrices for evolution and direct quadrature for Bessel coefficients. They do not test the Lean proof terms or establish infinite-lattice theorems. Historical regression suites were skipped in this run. The manuscript and original Targets.lean are unchanged. The five remaining partial results are `prop:sharp`, `thm:HY-conv`, `prop:algebra`, `thm:symbol`, `thm:wave-eq`. Lake is unavailable locally; compilation and axiom auditing remain blocked. See `coverage.csv` and `results/build_status.json`. Run the existing GitHub workflow or `bash scripts/bootstrap.sh` followed by `FETCH_CACHE=1 RUN_REGRESSIONS=0 bash scripts/verify.sh` on a network-enabled machine.
+
+Historical documentation follows.
+
+# Hartley formalization — V63
+
+Current inventory: **24/31 full-statement source candidates; 7 partial; 0 open; 3 definitions**. No coverage promotion is claimed. All source candidates remain uncompiled. V61–V63 adds five modules:
+
+- `EvolutionUniquenessV61.lean`: integrating factor derivative and inverse, bounded ODE uniqueness, wave block uniqueness and intertwining; weighted counting AE equality and concrete Lp Laplacian construction including infinity.
+- `KernelEvolutionV62.lean`: actual L1 Fourier evaluation of the bounded-generator orbit; heat kernel and solution identification with that orbit; L1 derivative and uniqueness candidates.
+- `CollisionV62.lean`: exact four-atom pointwise formulas for both products and equal/opposite collision reductions for arbitrary positive h. Norm-case assembly and full equality/nonattainment remain partial.
+- `FourierCoefficientV63.lean`: termwise character coefficient integral with collisions, absolute double exponential coefficients, integer-order filtered coefficient and product of exponentials. Full Bessel identity on the physical box remains partial.
+- `CharacterAtomsV63.lean`: multiplicative functional values on normalized atoms, assuming contractivity and unitality. Character classification and Wiener sufficiency remain partial.
+
+New independent regression: `OPENBLAS_NUM_THREADS=1 python3 scripts/test_v63_math.py` (NumPy and SciPy), 2118/2118 checks passed. These finite numerical regressions are not Lean verification. Historical tests skipped. The source and theorem targets remain unchanged. See `coverage.csv` for clause-level gaps. Run `bash scripts/bootstrap.sh` then `FETCH_CACHE=1 RUN_REGRESSIONS=0 bash scripts/verify.sh` or the existing GitHub Actions workflow. Lake remains unavailable here; kernel/API verification is blocked. No theorem candidate is certified.
+
+Historical documentation follows.
+
+# Hartley formalization — V60
+
+Current status: 24/31 full-statement source candidates, 7 partial, no entirely open specifications. These are uncompiled source classifications, not formal verification. See `FULL_PAPER_SCOPE.md` and `coverage.csv` for remaining obligations.
+
+New in V56–V60: all 11 sharp endpoint constants assembled as a candidate subtarget, pointwise nonattainment ingredients, Hartley algebra transport, Laplacian spectral core, Bessel coefficient reindexing, bounded heat/wave evolution and initial velocity. Full equality, Wiener, Bessel integral, all-exponent PDE and full Laplacian clauses remain partial. The previously developed V54 full spectral target is preserved.
+
+Run the new regression with `python3 scripts/test_v60_math.py` (NumPy and SciPy). Run the actual Lean verification with `bash scripts/bootstrap.sh` then `FETCH_CACHE=1 RUN_REGRESSIONS=0 bash scripts/verify.sh`, or trigger `.github/workflows/lean-check.yml`. The CI configuration has not yet run. Check `results/build_status.json` and `results/verification.log`. The axiom report is generated only after a successful build. Local test: 1226 numerical checks passed; Lake unavailable (exit 2).
+
+Historical README records follow.
+
+# Multidimensional Hartley Analysis — V55
 
 Companion Lean 4 development for *Multidimensional h-Fourier and h-Hartley transforms and convolution operators on the time scale T_h^d*.
 
-**Status: integrated source candidates; NOT kernel verified.** V44 assembles the original finite sharpness target and an expanded target including inverse sharp constants for every manuscript exponent. These are uncompiled proof candidates, not certified results. See `FULL_PAPER_SCOPE.md`.
+**Status: integrated source candidates; NOT kernel verified.** V55 adds a full spectral proposition candidate and three sharp L2-output endpoint candidates. These are uncompiled proof candidates, not certified results. See `FULL_PAPER_SCOPE.md`.
+
+## V53–V55 (current source development)
+
+- V53: `Hartley/Extensions/SpectralLocalization.lean` constructs positive-measure frequency neighborhoods, nonzero L2 indicator vectors, approximate eigenvectors, an actual bounded multiplier, and its exact essential-supremum norm candidate.
+- V54: `Hartley/Extensions/SpectralConjugacy.lean` transports the multiplier through the existing weighted Hartley unitary; `hartleySpectrumAll_v54_candidate : Targets.HartleySpectrumAll` attempts every printed spectral clause, including adjoint, normality, norm, spectrum, and reciprocal-symbol resolvent.
+- V55: `Hartley/Extensions/SharpLocalization.lean` attempts three sharp sqrt(2) L2-output endpoint constants using a point-mass symbol and full-space localization, then the existing finite-support density and scaling candidates. The two infinity-output constants and nonattainment/equality/collision clauses are not closed.
+- Current inventory: 24 full-statement source candidates, 7 partial candidates, 0 open specifications, plus 3 definitions. All new declarations are uncompiled; no kernel verification or exact correspondence audit is claimed.
+- `python3 scripts/test_v55_math.py` passed 1044 checks of physical box geometry, periodic multiplier transport, adjoints, normality, resolvents, localized witnesses and endpoint ratios. These numerical checks do not establish the infinite-dimensional statements or Lean correctness.
+- The original manuscript and `Hartley/Targets.lean` are unchanged. The new expanded spectral target is in its own module. Remaining partial rows: Laplacian, Hartley/Wiener algebra, sharp constants, HY convolution, heat kernel, heat equation, wave equation.
+
+## V51–V52 (historical source development)
+
+- V51: `Hartley/Extensions/YoungInterpolationComplete.lean` develops the low-output-exponent bound using finite holomorphic trilinear pairings and explicit norming vectors. It chooses an admissible r=2 boundary triple by reciprocal-exponent geometry and uses the actual (1,1,1) endpoint on the other boundary. `interpolatedYoung_v51_candidate : Targets.InterpolatedYoung` covers all admissible exponents; `interpolatedYoung_pointwise_v51_candidate` targets the printed three-way minimum. No one-dimensional interpolation result is added as an assumption.
+- V52: `Hartley/Extensions/HartleyMultiplierFull.lean` gives full-domain l1/l2 joint and mixed multiplier identities, the exact joint norm representation, symbol-supremum upper estimate, and the normalized point-mass equality direction for the mixed (1,2,2) inequality.
+- Current inventory: 23 proof candidates, 8 partial candidates, 0 open specifications, plus 3 definitions. The remaining partial rows are Laplacian, Hartley/Wiener algebra, spectrum, sharp constants, HY convolution endpoints, heat kernel, heat evolution, wave evolution. These are source-level classifications only; all new declarations remain uncompiled.
+- `python3 scripts/test_v52_math.py` independently exercises reciprocal geometry, normalized strip pairings, finite Young estimates, periodic multiplier identities, point-mass isometries and a proposed modulated finite interval witness. 3664 checks passed. The interval witness is not yet connected to a Lean sharp-constant proof. These regressions are not kernel certificates.
+- Manuscript and original target declarations remain unchanged. Exact clause correspondence, successful pinned compilation and the axiom audit remain mandatory. Historical counts below are not current.
+
+## V48–V50 (historical source development)
+
+- V48: `FourierAlgebraComplete.lean` combines complete carrier, explicit convolution bilinearity, unit, contractivity, injective continuous-map homomorphism, positivity equality and inversion in `Targets.FourierBanachAll`. This is a full printed-clause source candidate using explicit operations rather than an overriding Mathlib algebra instance.
+- V49: `PDEHilbertComplete.lean` provides the actual physical l2 convolution bounds, heat joint transform multiplier, wave real-valuedness, initial displacement, and wave l2 estimate.
+- V50: `LaplacianHilbert.lean` provides finite generator convolution on arbitrary sequences and Fourier/joint Hartley l2 symbol identities.
+- Current inventory: 22 proof candidates, 9 partial candidates, 0 open specifications, excluding 3 definitions. Still outstanding: Bessel equalities, differentiability and uniqueness, remaining sharp endpoint constants and equality classification, small-r bilinear interpolation, Hartley/Wiener theory, full operator spectrum, energy and Taylor clauses.
+- `python3 scripts/test_v50_math.py` runs independent numerical periodic-grid regressions. These are not Lean verification. Lake remains unavailable locally; all new candidates require the pinned build and axiom audit. Historical counts below are not current.
+
+## V47 development (historical)
+
+- **V46:** `Hartley.Extensions.HeatStrictPositive` uses strictly positive signed unit steps, integer induction, and finite-coordinate spanning to prove reachability. A positive term in the summable Poisson series yields a candidate for strict positivity of the actual inverse-Fourier kernel. `heatKernelProperties_v46_candidate : Targets.HeatKernelProperties` has no assumed kernel properties. The Bessel identity is still open.
+- **V47:** `Hartley.Extensions.WaveSeries` constructs powers of the actual negative lattice Laplacian in the complete normalized `lp` carrier. The even/odd factorial series are dominated by the hyperbolic cosine and sine series; continuous Fourier evaluation and inversion connect the sums to the manuscript kernels. `waveBounds_v47_candidate : Targets.WaveBounds` uses the original hypotheses, not additional kernel assumptions. Evenness and mixed Hartley representation are separate candidates. `LaplacianReflection` adds the reflection commutation and joint Hartley symbol on l1.
+- Coverage: 21 proof candidates, 10 partial candidates, 0 open specifications (31 labelled results). The heat and wave rows remain partial: Bessel equalities, Banach-space evolution and uniqueness, Hilbert-space links and other clauses still need proof. The zero-open classification means every result has some development, not full formalization.
+- Run `python3 scripts/test_v47_math.py` for independent exact walk counts and numerical power-series regression. 3075 checks passed. The tests are not Lean verification.
+- A genuine pinned Lean v4.24.0 build and axiom audit remain mandatory. Lake is unavailable in the local environment, so no newly added proof is claimed accepted by the kernel. See `coverage.csv` for the current obligations. Historical entries below describe earlier versions only.
+
+## V45 development
+
+- New `HeatKernelSeries.lean`: actual weighted ℓ¹ Poisson convolution-power construction, Fourier symbol and mass, evenness, nonnegativity, semigroup and contraction candidates. No additional axioms or placeholders.
+- New `HeatConsequences.lean`: heat initial value, mixed-product equality, positivity and mass conservation; Laplacian jump identity; conditional wave bound.
+- `heatContraction_v45_candidate : Targets.HeatContraction` and `heatSemigroup_v45_candidate : Targets.HeatSemigroup` target the unchanged original propositions. These are uncompiled candidates. Full heat-equation differentiability, uniqueness, strict kernel positivity, Bessel identities and wave-kernel summability remain open.
+- `scripts/test_v45_math.py` independently tests truncated infinite-lattice heat series, mass, Fourier symbol, Bessel formula numerically, evenness, semigroup and norm contractions. It does not verify Lean.
+- The source-level classification is 21 proof candidates, 9 partial candidates, and 1 open partial specification, excluding 3 labelled definitions. No theorem has been newly kernel-certified.
 
 ## Build and verify (Linux / WSL / Kaggle)
 

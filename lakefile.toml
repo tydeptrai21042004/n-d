@@ -1,5 +1,5 @@
 name = "hartley"
-version = "0.44.0"
+version = "0.68.0"
 defaultTargets = ["Hartley"]
 
 [[require]]

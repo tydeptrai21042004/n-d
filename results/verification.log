@@ -1,19 +1,17 @@
-Root integration: 126/126 modules; missing=0, unknown=0
+Root integration: 172/172 modules; missing=0, unknown=0
 {
   "manuscript_items": 34,
   "mathematical_results": 31,
   "statuses": {
-    "PROOF_CANDIDATE": 21,
-    "PARTIAL_CANDIDATE": 8,
-    "DEFINITION_CANDIDATE": 3,
-    "OPEN_PARTIAL_SPEC": 2
+    "PROOF_CANDIDATE": 31,
+    "DEFINITION_CANDIDATE": 3
   },
-  "source_lines": 16902,
+  "source_lines": 23630,
   "kernel_verified": false,
   "full_formalization": false,
-  "repository_files": 185,
+  "repository_files": 244,
   "max_files_per_directory": 100
 }
-Audit generated for 1047 theorem candidates
+Audit generated for 1368 theorem candidates
 Historical mathematical regressions skipped by RUN_REGRESSIONS=0.
 Lake missing: run bootstrap.sh for first setup.
