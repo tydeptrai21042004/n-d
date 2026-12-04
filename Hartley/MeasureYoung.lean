@@ -59,7 +59,7 @@ theorem measureYoungRatio_push {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
 
 noncomputable def measureYoungConstant (X : Type*) [AddCommGroup X] [DecidableEq X]
     [MeasurableSpace X] (p q r : ℝ≥0∞) (c : Fin 4 → ℂ) : ℝ≥0∞ :=
-  ⨆ (f g : SupportedInput X), measureYoungRatio p q r c f g
+  ⨆ (f : SupportedInput X) (g : SupportedInput X), measureYoungRatio p q r c f g
 
 /-- Two-way dimension invariance at h=1 using actual counting norms. No
 assumption of a Young bound, interpolation, or prior dimension theorem. -/
