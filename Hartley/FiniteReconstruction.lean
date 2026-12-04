@@ -8,7 +8,7 @@ namespace Hartley
 complex errors (not just real rows). -/
 theorem finiteInverse_weighted_upper {X : Type*} [Fintype X] [Nonempty X]
     (A : X → X → ℝ) (w : X → ℝ) (E : X → ℂ)
-    (hw : ∀ k, 0 ≤ w k) (hE : ∀ k, ‖E k‖ ≤ w k) (n : X) :
+    (_hw : ∀ k, 0 ≤ w k) (hE : ∀ k, ‖E k‖ ≤ w k) (n : X) :
     ‖finiteInverse A E n‖ ≤ (Fintype.card X : ℝ)⁻¹ * rowBound (A n) w := by
   unfold finiteInverse rowBound
   rw [norm_mul, norm_inv, Complex.norm_natCast]
@@ -60,7 +60,7 @@ theorem finiteInverse_weighted_exact {X : Type*} [Fintype X] [Nonempty X]
 /-- Sparse error bound with the actual normalization. -/
 theorem finiteInverse_sparse {X : Type*} [Fintype X] [Nonempty X]
     (A : X → X → ℝ) (E : X → ℂ) (S : Finset X) (M δ : ℝ)
-    (hM : 0 ≤ M) (hδ : 0 ≤ δ) (hA : ∀ n k, |A n k| ≤ M)
+    (_hM : 0 ≤ M) (hδ : 0 ≤ δ) (hA : ∀ n k, |A n k| ≤ M)
     (hE : ∀ k, ‖E k‖ ≤ δ) (hs : ∀ k ∉ S, E k = 0) (n : X) :
     ‖finiteInverse A E n‖ ≤ (Fintype.card X : ℝ)⁻¹ * ((S.card : ℝ)*M*δ) := by
   classical

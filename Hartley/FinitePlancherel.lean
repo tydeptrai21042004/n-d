@@ -92,13 +92,13 @@ theorem fourier_kernel_pair_integrable {d : ℕ} (m n : Lattice d) :
     Integrable (fun y => fourierKernel (phase 1 m y)*fourierKernel (-(phase 1 n y))) (freqMeasure d 1) := by
   letI : IsFiniteMeasure (freqMeasure d 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
   apply Integrable.of_bound (by apply Continuous.aestronglyMeasurable; unfold fourierKernel phase; fun_prop) 1
-  exact Filter.Eventually.of_forall (fun y => by simp [norm_mul, fourierKernel_norm])
+  exact Filter.Eventually.of_forall (fun y => by simp [fourierKernel_norm])
 
 theorem fourier_kernel_conjugate (x : ℝ) : (starRingEnd ℂ) (fourierKernel x) = fourierKernel (-x) := by
   unfold fourierKernel
   rw [← Complex.exp_conj]
   congr 1
-  simp <;> ring
+  simp
 
 theorem fourier_parseval_finsupp_one {d : ℕ} (f g : FinSeq d) :
     (∫ y, fourier 1 f y * (starRingEnd ℂ) (fourier 1 g y) ∂freqMeasure d 1) =
@@ -122,7 +122,9 @@ theorem inverseFourier_finsupp_weighted {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Fi
   funext n
   unfold inverseFourier
   simp_rw [fourier_physical_scale h, phase_physical_scale h, mul_assoc]
-  rw [integral_const_mul, integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  rw [integral_physical_dilation h hh
+    (fun y : Frequency d => fourier 1 f y * fourierKernel (-(phase 1 n y))) (by
     exact (fourier_continuous 1 (by norm_num) _ (seqMem_one_summable 1 (by norm_num) _
       (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f))).mul
       (fourierKernel_continuous.comp (phase_continuous 1 n).neg))]
@@ -138,7 +140,9 @@ theorem inverseHartley_finsupp_weighted {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Fi
   funext n
   unfold inverseHartley
   simp_rw [joint_physical_scale h, phase_physical_scale h, mul_assoc]
-  rw [integral_const_mul, integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  rw [integral_physical_dilation h hh
+    (fun y : Frequency d => jointHartley 1 f y * (cas (phase 1 n y) : ℂ)) (by
     apply (joint_continuous 1 (by norm_num) _ (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)).mul
     unfold cas phase
     fun_prop)]

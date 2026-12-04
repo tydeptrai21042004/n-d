@@ -22,7 +22,8 @@ theorem finiteInverse_weighted_sup_candidate {X : Type*} [Fintype X] [Nonempty X
     apply iSup_le
     intro i
     rw [← ofReal_norm_eq_enorm]
-    exact (ENNReal.ofReal_le_ofReal (hup e.val e.property i)).trans (le_iSup _ n)
+    exact (ENNReal.ofReal_le_ofReal (hup e.val e.property i)).trans
+      (le_iSup (fun j : X => ENNReal.ofReal ((Fintype.card X : ℝ)⁻¹ * rowBound (A j) b)) n)
   · apply iSup_le
     intro i
     have H := le_iSup (fun e : {E : X → ℂ // ∀ k, ‖E k‖ ≤ b k} =>
@@ -36,7 +37,7 @@ theorem finiteInverse_weighted_sup_candidate {X : Type*} [Fintype X] [Nonempty X
 /-- Sparse sharpness at a row with s entries of maximum modulus. This
 isolates the residue-class cardinality obligation from the exact witness. -/
 theorem finiteInverse_sparse_attainment {X : Type*} [Fintype X] [Nonempty X]
-    (A : X → X → ℝ) (n : X) (S : Finset X) (M δ : ℝ) (hM : 0 < M) (hδ : 0 ≤ δ)
+    (A : X → X → ℝ) (n : X) (S : Finset X) (M δ : ℝ) (_hM : 0 < M) (hδ : 0 ≤ δ)
     (hS : ∀ k ∈ S, |A n k| = M) :
     ∃ E : X → ℂ, (∀ k, ‖E k‖ ≤ δ) ∧ (∀ k ∉ S, E k = 0) ∧
       ‖finiteInverse A E n‖ = (Fintype.card X : ℝ)⁻¹ * ((S.card : ℝ)*M*δ) := by

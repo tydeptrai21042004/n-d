@@ -17,8 +17,8 @@ theorem rawCircle_integral_character (k : ℤ) :
       rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Icc]
       congr 1
       ring
-    simp [fourierKernel, integral_const, Measure.real, hmass] <;>
-      exact Real.pi_nonneg
+    simp [fourierKernel, integral_const, Measure.real, hmass]
+    exact Real.pi_nonneg
   · rw [if_neg hk]
     let c : ℂ := -(k : ℂ) * Complex.I
     have hc : c ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (by exact_mod_cast hk)) Complex.I_ne_zero

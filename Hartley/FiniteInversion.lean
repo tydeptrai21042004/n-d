@@ -110,7 +110,8 @@ theorem hartley_character_pair_one {d : ℕ} (m n : Lattice d) :
       linear_combination coeff_sq_sum
     · have hneg : -m + -n ≠ 0 := fun h => hs (h₁.mp h)
       simp only [if_pos he, if_neg hs, if_pos hmn, if_pos hnm, if_neg hneg,
-        mul_zero, mul_one, add_zero, zero_add, hab, hba] <;> norm_num
+        mul_zero, mul_one, add_zero, zero_add, hab, hba]
+      norm_num
   · have hmn : m + -n ≠ 0 := fun h => he (h₂.mp h)
     have hnm : -m + n ≠ 0 := fun h => he (h₃.mp h)
     by_cases hs : m+n = 0

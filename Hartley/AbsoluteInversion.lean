@@ -91,7 +91,9 @@ theorem inverseFourier_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : 
   funext n
   unfold inverseFourier
   simp_rw [fourier_physical_scale h,phase_physical_scale h,mul_assoc]
-  rw [integral_const_mul, integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  rw [integral_physical_dilation h hh
+    (fun y : Frequency d => fourier 1 f y * fourierKernel (-(phase 1 n y))) (by
     exact (fourier_continuous 1 (by norm_num) _ (seqMem_one_summable 1 (by norm_num) _ hf1)).mul
       (fourierKernel_continuous.comp (phase_continuous 1 n).neg))]
   have H := congrFun (inverseFourier_absolute_one_candidate f hf1) n
@@ -106,7 +108,9 @@ theorem inverseHartley_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : 
   funext n
   unfold inverseHartley
   simp_rw [joint_physical_scale h,phase_physical_scale h,mul_assoc]
-  rw [integral_const_mul, integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  rw [integral_physical_dilation h hh
+    (fun y : Frequency d => jointHartley 1 f y * (cas (phase 1 n y) : ℂ)) (by
     apply (joint_continuous 1 (by norm_num) _ hf1).mul
     unfold cas phase; fun_prop)]
   have H := congrFun (inverseHartley_absolute_one_candidate f hf1) n
@@ -125,7 +129,9 @@ theorem inverseSep_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
     apply Finset.prod_congr rfl
     intro j hj; congr 2 <;> ring
   simp_rw [sep_physical_scale h,E,mul_assoc]
-  rw [integral_const_mul,integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  rw [integral_physical_dilation h hh
+    (fun y : Frequency d => sepHartley 1 f y * sepKernelOne n y) (by
     apply (sep_continuous 1 (by norm_num) _ hf1).mul
     unfold sepKernelOne cas; fun_prop)]
   have H := congrFun (inverseSep_absolute_one_candidate f hf1) n

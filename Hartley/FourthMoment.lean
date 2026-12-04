@@ -13,8 +13,10 @@ theorem twoPoint_expansion (s t : ℝ) :
       ∑ i : Fin 4, twoPointCoefficient s i * fourierKernel ((twoPointFrequency i : ℝ)*t) := by
   push_cast
   rw [cas_fourier_kernel, cas_fourier_kernel]
-  simp [Fin.sum_univ_succ, twoPointCoefficient, twoPointFrequency] <;> ring_nf
+  simp [Fin.sum_univ_succ, twoPointCoefficient, twoPointFrequency]
+  ring_nf
 
+set_option maxHeartbeats 8000000 in
 /-- The exact coefficient at frequency zero after taking the fourth power.
 The arithmetic is over ℂ with exact real symbolic s, not a sampled integral. -/
 theorem twoPoint_zero_fourth (s : ℝ) :
@@ -22,9 +24,30 @@ theorem twoPoint_zero_fourth (s : ℝ) :
       if twoPointFrequency i + twoPointFrequency j + twoPointFrequency k + twoPointFrequency l = 0
       then twoPointCoefficient s i * twoPointCoefficient s j * twoPointCoefficient s k * twoPointCoefficient s l
       else 0) = ((3/2 + 2*s + 6*s^2 + (3/2)*s^4 : ℝ) : ℂ) := by
-  simp [Fin.sum_univ_succ, twoPointFrequency, twoPointCoefficient, a, b]
-  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im] <;> ring
+  -- Count the 44 zero-frequency ordered quadruples before expanding complex coefficients.
+  have sum4 (g : Fin 4 → ℂ) : (∑ i, g i) = g 0 + (g 1 + (g 2 + g 3)) := by
+    simp [Fin.sum_univ_succ]
+  have k0 : twoPointFrequency 0 = 1 := rfl
+  have k1 : twoPointFrequency 1 = -1 := rfl
+  have k2 : twoPointFrequency 2 = -3 := rfl
+  have k3 : twoPointFrequency 3 = 3 := rfl
+  have count (c : Fin 4 → ℂ) :
+      (∑ i : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4,
+        if twoPointFrequency i + twoPointFrequency j + twoPointFrequency k + twoPointFrequency l = 0
+        then c i * c j * c k * c l else 0) =
+      6 * (c 0)^2 * (c 1)^2 + 4 * (c 0)^3 * c 2 +
+        4 * (c 1)^3 * c 3 + 24 * c 0 * c 1 * c 2 * c 3 + 6 * (c 2)^2 * (c 3)^2 := by
+    simp only [sum4, k0, k1, k2, k3]
+    norm_num
+    ring
+  rw [count]
+  have c0 : twoPointCoefficient s 0 = a := rfl
+  have c1 : twoPointCoefficient s 1 = b := rfl
+  have c2 : twoPointCoefficient s 2 = -(s : ℂ) * a := rfl
+  have c3 : twoPointCoefficient s 3 = -(s : ℂ) * b := rfl
+  rw [c0, c1, c2, c3]
+  apply Complex.ext <;> norm_num [a, b, pow_succ, Complex.mul_re, Complex.mul_im,
+    Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im] <;> ring
 
 /-- General integration rule for four character sums, with exact moments on
 [-π,π]. This is the finite algebra needed to identify the fourth-power integral. -/
@@ -42,9 +65,9 @@ theorem circle_four_character_integral (i j k l : ℤ) (c : ℂ) :
   rw [H, integral_const_mul, circle_integral_character]
   split_ifs <;> simp
 
+set_option maxHeartbeats 2000000 in
 /-- Candidate for the actual fourth moment of the manuscript's two-point
 witness. All sums are finite, and character integration uses the real box. -/
-set_option maxHeartbeats 2000000 in
 theorem twoPoint_fourth_integral (s : ℝ) :
     (∫ t, (((cas t - s*cas (-3*t))^4 : ℝ) : ℂ) ∂circleInterval) =
       ((3/2 + 2*s + 6*s^2 + (3/2)*s^4 : ℝ) : ℂ) := by
@@ -57,12 +80,25 @@ theorem twoPoint_fourth_integral (s : ℝ) :
     funext t
     rw [Complex.ofReal_pow, twoPoint_expansion, pow_succ, pow_succ, pow_succ, pow_one]
     simp only [T, Q, C, K, Finset.sum_mul, Finset.mul_sum]
+    -- Expansion orders the factors oppositely to the chosen indexing.
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro k _
+    apply Finset.sum_congr rfl
+    intro l _
+    ring
   letI : IsFiniteMeasure circleInterval := ⟨by rw [circleInterval_mass]; exact ENNReal.one_lt_top⟩
   have hi (i j k l : Fin 4) : Integrable (Q i j k l) circleInterval := by
-    apply Integrable.of_bound (by apply Continuous.aestronglyMeasurable; unfold Q T; fun_prop) (‖C i‖*‖C j‖*‖C k‖*‖C l‖)
+    have hT (r : Fin 4) : Continuous (T r) := by
+      exact continuous_const.mul (fourierKernel_continuous.comp (continuous_const.mul continuous_id))
+    have hQ : Continuous (Q i j k l) := (((hT i).mul (hT j)).mul (hT k)).mul (hT l)
+    apply Integrable.of_bound hQ.aestronglyMeasurable (‖C i‖*‖C j‖*‖C k‖*‖C l‖)
     apply Filter.Eventually.of_forall
     intro t
-    simp [Q,T,norm_mul,fourierKernel_norm]
+    simp [Q,T,fourierKernel_norm]
   have hij (i j k : Fin 4) : Integrable (fun t => ∑ l : Fin 4, Q i j k l t) circleInterval :=
     integrable_finset_sum _ (fun l _ => hi i j k l)
   have hi' (i j : Fin 4) : Integrable (fun t => ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t) circleInterval :=

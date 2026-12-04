@@ -8,7 +8,7 @@ namespace Hartley
 /-- Polynomial calculus on an actual real-valued character polynomial. -/
 theorem charPoly_real_eval {d : ℕ} (u : Frequency d → ℝ)
     (hu : CharacterPolynomial d (fun y => (u y : ℂ))) (P : Polynomial ℝ) :
-    CharacterPolynomial d (fun y => (P.eval (u y) : ℂ)) := by
+    CharacterPolynomial d (fun y => ((P.eval (u y) : ℝ) : ℂ)) := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq =>
     simpa only [Polynomial.eval_add, Complex.ofReal_add] using CharacterPolynomial.add hp hq
@@ -37,7 +37,7 @@ theorem charPoly_normPower_approx {d : ℕ} {F : Frequency d → ℂ}
   have hc : Continuous (fun x : ℝ => Real.rpow x (q/2)) := Real.continuous_rpow_const (by positivity)
   obtain ⟨P,hP⟩ := exists_polynomial_near_of_continuousOn 0 (M^2)
     (fun x => Real.rpow x (q/2)) hc.continuousOn ε hε
-  refine ⟨fun y => (P.eval (Complex.normSq (F y)) : ℂ),charPoly_real_eval _ (charPoly_normSq hF) P,?_⟩
+  refine ⟨fun y => ((P.eval (Complex.normSq (F y)) : ℝ) : ℂ),charPoly_real_eval _ (charPoly_normSq hF) P,?_⟩
   intro y
   have hy : Complex.normSq (F y) ∈ Set.Icc 0 (M^2) := by
     refine ⟨Complex.normSq_nonneg _,?_⟩
@@ -58,9 +58,11 @@ theorem charPoly_power_integral_limit {d : ℕ} {F : Frequency d → ℂ}
     Complex.continuous_ofReal.comp ((Real.continuous_rpow_const (by positivity)).comp (Complex.continuous_normSq.comp hc))
   have H := curve_integral_from_uniform_approx _ hc' (charPoly_normPower_approx hF q hq)
   have E (z : ℂ) : Real.rpow (Complex.normSq z) (q/2) = ‖z‖ ^ q := by
-    rw [← Complex.sq_norm, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg z)]
-    congr 1
-    norm_num
+    rw [← Complex.sq_norm]
+    change (‖z‖ ^ (2 : ℕ)) ^ (q / 2) = ‖z‖ ^ q
+    calc
+      _ = ‖z‖ ^ ((2 : ℝ) * (q / 2)) := (Real.rpow_natCast_mul (norm_nonneg z) 2 (q / 2)).symm
+      _ = _ := by rw [show (2 : ℝ) * (q / 2) = q by ring]
   simp_rw [E, integral_complex_ofReal] at H
   simpa only [Function.comp_def, Complex.ofReal_re] using (Complex.continuous_re.continuousAt.tendsto.comp H)
 
@@ -68,7 +70,7 @@ theorem charPoly_power_integral_limit {d : ℕ} {F : Frequency d → ℂ}
 bounded continuous complex functions and finite positive exponent. -/
 theorem bounded_eLpNorm_formula {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     [OpensMeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
-    (F : X → ℂ) (hF : Continuous F) (M : ℝ) (hM : 0 ≤ M) (hb : ∀ x, ‖F x‖ ≤ M)
+    (F : X → ℂ) (hF : Continuous F) (M : ℝ) (_hM : 0 ≤ M) (hb : ∀ x, ‖F x‖ ≤ M)
     (q : ℝ≥0∞) (hq : q ≠ 0) (ht : q ≠ ⊤) :
     eLpNorm F q μ = (ENNReal.ofReal (∫ x, ‖F x‖ ^ q.toReal ∂μ)) ^ (1/q.toReal) := by
   have hqr : 0 < q.toReal := ENNReal.toReal_pos hq ht
@@ -97,8 +99,10 @@ theorem charPoly_norm_limit {d : ℕ} {F : Frequency d → ℂ}
     apply hc.comp
     unfold curve
     fun_prop
-  have E (N : ℕ) := bounded_eLpNorm_formula _ (H N) M hM0 (fun t => hM _) q hq ht
-  simp_rw [E, freqNorm, bounded_eLpNorm_formula F hc M hM0 hM q hq ht]
+  have E (N : ℕ) := bounded_eLpNorm_formula (μ := circleInterval)
+    (fun t => F (curve (N : ℤ) t)) (H N) M hM0 (fun t => hM _) q hq ht
+  have E' := bounded_eLpNorm_formula (μ := freqMeasure d 1) F hc M hM0 hM q hq ht
+  simp_rw [E, freqNorm, E']
   exact (ENNReal.continuous_rpow_const.continuousAt.tendsto.comp
     (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
     (charPoly_power_integral_limit hF q.toReal (ENNReal.toReal_pos hq ht))))
@@ -135,7 +139,9 @@ theorem compression_norm_finite_candidate {d : ℕ} (f : FinSeq d) (hf : f ≠ 0
     (q : ℝ≥0∞) (hq : q ≠ 0) (ht : q ≠ ⊤) :
     Tendsto (fun N : ℕ => freqNorm 1 q (jointHartley 1 (transformPush (encodeOne (N : ℤ)) f))) atTop
       (𝓝 (freqNorm 1 q (jointHartley 1 f))) := by
-  exact (charPoly_norm_limit (charPoly_joint f) q hq ht).congr' (compressed_norm_eventual f hf q).symm
+  apply (charPoly_norm_limit (charPoly_joint f) q hq ht).congr'
+  filter_upwards [compressed_norm_eventual f hf q] with N hN
+  exact hN.symm
 
 /-- Exact joint sharp constant equality at any conjugate exponent that is
 nonzero and finite. The p=1 endpoint still needs a separate proof. -/

@@ -86,7 +86,7 @@ theorem charPoly_continuous_bounded {d : ℕ} {F : Frequency d → ℂ}
   | term n c =>
     refine ⟨continuous_const.mul (fourierKernel_continuous.comp (phase_continuous 1 n)), ‖c‖, ?_⟩
     intro y
-    simp [norm_mul, fourierKernel_norm]
+    simp [fourierKernel_norm]
   | add hG hH ihG ihH =>
     obtain ⟨cG,M,hM⟩ := ihG
     obtain ⟨cH,L,hL⟩ := ihH
@@ -135,7 +135,7 @@ theorem charPoly_conj {d : ℕ} {F : Frequency d → ℂ}
       congr 1
       unfold fourierKernel
       rw [← Complex.exp_conj]
-      simp <;> ring
+      simp
     rw [E]
     exact CharacterPolynomial.term _ _
   | add hG hH ihG ihH =>
