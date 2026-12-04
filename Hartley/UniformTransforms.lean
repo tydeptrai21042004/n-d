@@ -40,7 +40,7 @@ theorem fourier_continuous {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
   apply continuous_const.mul
   apply continuous_tsum (u := fun n => ‖f n‖) _ hf
   · intro n y
-    simp only [norm_mul, fourierKernel_norm, mul_one]
+    simp only [norm_mul, fourierKernel_norm, mul_one, le_refl]
   · intro n
     exact continuous_const.mul (fourierKernel_continuous.comp (phase_continuous h n))
 
