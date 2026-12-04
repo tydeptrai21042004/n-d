@@ -72,7 +72,7 @@ theorem encodeOne_eventually_injective {d : ℕ} (s : Finset (Lattice d)) :
 theorem encodeOne_phase {d : ℕ} (N : ℤ) (n : Lattice d) (t : ℝ) :
     phase 1 (encodeOne N n) (fun _ => t) = phase 1 n (curve N t) := by
   rw [phase_curve]
-  simp [phase,encodeOne,Fin.sum_univ_one]
+  simp [phase,encodeOne]
 
 /-- Both exact sequence-norm preservation and actual polynomial restriction
 for every sufficiently large integer base. This discharges the algebraic
@@ -113,7 +113,7 @@ theorem axisOne_phase (d : ℕ) (n : Lattice 1) (y : Frequency (d+1)) :
 theorem axisOne_joint_actual (d : ℕ) (f : FinSeq 1) (y : Frequency (d+1)) :
     jointHartley 1 (transformPush (axisOne d) f) y = jointHartley 1 f (fun _ => y 0) := by
   exact transformPush_joint (axisOne d) f (axisOne_injective d).injOn _ _
-    (fun n _ => (axisOne_phase d n y).symm)
+    (fun n _ => axisOne_phase d n y)
 
 /-- General supremum transfer when a target witness is a limit of source
 witnesses. In contrast to exact finite ratio transfer, this is suitable for

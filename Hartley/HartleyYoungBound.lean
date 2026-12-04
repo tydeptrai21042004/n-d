@@ -115,6 +115,10 @@ theorem four_half_norm_bound {d : ℕ} (h : ℝ) (r : ℝ≥0∞) (hr : 1 ≤ r)
   have hn : ‖(1/2 : ℂ)‖ₑ = (2 : ℝ≥0∞)⁻¹ := by
     rw [← ofReal_norm_eq_enorm]
     norm_num [norm_div]
+    calc
+      ENNReal.ofReal (1 / 2) = ENNReal.ofReal 1 / ENNReal.ofReal 2 :=
+        ENNReal.ofReal_div_of_pos (by norm_num)
+      _ = _ := by simp [div_eq_mul_inv]
   rw [hn]
   calc
     _ ≤ (2 : ℝ≥0∞)⁻¹ * (seqNorm h r (A+B+C) + seqNorm h r (-D)) :=
@@ -129,7 +133,12 @@ theorem four_half_norm_bound {d : ℕ} (h : ℝ) (r : ℝ≥0∞) (hr : 1 ≤ r)
         rw [show (4 : ℝ≥0∞) = 1+1+1+1 by norm_num]
         simp only [add_mul, one_mul]
       rw [E, ← mul_assoc]
-      norm_num
+      have hcoef : (2 : ℝ≥0∞)⁻¹ * 4 = 2 := by
+        calc
+          (2 : ℝ≥0∞)⁻¹ * 4 = (2 : ℝ≥0∞)⁻¹ * (2 * 2) := by norm_num
+          _ = 2 := ENNReal.inv_mul_cancel_left
+            (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by simp : (2 : ℝ≥0∞) ≠ ⊤)
+      rw [hcoef]
 
 /-- Uniform upper bounds on both actual direct Hartley products, not on
 an auxiliary finite model. -/
