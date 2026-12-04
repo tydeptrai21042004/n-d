@@ -116,7 +116,9 @@ theorem tsum_finite_sign_exchange_candidate {X J : Type*} (s : Finset J) (A : J 
     have S : Summable (fun x => ∑ k ∈ s, A k x) := by
       clear ih
       induction s using Finset.induction_on with
-      | empty => simp
+      | empty =>
+        simp only [Finset.sum_empty]
+        exact summable_zero
       | @insert k t hk it =>
         simp only [Finset.sum_insert hk]
         exact (Hs k (Finset.mem_insert_self _ _)).add (it (fun l hl => Hs l (Finset.mem_insert_of_mem hl)))

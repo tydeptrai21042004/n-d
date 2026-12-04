@@ -68,10 +68,10 @@ def preimageEquiv {X : Type*} [AddCommGroup X] (j : Fin 4) (z : X) : X ≃ X whe
   invFun y := if j = 0 then z-y else if j = 1 then y+z else if j = 2 then y-z else -z-y
   left_inv := by
     intro x
-    fin_cases j <;> simp [hartleyPreimage] <;> abel
+    fin_cases j <;> simp [hartleyPreimage]
   right_inv := by
     intro x
-    fin_cases j <;> simp [hartleyPreimage] <;> abel
+    fin_cases j <;> simp [hartleyPreimage]
 
 /-- Each of the four original Hartley convolution terms converges absolutely
 for the full Young domain; there is no finite-support assumption. -/
@@ -100,7 +100,9 @@ theorem signed_summand_summable {d : ℕ} (h : ℝ) (hh : 0 < h) (p q r : ℝ≥
   have Hsum (s : Finset (Fin 4)) : Summable (fun x => ∑ j ∈ s, f x * g (hartleyPreimage j x z) * c j) := by
     classical
     induction s using Finset.induction_on with
-    | empty => simp
+    | empty =>
+      simp only [Finset.sum_empty]
+      exact summable_zero
     | @insert j s hj ih =>
       simp only [Finset.sum_insert hj]
       exact (H j).add ih
