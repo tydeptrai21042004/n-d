@@ -96,12 +96,30 @@ theorem hartley_character_pair_one {d : ℕ} (m n : Lattice d) :
   have h₁ : -m + -n = 0 ↔ m+n = 0 := by rw [← neg_add, neg_eq_zero]
   have h₂ : m + -n = 0 ↔ m = n := by rw [← sub_eq_add_neg, sub_eq_zero]
   have h₃ : -m + n = 0 ↔ m = n := by rw [add_comm, ← sub_eq_add_neg, sub_eq_zero, eq_comm]
-  rw [h₁,h₂,h₃]
+  -- Decide the original conditions directly. Rewriting an iff with `rw`
+  -- under an ite can invalidate its dependent Decidable argument.
   have hab : a*b = (1/2 : ℂ) := coeff_prod
   have hba : b*a = (1/2 : ℂ) := by rw [mul_comm, coeff_prod]
-  by_cases he : m = n <;> by_cases hs : m+n = 0 <;>
-    simp only [he, hs, if_true, if_false, mul_zero, mul_one, add_zero, zero_add, hab, hba] <;>
-    first | linear_combination coeff_sq_sum | norm_num
+  by_cases he : m = n
+  · have hmn : m + -n = 0 := h₂.mpr he
+    have hnm : -m + n = 0 := h₃.mpr he
+    by_cases hs : m+n = 0
+    · have hneg : -m + -n = 0 := h₁.mpr hs
+      simp only [if_pos he, if_pos hs, if_pos hmn, if_pos hnm, if_pos hneg,
+        mul_one, hab, hba]
+      linear_combination coeff_sq_sum
+    · have hneg : -m + -n ≠ 0 := fun h => hs (h₁.mp h)
+      simp only [if_pos he, if_neg hs, if_pos hmn, if_pos hnm, if_neg hneg,
+        mul_zero, mul_one, add_zero, zero_add, hab, hba] <;> norm_num
+  · have hmn : m + -n ≠ 0 := fun h => he (h₂.mp h)
+    have hnm : -m + n ≠ 0 := fun h => he (h₃.mp h)
+    by_cases hs : m+n = 0
+    · have hneg : -m + -n = 0 := h₁.mpr hs
+      simpa only [if_neg he, if_pos hs, if_neg hmn, if_neg hnm, if_pos hneg,
+        mul_zero, mul_one, add_zero, zero_add] using coeff_sq_sum
+    · have hneg : -m + -n ≠ 0 := fun h => hs (h₁.mp h)
+      simp only [if_neg he, if_neg hs, if_neg hmn, if_neg hnm, if_neg hneg,
+        mul_zero, add_zero]
 
 /-- Integrated finite character polynomials, using the exact real-box moments. -/
 theorem finite_character_integrals_eventual {d : ℕ} (s : Finset (Lattice d)) (c : Lattice d → ℂ) :
