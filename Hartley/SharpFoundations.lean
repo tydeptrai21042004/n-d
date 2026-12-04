@@ -80,7 +80,10 @@ theorem K_H_HF_lower_one {d : ℕ} (h : ℝ) (hh : 0 < h) (p q r : ℝ≥0∞)
     simp [f] at E
   have E : (f : Seq d) = delta 1 0 := by
     funext n
-    by_cases hn : n = 0 <;> simp [f,delta,Finsupp.single_apply,hn,Ne.symm hn]
+    by_cases hn : n = 0
+    · subst n
+      simp [f, delta]
+    · simp [f, delta, hn]
   have hp : p ≠ 0 := ne_of_gt (zero_lt_one.trans_le ha.1)
   have hq : q ≠ 0 := ne_of_gt (zero_lt_one.trans_le ha.2.1)
   have hr : r ≠ 0 := ne_of_gt (zero_lt_one.trans_le ha.2.2.1)

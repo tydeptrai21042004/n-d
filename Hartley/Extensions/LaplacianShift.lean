@@ -11,7 +11,10 @@ theorem delta_shift_mem_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : Lattice 
   classical
   have E : delta h m = ((Finsupp.single m (((h : ℂ)^d)⁻¹) : FinSeq d) : Seq d) := by
     funext n
-    by_cases hn : n = m <;> simp [delta,Finsupp.single_apply,hn,Ne.symm hn]
+    by_cases hn : n = m
+    · subst n
+      simp [delta]
+    · simp [delta, hn]
   rw [E]
   exact finsupp_seqMem h hh 1 one_ne_zero _
 

@@ -36,9 +36,16 @@ theorem physicalDilation_map_volume {d : ℕ} (h : ℝ) (hh : 0 < h) :
   let M : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal (fun _ => h)
   have hd : M.det = h^d := by simp [M, Matrix.det_diagonal]
   have hn : M.det ≠ 0 := by rw [hd]; exact pow_ne_zero _ hh.ne'
-  have hfun : (M.mulVecLin : Frequency d → Frequency d) = physicalDilation h := by
+  have hfun : (Matrix.toLin' M : Frequency d → Frequency d) = physicalDilation h := by
     funext y j
-    simp [M, physicalDilation, Matrix.mulVecLin, Matrix.mulVec, dotProduct]
+    change Matrix.toLin' M y j = h * y j
+    rw [Matrix.toLin'_apply]
+    change (∑ k, M j k * y k) = h * y j
+    rw [Finset.sum_eq_single j]
+    · simp [M]
+    · intro k _ hk
+      rw [show M j k = 0 from Matrix.diagonal_apply_ne _ hk.symm, zero_mul]
+    · simp
   have H := Real.map_matrix_volume_pi_eq_smul_volume_pi hn
   rw [hfun, hd, abs_of_pos (inv_pos.mpr (pow_pos hh d))] at H
   exact H
@@ -89,7 +96,7 @@ theorem transform_weight_cancel (w : ℝ≥0∞) (hw : w ≠ 0) (ht : w ≠ ⊤)
     calc
       w * w⁻¹ ^ v = w ^ (1 : ℝ) * w ^ (-v) := by
         rw [ENNReal.rpow_one, ENNReal.rpow_neg, ENNReal.inv_rpow]
-      _ = w ^ (1-v) := by rw [← ENNReal.rpow_add _ _ hw ht]; congr 1 <;> ring
+      _ = w ^ (1-v) := by rw [← ENNReal.rpow_add _ _ hw ht]; congr 1
       _ = w ^ u := by congr 1; linarith
   have h0 : w ^ u ≠ 0 := ne_of_gt (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hw) ht)
   have htop : w ^ u ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hu ht
@@ -127,7 +134,7 @@ theorem C_physical_invariant {d : ℕ} (T : Targets.Transform d) (h : ℝ) (hh :
 
 /-- Candidate for the complete original scaling target, for all three transforms. -/
 theorem scaling_candidate : Targets.Scaling := by
-  intro d h hd hh p hp hp2
+  intro d h p _hd hh hp _hp2
   have hm (f : FinSeq d) : SeqMem 1 1 f := finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f
   exact ⟨C_physical_invariant fourier h hh p hp (fourier_physical_scale h)
       (fun f => fourier_continuous 1 (by norm_num) f (seqMem_one_summable 1 (by norm_num) f (hm f))),

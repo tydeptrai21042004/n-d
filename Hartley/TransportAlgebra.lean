@@ -10,7 +10,11 @@ theorem delta_mem_one {d : ℕ} (h : ℝ) (hh : 0 < h) : SeqMem h 1 (delta h (0 
   classical
   have E : delta h (0 : Lattice d) =
       ((Finsupp.single 0 (((h : ℂ)^d)⁻¹) : FinSeq d) : Seq d) := by
-    funext n; by_cases hn : n = 0 <;> simp [delta,Finsupp.single_apply,hn,Ne.symm hn]
+    funext n
+    by_cases hn : n = 0
+    · subst n
+      simp [delta]
+    · simp [delta, hn]
   rw [E]
   exact finsupp_seqMem h hh 1 (by norm_num) _
 
@@ -127,7 +131,7 @@ theorem exists_noneven_mem_one (d : ℕ) (hd : 0 < d) (h : ℝ) (hh : 0 < h) :
     have J := congrFun K j
     norm_num [m,basisVec] at J
   change f (-m) = f m at E
-  simp [f,Finsupp.single_apply,hneg,Ne.symm hneg] at E
+  simp [f, hneg] at E
 
 theorem convHF_no_right_unit (d : ℕ) (hd : 0 < d) (h : ℝ) (hh : 0 < h) :
     ¬ ∃ e : Seq d, SeqMem h 1 e ∧ ∀ g, SeqMem h 1 g → convHF h g e = g := by

@@ -112,7 +112,10 @@ theorem embedding_delta_equality_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   classical
   have E : (fun n => z * delta h m n) = fun n => (z*((h:ℂ)^d)⁻¹)*(Finsupp.single m (1:ℂ)) n := by
     funext n
-    by_cases hn : n=m <;> simp [delta,Finsupp.single_apply,hn,Ne.symm hn]
+    by_cases hn : n = m
+    · subst n
+      simp [delta]
+    · simp [delta, hn]
   have hq := ne_of_gt ((pos_iff_ne_zero.mpr hp).trans_le hpq)
   have hw : ENNReal.ofReal (h^d) ≠ 0 := (ENNReal.ofReal_pos.mpr (pow_pos hh d)).ne'
   rw [E,seqNorm_scalar,seqNorm_scalar,weighted_unit_point_norm h hh q hq,weighted_unit_point_norm h hh p hp]

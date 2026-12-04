@@ -170,6 +170,6 @@ theorem joint_eq_mixed_phi {d : ℕ} (h : ℝ) (hh : 0 < h) (f g : Seq d)
     (hf : SeqMem h 1 f) (hg : SeqMem h 1 g) :
     convH h f g = convHF h (phi f) g := by
   rw [joint_transport_full h hh 1 1 1 young_one_one_one f g hf hg,
-    mixed_transport_full h hh 1 1 1 young_one_one_one (phi f) g (phi_mem_one h hh f hf) hg] <;> rfl
+    mixed_transport_full h hh 1 1 1 young_one_one_one (phi f) g (phi_mem_one h hh f hf) hg]; rfl
 
 end Hartley
