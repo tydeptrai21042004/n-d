@@ -126,7 +126,7 @@ theorem point_duality_bounds_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq
   have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) u).2.ne
   have hval : seqNorm 1 2 u * seqNorm 1 2 u ≤ seqNorm 1 ⊤ (convH 1 f g) := by
     rw [← point_norming_identity_v56_candidate m g,lattice_norm_top 1 (by norm_num),ofReal_norm_eq_enorm]
-    exact le_iSup _ m
+    exact le_iSup (fun x : Lattice d => (‖convH 1 f g x‖ₑ : ℝ≥0∞)) m
   have J := K_ge_pair (@convH d) 1 2 2 ⊤ f g hf hg
   have L := K_ge_pair (@convHF d) 1 2 2 ⊤ v g hv hg
   rw [hfN] at J

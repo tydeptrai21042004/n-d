@@ -70,7 +70,9 @@ theorem endpointWitness_norm (d : ℕ) (hd : 0 < d) (u v : ℂ)
       1 = ‖endpointWitness d u v (endpointLine d 1)‖ₑ := by
         rw [endpointWitness_axis d hd]
         norm_num
-      _ ≤ ⨆ x, ‖endpointWitness d u v x‖ₑ := le_iSup _ _
+      _ ≤ (⨆ x : Lattice d, (‖endpointWitness d u v x‖ₑ : ℝ≥0∞)) :=
+        le_iSup (fun x : Lattice d => (‖endpointWitness d u v x‖ₑ : ℝ≥0∞))
+          (endpointLine d 1)
 
 /-- Exact one-point input reduction; the second input need not be finitely supported. -/
 theorem convH_point_left {d : ℕ} (m z : Lattice d) (g : Seq d) :
@@ -146,7 +148,9 @@ theorem endpoint_lower_two {d : ℕ} (hd : 0 < d) (B : Targets.Product d)
           (endpointWitness d u v) (endpointLine d 2)‖ₑ
         rw [H]
         norm_num [← ofReal_norm_eq_enorm]
-      _ ≤ ⨆ x, ‖B 1 f g x‖ₑ := le_iSup _ _
+      _ ≤ (⨆ x : Lattice d, (‖B 1 f g x‖ₑ : ℝ≥0∞)) :=
+        le_iSup (fun x : Lattice d => (‖B 1 f g x‖ₑ : ℝ≥0∞))
+          (endpointLine d 2)
   have HR := K_ge_pair B 1 1 ⊤ ⊤ f g hf hg
   rw [hfn,hgn,one_mul,div_one] at HR
   exact hn.trans HR

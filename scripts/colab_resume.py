@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime
 
 URL = 'https://github.com/tydeptrai21042004/n-d.git'
-print('V88 incremental verifier — dependency downloads disabled', flush=True)
+print('V89 incremental verifier — dependency downloads disabled', flush=True)
 STAMP = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
 OUT = Path('/content') / f'Hartley_Resume_{STAMP}'
 OUT.mkdir(parents=True)
@@ -66,18 +66,16 @@ try:
         p = repo/'.lake/packages'/package['name']
         if not p.is_dir() or git(p, 'rev-parse', 'HEAD') != package['rev']:
             raise RuntimeError(f"Cached dependency missing or changed: {package['name']}")
+    ENV['PATH'] = str(toolbin) + ':' + ENV['PATH']
     summary['commit'] = sync_source(repo)
     summary['toolchain'] = toolchain
     summary['regression_mode'] = ENV['RUN_REGRESSIONS']
     print('Updated Git commit:', summary['commit'])
-    # Confirm V88 corrections are present. No proof or linter is bypassed.
-    text = (repo/'Hartley/YoungExtension.lean').read_text()
-    markers = ('ENNReal.sum_lt_top.2', 'ENNReal.sum_ne_top.2',
-               'change seqNorm h p (f : Seq d) < ⊤',
-               'simp [fourierCoeff, hartleyPreimage]')
-    if not all(marker in text for marker in markers):
-        raise RuntimeError('V88 correction missing from GitHub')
-    print('V88 source corrections: FOUND')
+    # Confirm the current repair is present.
+    witness = (repo/'Hartley/YoungWitness.lean').read_text()
+    if 'le_iSup (fun x : Lattice d =>' not in witness or 'le_iSup _ m' in witness:
+        raise RuntimeError('V89 YoungWitness correction missing from GitHub')
+    print('V89 source corrections: FOUND', flush=True)
     print('Historical regressions:', ENV['RUN_REGRESSIONS'])
     # Remove only stale report files, never .lake or the dependency manifest.
     for name in report_names:

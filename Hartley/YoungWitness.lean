@@ -17,15 +17,16 @@ theorem unit_point_norm {d : ℕ} (p : ℝ≥0∞) (hp : p ≠ 0) (m : Lattice d
       intro x
       by_cases hx : x = m
       · subst x; simp
-      · simp [Finsupp.single_apply, hx, Ne.symm hx]
+      · simp [hx]
     · calc
         1 = ‖(Finsupp.single m (1 : ℂ)) m‖ₑ := by simp
-        _ ≤ ⨆ x, ‖(Finsupp.single m (1 : ℂ)) x‖ₑ := le_iSup _ m
+        _ ≤ (⨆ x : Lattice d, (‖(Finsupp.single m (1 : ℂ)) x‖ₑ : ℝ≥0∞)) :=
+          le_iSup (fun x : Lattice d => (‖(Finsupp.single m (1 : ℂ)) x‖ₑ : ℝ≥0∞)) m
   · rw [count_norm_supported {m} (Finsupp.single m (1 : ℂ)) p hp ht]
     · simp
     · intro x hx
       have H : x ≠ m := by simpa using hx
-      simp [Finsupp.single_apply, H, Ne.symm H]
+      simp [H]
 
 /-- Ordinary convolution of two unit point masses, from the original series. -/
 theorem convF_unit_points {d : ℕ} (x y : Lattice d) :
@@ -47,10 +48,10 @@ theorem convF_unit_points {d : ℕ} (x y : Lattice d) :
         calc
           n = (n-x)+x := by abel
           _ = x+y := by rw [h]; abel
-      simp [Finsupp.single_apply, E, Ne.symm E, hn, Ne.symm hn]
+      simp [E, hn]
   · intro m hm
     have H : m ≠ x := by simpa using hm
-    simp [Finsupp.single_apply, H, Ne.symm H]
+    simp [Finsupp.single_apply, H]
 
 /-- Sharp lower bound of the actual finite-support Fourier Young constant.
 The upper bound is a separate obligation. -/
@@ -64,7 +65,7 @@ theorem K_F_lower_one {d : ℕ} (h : ℝ) (hh : 0 < h) (p q r : ℝ≥0∞)
   have hf : f ≠ 0 := by
     intro H
     have E := congrArg (fun g : FinSeq d => g 0) H
-    simpa [f] using E
+    simp [f] at E
   let F : {g : FinSeq d // g ≠ 0} := ⟨f,hf⟩
   have H : seqNorm 1 r (convF 1 f f) / (seqNorm 1 p f * seqNorm 1 q f) = 1 := by
     change seqNorm 1 r (convF 1 (Finsupp.single 0 1) (Finsupp.single 0 1)) / _ = 1

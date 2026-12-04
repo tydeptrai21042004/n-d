@@ -45,7 +45,7 @@ theorem young_power_split (a₀ b₀ c α β γ : ℝ)
   have hc' : c^γ ≠ 0 := (Real.rpow_pos_of_pos hc _).ne'
   rw [Real.rpow_add ha', Real.rpow_add hb', Real.div_rpow (mul_nonneg ha hb) hc.le,
     Real.mul_rpow ha hb]
-  field_simp [hc'] <;> ring
+  field_simp [hc']
 
 /-- For a normalized row, its convolution amplitude is bounded by the
 1/r power of its overlap mass. No lower bound on an individual mass is needed. -/
@@ -222,6 +222,6 @@ theorem finite_complex_young_normalized {X : Type*} [AddCommGroup X] [DecidableE
       rw [normalized_power_amplitude _ M p (norm_nonneg _) hM hp,
         normalized_power_amplitude _ N q (norm_nonneg _) hN hq]
       field_simp [(Real.rpow_pos_of_pos hM (1/p)).ne',
-        (Real.rpow_pos_of_pos hN (1/q)).ne'] <;> ring
+        (Real.rpow_pos_of_pos hN (1/q)).ne']
 
 end Hartley
