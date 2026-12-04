@@ -133,13 +133,19 @@ theorem freq_integral_product {d : ℕ} (g : ℝ → ℝ) (hg : Continuous g) :
       (∫ t, g t ∂circleInterval)^d := by
   classical
   have Hbox : box d 1 = Set.univ.pi (fun _ : Fin d => Set.Icc (-Real.pi) Real.pi) := by
-    ext y; simp [box, Set.mem_Icc, Set.mem_pi, Pi.le_def, forall_and]
+    ext y; simp [box, Set.mem_Icc, Pi.le_def]
   have Hr : (volume : Measure (Frequency d)).restrict (box d 1) =
       Measure.pi (fun _ : Fin d => rawCircle) := by
     rw [Hbox]
     exact Measure.restrict_pi_pi (fun _ : Fin d => (volume : Measure ℝ)) _
   simp only [freqMeasure, Hr, circleInterval, integral_smul_measure]
-  rw [integral_fintype_prod_eq_prod]
+  -- Instantiate the dependent product family before rewriting the integral.
+  letI : SigmaFinite rawCircle := by
+    unfold rawCircle
+    infer_instance
+  rw [MeasureTheory.integral_fintype_prod_eq_prod
+    (ι := Fin d) (E := fun _ => ℝ) (μ := fun _ => rawCircle)
+    (fun _ t => g t)]
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   change ENNReal.toReal (ENNReal.ofReal (((2 * Real.pi)^d)⁻¹)) * _ = _
   rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]

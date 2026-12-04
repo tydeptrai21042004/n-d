@@ -17,8 +17,8 @@ theorem rawCircle_integral_character (k : ℤ) :
       rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Icc]
       congr 1
       ring
-    simp [fourierKernel, integral_const, Measure.real, hmass,
-      ENNReal.toReal_ofReal (by positivity : 0 ≤ 2*Real.pi)]
+    simp [fourierKernel, integral_const, Measure.real, hmass] <;>
+      exact Real.pi_nonneg
   · rw [if_neg hk]
     let c : ℂ := -(k : ℂ) * Complex.I
     have hc : c ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (by exact_mod_cast hk)) Complex.I_ne_zero
@@ -58,13 +58,19 @@ theorem freq_character_integral {d : ℕ} (n : Lattice d) :
     (∫ y, fourierKernel (phase 1 n y) ∂freqMeasure d 1) = if n = 0 then 1 else 0 := by
   classical
   have Hbox : box d 1 = Set.univ.pi (fun _ : Fin d => Set.Icc (-Real.pi) Real.pi) := by
-    ext y; simp [box, Set.mem_Icc, Set.mem_pi, Pi.le_def, forall_and]
+    ext y; simp [box, Set.mem_Icc, Pi.le_def]
   have Hr : (volume : Measure (Frequency d)).restrict (box d 1) = Measure.pi (fun _ : Fin d => rawCircle) := by
     rw [Hbox]
     exact Measure.restrict_pi_pi (fun _ : Fin d => (volume : Measure ℝ)) _
   simp only [freqMeasure, Hr, integral_smul_measure]
   simp_rw [character_product]
-  rw [integral_fintype_prod_eq_prod]
+  -- Instantiate the dependent product family before rewriting the integral.
+  letI : SigmaFinite rawCircle := by
+    unfold rawCircle
+    infer_instance
+  rw [MeasureTheory.integral_fintype_prod_eq_prod
+    (ι := Fin d) (E := fun _ => ℝ) (μ := fun _ => rawCircle)
+    (fun j t => fourierKernel ((n j : ℝ) * t))]
   simp_rw [rawCircle_integral_character]
   by_cases hn : n = 0
   · subst n

@@ -49,12 +49,18 @@ theorem sep_kernel_pair_one {d : ℕ} (m n : Lattice d) :
     (∫ y, sepKernelOne m y * sepKernelOne n y ∂freqMeasure d 1) = if m = n then 1 else 0 := by
   classical
   have Hbox : box d 1 = Set.univ.pi (fun _ : Fin d => Set.Icc (-Real.pi) Real.pi) := by
-    ext y; simp [box, Set.mem_Icc, Set.mem_pi, Pi.le_def, forall_and]
+    ext y; simp [box, Set.mem_Icc, Pi.le_def]
   have Hr : (volume : Measure (Frequency d)).restrict (box d 1) = Measure.pi (fun _ : Fin d => rawCircle) := by
     rw [Hbox]
     exact Measure.restrict_pi_pi (fun _ : Fin d => (volume : Measure ℝ)) _
   simp only [freqMeasure,Hr,integral_smul_measure,sepKernelOne,← Finset.prod_mul_distrib]
-  rw [integral_fintype_prod_eq_prod]
+  -- Instantiate the dependent product family before rewriting the integral.
+  letI : SigmaFinite rawCircle := by
+    unfold rawCircle
+    infer_instance
+  rw [MeasureTheory.integral_fintype_prod_eq_prod
+    (ι := Fin d) (E := fun _ => ℝ) (μ := fun _ => rawCircle)
+    (fun j t => (cas ((m j : ℝ) * t) : ℂ) * (cas ((n j : ℝ) * t) : ℂ))]
   simp_rw [raw_circle_hartley_pair]
   by_cases h : m = n
   · subst n
