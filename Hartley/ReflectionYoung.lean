@@ -14,7 +14,7 @@ theorem reflection_mem_all_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have ht' : (reflectionBound p)^d ≠ ⊤ := by
     induction d with
     | zero => simp
-    | succ d ih => rw [pow_succ]; exact (ENNReal.mul_lt_top ih ht).ne
+    | succ d ih => rw [pow_succ]; exact ENNReal.mul_ne_top ih ht
   exact ⟨reflection_mem_of_bound_candidate h p f _ _ ht hf H1,
     reflection_mem_of_bound_candidate h p f _ _ ht hf H2,
     reflection_mem_of_bound_candidate h p f _ _ ht' hf H3,

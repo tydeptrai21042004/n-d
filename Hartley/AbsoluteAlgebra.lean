@@ -59,7 +59,7 @@ theorem convF_positive_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f g : Se
   simp only [Complex.ofReal_re] at K
   have E : (seqNorm h 1 (convF h f g)).toReal = (seqNorm h 1 f * seqNorm h 1 g).toReal := by rw [ENNReal.toReal_mul]; exact K
   have J := congrArg ENNReal.ofReal E
-  simpa only [ENNReal.ofReal_toReal hm.2.ne, ENNReal.ofReal_toReal (ENNReal.mul_lt_top hf.2.ne hg.2.ne).ne] using J
+  simpa only [ENNReal.ofReal_toReal hm.2.ne, ENNReal.ofReal_toReal (ENNReal.mul_ne_top hf.2.ne hg.2.ne)] using J
 
 /-- The normalized unit is exactly the unit frequency multiplier. -/
 theorem fourier_delta_zero_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :

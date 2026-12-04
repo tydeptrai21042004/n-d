@@ -63,7 +63,7 @@ theorem young_weight_cancel (w : ℝ≥0∞) (hw : w ≠ 0) (ht : w ≠ ⊤)
   have h0 : w ^ z * w ≠ 0 := by
     exact mul_ne_zero (ne_of_gt (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hw) ht)) hw
   have htop : w ^ z * w ≠ ⊤ := by
-    exact ne_of_lt (ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg hz ht) ht)
+    exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hz ht) ht
   calc
     _ = (w ^ z * w * A) / ((w ^ u * w ^ v) * (B*C)) := by congr 1 <;> ac_rfl
     _ = A / (B*C) := by rw [hpow, ENNReal.mul_div_mul_left _ _ h0 htop]

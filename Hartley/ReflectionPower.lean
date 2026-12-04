@@ -199,7 +199,7 @@ theorem reflection_mem_of_bound_candidate {d : ℕ} (h : ℝ) (p : ℝ≥0∞)
     (f g : Seq d) (B : ℝ≥0∞) (hB : B ≠ ⊤) (hf : SeqMem h p f)
     (H : seqNorm h p g ≤ B*seqNorm h p f) : SeqMem h p g := by
   exact ⟨(measurable_of_countable g).aestronglyMeasurable,
-    H.trans_lt (ENNReal.mul_lt_top hB hf.2.ne)⟩
+    H.trans_lt (ENNReal.mul_lt_top (lt_top_iff_ne_top.mpr hB) hf.2)⟩
 
 /-- Actual supremum upper bound, not just estimates on finite supports. -/
 theorem phiNorm_upper_candidate {d : ℕ} (A : Seq d → Seq d) (h : ℝ) (hh : 0 < h)

@@ -118,7 +118,7 @@ theorem strict_young_weight_v73_candidate {d : ℕ} (B : Targets.Product d)
   have hW0 : w ^ Targets.reciprocal r * w ≠ 0 := mul_ne_zero
     (ne_of_gt (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hw) ht)) hw
   have hWt : w ^ Targets.reciprocal r * w ≠ ⊤ :=
-    (ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg ht) ht).ne
+    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg ht) ht
   have J := ENNReal.mul_lt_mul_left' hW0 hWt H
   rw [seqNorm_weight h hh r,hB,seqNorm_scalar,hn,seqNorm_weight h hh p,seqNorm_weight h hh q]
   change w ^ Targets.reciprocal r * (w * seqNorm 1 r (B 1 f g)) < _
