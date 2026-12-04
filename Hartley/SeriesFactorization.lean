@@ -23,10 +23,16 @@ def sumCoordinates (X : Type*) [AddCommGroup X] : X × X ≃ X × X where
   invFun xy := (xy.1+xy.2, xy.1)
   left_inv := by
     intro z
-    apply Prod.ext <;> dsimp <;> abel
+    apply Prod.ext
+    · change z.2 + (z.1 - z.2) = z.1
+      abel
+    · rfl
   right_inv := by
     intro z
-    apply Prod.ext <;> dsimp <;> abel
+    apply Prod.ext
+    · rfl
+    · change z.1 + z.2 - z.1 = z.2
+      abel
 
 /-- General convolution identity for any multiplicative unit-modulus character.
 This applies to every h-Fourier kernel, and does not require Plancherel. -/
@@ -86,11 +92,15 @@ theorem convF_comm_series {d : ℕ} (h : ℝ) (f g : Seq d) :
   funext z
   unfold convF
   congr 1
+  have hinv (m : Lattice d) : z - (z - m) = m := by
+    funext j
+    change z j - (z j - m j) = m j
+    omega
   let e : Lattice d ≃ Lattice d := {
     toFun := fun m => z-m
     invFun := fun m => z-m
-    left_inv := by intro m; abel
-    right_inv := by intro m; abel }
+    left_inv := hinv
+    right_inv := hinv }
   calc
     (∑' m, f m * g (z-m)) = ∑' m, f (e m) * g (z-e m) :=
       (e.tsum_eq (fun m => f m * g (z-m))).symm
@@ -98,7 +108,7 @@ theorem convF_comm_series {d : ℕ} (h : ℝ) (f g : Seq d) :
       apply tsum_congr
       intro m
       change f (z-m) * g (z-(z-m)) = _
-      rw [show z-(z-m)=m by abel, mul_comm]
+      rw [hinv m, mul_comm]
 
 /-- The paper's normalized delta is an identity for the original series. -/
 theorem convF_delta_left {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) :
@@ -107,7 +117,9 @@ theorem convF_delta_left {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) :
   funext z
   unfold convF
   rw [tsum_eq_single (0 : Lattice d)]
-  · simp only [delta, if_pos rfl, sub_zero]
+  · have hdelta : delta h (0 : Lattice d) 0 = ((h : ℂ)^d)⁻¹ := by
+      simp [delta]
+    rw [hdelta, sub_zero]
     have hc : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
     rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hc), one_mul]
   · intro m hm
@@ -144,7 +156,7 @@ theorem bracewellFormula_candidate : Targets.BracewellFormula := by
     fourier_convolution_factorization h hh f g hf hg (-y)]
   rw [fourier_from_joint h hh f hf y, fourier_from_joint h hh g hg y,
     fourier_from_joint h hh f hf (-y), fourier_from_joint h hh g hg (-y), neg_neg]
-  simpa only [add_comm] using bracewell_conversion (jointHartley h f y) (jointHartley h f (-y))
+  simpa only [mul_assoc, add_comm] using bracewell_conversion (jointHartley h f y) (jointHartley h f (-y))
     (jointHartley h g y) (jointHartley h g (-y))
 
 /-- Even-kernel transform identity, in addition to direct convolution cancellation. -/
