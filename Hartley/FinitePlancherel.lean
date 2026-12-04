@@ -13,7 +13,12 @@ theorem finite_gram_synthesis {d : ℕ} (K L : Lattice d → Frequency d → ℂ
     (∫ y, (∑ m ∈ f.support, f m * K m y) * L n y ∂freqMeasure d 1) = f n := by
   classical
   simp_rw [Finset.sum_mul, mul_assoc]
-  rw [integral_finset_sum (fun m _ => (hI m n).const_mul (f m))]
+  have Hsum :
+      (∫ y, ∑ m ∈ f.support, f m * (K m y * L n y) ∂freqMeasure d 1) =
+      ∑ m ∈ f.support, ∫ y, f m * (K m y * L n y) ∂freqMeasure d 1 := by
+    exact integral_finset_sum (s := f.support) (f := fun m y => f m * (K m y * L n y))
+      (fun m _ => (hI m n).const_mul (f m))
+  rw [Hsum]
   simp_rw [integral_const_mul,hG]
   by_cases hn : n ∈ f.support
   · rw [Finset.sum_eq_single n]

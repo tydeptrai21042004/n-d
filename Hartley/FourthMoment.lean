@@ -69,9 +69,29 @@ theorem twoPoint_fourth_integral (s : ℝ) :
     integrable_finset_sum _ (fun k _ => hij i j k)
   have hI (i : Fin 4) : Integrable (fun t => ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t) circleInterval :=
     integrable_finset_sum _ (fun j _ => hi' i j)
-  rw [E, integral_finset_sum (fun i _ => hI i)]
-  simp_rw [integral_finset_sum (fun j _ => hi' _ j), integral_finset_sum (fun k _ => hij _ _ k),
-    integral_finset_sum (fun l _ => hi _ _ _ l)]
+  have H₁ :
+      (∫ t, ∑ i : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t ∂circleInterval) =
+      ∑ i : Fin 4, ∫ t, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t ∂circleInterval := by
+    exact integral_finset_sum (s := Finset.univ)
+      (f := fun i t => ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t)
+      (fun i _ => hI i)
+  have H₂ (i : Fin 4) :
+      (∫ t, ∑ j : Fin 4, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t ∂circleInterval) =
+      ∑ j : Fin 4, ∫ t, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t ∂circleInterval := by
+    exact integral_finset_sum (s := Finset.univ)
+      (f := fun j t => ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t) (fun j _ => hi' i j)
+  have H₃ (i j : Fin 4) :
+      (∫ t, ∑ k : Fin 4, ∑ l : Fin 4, Q i j k l t ∂circleInterval) =
+      ∑ k : Fin 4, ∫ t, ∑ l : Fin 4, Q i j k l t ∂circleInterval := by
+    exact integral_finset_sum (s := Finset.univ)
+      (f := fun k t => ∑ l : Fin 4, Q i j k l t) (fun k _ => hij i j k)
+  have H₄ (i j k : Fin 4) :
+      (∫ t, ∑ l : Fin 4, Q i j k l t ∂circleInterval) =
+      ∑ l : Fin 4, ∫ t, Q i j k l t ∂circleInterval := by
+    exact integral_finset_sum (s := Finset.univ)
+      (f := fun l t => Q i j k l t) (fun l _ => hi i j k l)
+  rw [E, H₁]
+  simp_rw [H₂, H₃, H₄]
   have H (i j k l : Fin 4) : (∫ t, Q i j k l t ∂circleInterval) =
       if K i+K j+K k+K l = 0 then C i*C j*C k*C l else 0 := by
     have H' : Q i j k l = fun t => (C i*C j*C k*C l) * fourierKernel ((K i : ℝ)*t) *

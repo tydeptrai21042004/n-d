@@ -70,9 +70,28 @@ theorem hartley_character_pair_one {d : ℕ} (m n : Lattice d) :
     funext y
     simp only [χ, cas_fourier_kernel, phase_add_lattice, phase_neg_lattice, fourierKernel_add]
     ring
-  rw [E, integral_add ((((hχ _).const_mul _).add ((hχ _).const_mul _)).add ((hχ _).const_mul _))
-    ((hχ _).const_mul _), integral_add (((hχ _).const_mul _).add ((hχ _).const_mul _))
-    ((hχ _).const_mul _), integral_add ((hχ _).const_mul _) ((hχ _).const_mul _)]
+  -- Explicit functions avoid higher-order metavariables in integral_add.
+  have hA : Integrable (fun y => (a*a) * χ (m+n) y) (freqMeasure d 1) :=
+    (hχ (m+n)).const_mul (a*a)
+  have hB : Integrable (fun y => (a*b) * χ (m + -n) y) (freqMeasure d 1) :=
+    (hχ (m + -n)).const_mul (a*b)
+  have hC : Integrable (fun y => (b*a) * χ (-m+n) y) (freqMeasure d 1) :=
+    (hχ (-m+n)).const_mul (b*a)
+  have hD : Integrable (fun y => (b*b) * χ (-m + -n) y) (freqMeasure d 1) :=
+    (hχ (-m + -n)).const_mul (b*b)
+  have hAB : Integrable (fun y => (a*a) * χ (m+n) y + (a*b) * χ (m + -n) y)
+      (freqMeasure d 1) := hA.add hB
+  have hABC : Integrable (fun y => (a*a) * χ (m+n) y + (a*b) * χ (m + -n) y +
+      (b*a) * χ (-m+n) y) (freqMeasure d 1) := hAB.add hC
+  have Hsplit :
+      (∫ y, (a*a) * χ (m+n) y + (a*b) * χ (m + -n) y +
+        (b*a) * χ (-m+n) y + (b*b) * χ (-m + -n) y ∂freqMeasure d 1) =
+      (∫ y, (a*a) * χ (m+n) y ∂freqMeasure d 1) +
+      (∫ y, (a*b) * χ (m + -n) y ∂freqMeasure d 1) +
+      (∫ y, (b*a) * χ (-m+n) y ∂freqMeasure d 1) +
+      (∫ y, (b*b) * χ (-m + -n) y ∂freqMeasure d 1) := by
+    rw [integral_add hABC hD, integral_add hAB hC, integral_add hA hB]
+  rw [E, Hsplit]
   simp only [χ, integral_const_mul, freq_character_integral]
   have h₁ : -m + -n = 0 ↔ m+n = 0 := by rw [← neg_add, neg_eq_zero]
   have h₂ : m + -n = 0 ↔ m = n := by rw [← sub_eq_add_neg, sub_eq_zero]
@@ -98,8 +117,18 @@ theorem finite_character_integrals_eventual {d : ℕ} (s : Finset (Lattice d)) (
       exact fourierKernel_continuous.comp ((phase_continuous 1 n).comp hc)
     apply Integrable.of_bound H.aestronglyMeasurable 1
     exact Filter.Eventually.of_forall (fun t => le_of_eq (fourierKernel_norm _))
-  rw [integral_finset_sum (fun n _ => (hi n).const_mul (c n)),
-    integral_finset_sum (fun n _ => (freq_character_integrable n).const_mul (c n))]
+  have Hcircle :
+      (∫ t, ∑ n ∈ s, c n * fourierKernel (phase 1 n (curve (N : ℤ) t)) ∂circleInterval) =
+      ∑ n ∈ s, ∫ t, c n * fourierKernel (phase 1 n (curve (N : ℤ) t)) ∂circleInterval := by
+    exact integral_finset_sum (s := s)
+      (f := fun n t => c n * fourierKernel (phase 1 n (curve (N : ℤ) t)))
+      (fun n _ => (hi n).const_mul (c n))
+  have Hbox :
+      (∫ y, ∑ n ∈ s, c n * fourierKernel (phase 1 n y) ∂freqMeasure d 1) =
+      ∑ n ∈ s, ∫ y, c n * fourierKernel (phase 1 n y) ∂freqMeasure d 1 := by
+    exact integral_finset_sum (s := s) (f := fun n y => c n * fourierKernel (phase 1 n y))
+      (fun n _ => (freq_character_integrable n).const_mul (c n))
+  rw [Hcircle, Hbox]
   simp_rw [integral_const_mul]
   exact hB N hN
 
