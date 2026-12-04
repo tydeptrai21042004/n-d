@@ -51,7 +51,10 @@ theorem lattice_pair_fourier_factorization {d : ℕ} (h : ℝ)
     (h : ℂ)^(2*d) * (∑ x ∈ s, ∑ z ∈ t, f x * g z * fourierKernel (phase h (x+z) y)) =
       fourierPartial h s f y * fourierPartial h t g y := by
   rw [pair_character_factorization s t f g (fun x => fourierKernel (phase h x y))
-    (fun x z => by rw [phase_add_lattice, fourierKernel_add])]
+    (fun x z => by
+      change fourierKernel (phase h (x + z) y) =
+        fourierKernel (phase h x y) * fourierKernel (phase h z y)
+      rw [phase_add_lattice, fourierKernel_add])]
   unfold fourierPartial
   rw [two_mul, pow_add]
   ring

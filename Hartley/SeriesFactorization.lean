@@ -65,7 +65,10 @@ theorem fourier_convolution_factorization {d : ℕ} (h : ℝ) (hh : 0 < h)
     fourier h (convF h f g) y = fourier h f y * fourier h g y := by
   have H := character_convolution_sum f g (fun n => fourierKernel (phase h n y))
     (seqMem_one_summable h hh f hf) (seqMem_one_summable h hh g hg)
-    (fun n => fourierKernel_norm _) (fun x z => by rw [phase_add_lattice, fourierKernel_add])
+    (fun n => fourierKernel_norm _) (fun x z => by
+      change fourierKernel (phase h (x + z) y) =
+        fourierKernel (phase h x y) * fourierKernel (phase h z y)
+      rw [phase_add_lattice, fourierKernel_add])
   unfold fourier convF
   have E : (fun n : Lattice d => ((h : ℂ)^d * (∑' m, f m * g (n-m))) * fourierKernel (phase h n y)) =
       (fun n => (h : ℂ)^d * ((∑' m, f m * g (n-m)) * fourierKernel (phase h n y))) := by

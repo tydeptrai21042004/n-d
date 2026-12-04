@@ -102,12 +102,12 @@ four weighted preimages. -/
 theorem hartley_preimage_sum {X : Type*} [AddCommGroup X] (g : X → ℂ) (x z : X) :
     (∑ j : Fin 4, g (hartleyPreimage j x z) * hartleyCoeff j) =
       (g (z-x) + g (x-z) + g (z+x) - g (-z-x)) / 2 := by
-  simp [Fin.sum_univ_succ, hartleyPreimage, hartleyCoeff] <;> ring
+  simp [Fin.sum_univ_succ, hartleyPreimage, hartleyCoeff]; ring
 
 theorem mixed_preimage_sum {X : Type*} [AddCommGroup X] (g : X → ℂ) (x z : X) :
     (∑ j : Fin 4, g (hartleyPreimage j x z) * mixedCoeff j) =
       (g (z-x) + g (z+x) + Complex.I * g (-z-x) - Complex.I * g (x-z)) / 2 := by
-  simp [Fin.sum_univ_succ, hartleyPreimage, mixedCoeff] <;> ring
+  simp [Fin.sum_univ_succ, hartleyPreimage, mixedCoeff]; ring
 
 /-- The direct Hartley series equals the signed-pair product at finite support,
 with the original h^d normalization. -/
