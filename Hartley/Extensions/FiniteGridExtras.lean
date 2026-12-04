@@ -50,6 +50,19 @@ theorem midpointFunctional_attains_candidate :
   let x : Fin 4 → ℝ := fun j => if j=0 ∨ j=3 then -1 else 1
   refine ⟨x,fun j => ?_,?_⟩
   · simp only [x]; split_ifs <;> norm_num
-  · norm_num [midpointFunctional,x] <;> ring
+  · have h0 : x 0 = -1 := by
+      change (if (0 : Fin 4) = 0 ∨ (0 : Fin 4) = 3 then (-1 : ℝ) else 1) = -1
+      rw [if_pos (by decide : (0 : Fin 4) = 0 ∨ (0 : Fin 4) = 3)]
+    have h1 : x 1 = 1 := by
+      change (if (1 : Fin 4) = 0 ∨ (1 : Fin 4) = 3 then (-1 : ℝ) else 1) = 1
+      rw [if_neg (by decide : ¬ ((1 : Fin 4) = 0 ∨ (1 : Fin 4) = 3))]
+    have h2 : x 2 = 1 := by
+      change (if (2 : Fin 4) = 0 ∨ (2 : Fin 4) = 3 then (-1 : ℝ) else 1) = 1
+      rw [if_neg (by decide : ¬ ((2 : Fin 4) = 0 ∨ (2 : Fin 4) = 3))]
+    have h3 : x 3 = -1 := by
+      change (if (3 : Fin 4) = 0 ∨ (3 : Fin 4) = 3 then (-1 : ℝ) else 1) = -1
+      rw [if_pos (by decide : (3 : Fin 4) = 0 ∨ (3 : Fin 4) = 3)]
+    rw [midpointFunctional, h0, h1, h2, h3]
+    ring
 
 end Hartley

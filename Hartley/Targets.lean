@@ -5,7 +5,7 @@ import Hartley.Applications
 Open manuscript specifications. These are propositions, NOT proved theorems.
 They are not assumed in any proof in this project. Do not count them as verified.
 -/
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal Topology
 open MeasureTheory Filter
 namespace Hartley.Targets
 
@@ -64,8 +64,8 @@ def FourierL2 : Prop := ∀ (d : ℕ) (h : ℝ), 0 < h → ∃ T : Seq d → Fre
 def FourierYoung : Prop := ∀ (d : ℕ) (h : ℝ) (p q r : ℝ≥0∞),
   0 < d → 0 < h → YoungAdmissible p q r →
   K (@convF d) h p q r = 1 ∧ KFull (@convF d) h p q r = 1 ∧
-  ∀ f g, SeqMem h p f → SeqMem h q g →
-    (∀ n, Summable (fun m => f m * g (n-m))) ∧ SeqMem h r (convF h f g) ∧
+  ∀ (f g : Seq d), SeqMem h p f → SeqMem h q g →
+    (∀ (n : Lattice d), Summable (fun (m : Lattice d) => f m * g (n-m))) ∧ SeqMem h r (convF h f g) ∧
     seqNorm h r (convF h f g) ≤ seqNorm h p f * seqNorm h q g
 
 def FourierFactorization : Prop := ∀ (d : ℕ) (h : ℝ) (f g : Seq d),

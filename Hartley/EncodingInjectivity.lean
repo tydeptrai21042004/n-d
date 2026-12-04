@@ -68,7 +68,11 @@ theorem digit_le_bound {d : ℕ} (s : Finset (Lattice d)) (n : Lattice d)
   calc
     (n j).natAbs ≤ ∑ k : Fin d, (n k).natAbs :=
       Finset.single_le_sum (fun k _ => Nat.zero_le ((n k).natAbs)) (Finset.mem_univ j)
-    _ ≤ _ := Finset.single_le_sum (fun m _ => Nat.zero_le (∑ k : Fin d, (m k).natAbs)) hn
+    (∑ k : Fin d, (n k).natAbs) ≤
+        ∑ m ∈ s, ∑ k : Fin d, (m k).natAbs :=
+      Finset.single_le_sum
+        (fun (m : Lattice d) (_ : m ∈ s) =>
+          Nat.zero_le (∑ k : Fin d, (m k).natAbs)) hn
 
 /-- Full finite-set injectivity clause of Lemma `lem:compression`.
 The bound is constructive and avoids dependence on polynomial-root APIs. -/
