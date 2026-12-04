@@ -39,16 +39,16 @@ theorem convF_support_sumset {d : ℕ} (s t : Finset (Lattice d)) (f g : Seq d)
     (hz : z ∉ youngSumset s t) : convF 1 f g z = 0 := by
   classical
   simp only [convF, Complex.ofReal_one, one_pow, one_mul]
-  apply tsum_eq_zero
-  intro x
-  by_cases hx : x ∈ s
-  · have hy : z-x ∉ t := by
-      intro hy
-      apply hz
-      apply Finset.mem_image.mpr
-      exact ⟨(x,z-x), Finset.mem_product.mpr ⟨hx,hy⟩, by dsimp; abel⟩
-    simp [hg _ hy]
-  · simp [hf _ hx]
+  have hterm (x : Lattice d) : f x * g (z-x) = 0 := by
+    by_cases hx : x ∈ s
+    · have hy : z-x ∉ t := by
+        intro hy
+        apply hz
+        apply Finset.mem_image.mpr
+        exact ⟨(x,z-x), Finset.mem_product.mpr ⟨hx,hy⟩, by dsimp; abel⟩
+      simp [hg _ hy]
+    · simp [hf _ hx]
+  simp only [hterm, tsum_zero]
 
 theorem convF_finite_sum {d : ℕ} (s : Finset (Lattice d)) (f g : Seq d)
     (hf : ∀ x ∉ s, f x = 0) (z : Lattice d) :
@@ -145,8 +145,8 @@ theorem finite_fourier_young {d : ℕ} (p q r : ℝ≥0∞) (ha : Targets.YoungA
   let s := f.support
   let v := g.support
   let t := youngSumset s v
-  have fs : ∀ x ∉ s, f x = 0 := fun x hx => Finsupp.not_mem_support_iff.mp hx
-  have gs : ∀ x ∉ v, g x = 0 := fun x hx => Finsupp.not_mem_support_iff.mp hx
+  have fs : ∀ x ∉ s, f x = 0 := fun x hx => Finsupp.notMem_support_iff.mp hx
+  have gs : ∀ x ∉ v, g x = 0 := fun x hx => Finsupp.notMem_support_iff.mp hx
   let M : ℝ := ∑ x ∈ s, ‖f x‖^p.toReal
   let N : ℝ := ∑ x ∈ v, ‖g x‖^q.toReal
   let D := M^(1/p.toReal)*N^(1/q.toReal)
@@ -190,9 +190,7 @@ theorem fourier_young_top {d : ℕ} (p q : ℝ≥0∞)
     rw [← ofReal_norm_eq_enorm]
     exact (ENNReal.ofReal_le_ofReal hsum).trans_eq (by
       rw [ENNReal.ofReal_tsum_of_nonneg (fun _ => norm_nonneg _) hs]
-      congr 1
-      funext x
-      exact ofReal_norm_eq_enorm)
+      simp only [ofReal_norm_eq_enorm])
   have E : convF 1 f g z = ∑' x, u x := by
     simp [convF, u, e, preimageEquiv, hartleyPreimage]
   rw [E]

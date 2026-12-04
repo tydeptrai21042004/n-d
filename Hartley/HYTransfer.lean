@@ -16,7 +16,7 @@ noncomputable def mixFinsuppCandidate {d : ℕ} (r : Lattice d → Lattice d)
   have J : r n ∉ f.support := by
     intro he
     exact H.2 (Finset.mem_image.mpr ⟨r n,he,hr n⟩)
-  simp [mix,Finsupp.not_mem_support_iff.mp H.1,Finsupp.not_mem_support_iff.mp J]
+  simp [mix,Finsupp.notMem_support_iff.mp H.1,Finsupp.notMem_support_iff.mp J]
 
 theorem mixFinsupp_apply_candidate {d : ℕ} (r : Lattice d → Lattice d)
     (hr : Function.Involutive r) (f : FinSeq d) :

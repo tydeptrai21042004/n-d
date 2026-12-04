@@ -13,7 +13,7 @@ theorem hartley_point_pairing_v56_candidate {d : ℕ} (m : Lattice d) (f g : Fin
   classical
   -- Expand only the outer convolution, leaving the point operators intact.
   change ((1:ℂ)^d)/2 * (∑' x, f x * (g (m-x)+g (x-m)+g (m+x)-g (-m-x))) = _
-  rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.not_mem_support_iff.mp hx])]
+  rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.notMem_support_iff.mp hx])]
   simp only [Complex.ofReal_one,one_pow,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x hx
@@ -37,7 +37,7 @@ theorem pointOutputV56_apply {d : ℕ} (m : Lattice d) (g : FinSeq d) :
   · symm
     rw [convH_supported_pair 1 {m} g.support _ _
       (fun x hx => by simp [Finsupp.single_apply,show x ≠ m by simpa using hx])
-      (fun x hx => Finsupp.not_mem_support_iff.mp hx) z]
+      (fun x hx => Finsupp.notMem_support_iff.mp hx) z]
     rw [signedPair_supported _ _ _ _ _ _ hz, mul_zero]
 
 noncomputable def conjugateFinV56 {d : ℕ} (u : FinSeq d) : FinSeq d :=
@@ -50,7 +50,7 @@ theorem conjugateFinV56_apply {d : ℕ} (u : FinSeq d) :
   rw [conjugateFinV56,cut_apply]
   split_ifs with hn
   · rfl
-  · simp [Finsupp.not_mem_support_iff.mp hn]
+  · simp [Finsupp.notMem_support_iff.mp hn]
 
 theorem conjugateFinV56_support {d : ℕ} (u : FinSeq d) : (conjugateFinV56 u).support = u.support := by
   classical
@@ -63,8 +63,8 @@ theorem conjugateFinV56_support {d : ℕ} (u : FinSeq d) : (conjugateFinV56 u).s
 theorem conjugateFinV56_norm {d : ℕ} (u : FinSeq d) :
     seqNorm 1 2 (conjugateFinV56 u) = seqNorm 1 2 u := by
   rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num)
-      (fun n hn => by rw [conjugateFinV56_apply]; simp [Finsupp.not_mem_support_iff.mp hn]),
-    seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.not_mem_support_iff.mp hn)]
+      (fun n hn => by rw [conjugateFinV56_apply]; simp [Finsupp.notMem_support_iff.mp hn]),
+    seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.notMem_support_iff.mp hn)]
   simp [conjugateFinV56_apply]
 
 theorem point_norming_identity_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq d) :
@@ -80,7 +80,7 @@ theorem point_norming_identity_v56_candidate {d : ℕ} (m : Lattice d) (g : FinS
     change (conjugateFinV56 u : Seq d) x * _ = _
     rw [conjugateFinV56_apply,← pointOutputV56_apply m g,mul_comm,Complex.mul_conj,← Complex.sq_norm]
   rw [E,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
-  rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.not_mem_support_iff.mp hn)]
+  rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.notMem_support_iff.mp hn)]
   simp only [ENNReal.toReal_ofNat,one_div,← Real.sqrt_eq_rpow,Real.rpow_natCast]
   rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _),Real.mul_self_sqrt (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
 
@@ -126,7 +126,7 @@ theorem point_duality_bounds_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq
   have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) u).2.ne
   have hval : seqNorm 1 2 u * seqNorm 1 2 u ≤ seqNorm 1 ⊤ (convH 1 f g) := by
     rw [← point_norming_identity_v56_candidate m g,lattice_norm_top 1 (by norm_num),ofReal_norm_eq_enorm]
-    exact le_iSup (fun x : Lattice d => (‖convH 1 f g x‖ₑ : ℝ≥0∞)) m
+    exact le_iSup _ m
   have J := K_ge_pair (@convH d) 1 2 2 ⊤ f g hf hg
   have L := K_ge_pair (@convHF d) 1 2 2 ⊤ v g hv hg
   rw [hfN] at J
@@ -175,7 +175,7 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
       have E : convH 1 f g = ∑ m ∈ f.support, f m • convH 1 (Finsupp.single m (1:ℂ)) g := by
         funext n
         change ((1:ℂ)^d)/2 * (∑' x, f x * (g (n-x)+g (x-n)+g (n+x)-g (-n-x))) = _
-        rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.not_mem_support_iff.mp hx])]
+        rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.notMem_support_iff.mp hx])]
         simp only [Pi.smul_apply,Finset.sum_apply,smul_eq_mul,Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro x hx
@@ -192,7 +192,7 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
         _ = _ := by
           rw [← Finset.sum_mul]
           have E1 : seqNorm 1 1 f = ∑ m ∈ f.support, ‖f m‖ₑ := by
-            rw [seqNorm_finite_real f.support _ 1 one_ne_zero ENNReal.one_ne_top (fun n hn => Finsupp.not_mem_support_iff.mp hn)]
+            rw [seqNorm_finite_real f.support _ 1 one_ne_zero ENNReal.one_ne_top (fun n hn => Finsupp.notMem_support_iff.mp hn)]
             simp only [ENNReal.toReal_one,Real.rpow_one,div_one]
             rw [ofReal_sum_nonnegative _ _ (fun n => norm_nonneg _)]
             simp [ofReal_norm_eq_enorm]

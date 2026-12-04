@@ -123,7 +123,7 @@ theorem finsupp_top_attaining_candidate (f : FinSeq 1) (hf : f ≠ 0) :
   apply le_antisymm (iSup_le fun n => ?_) (le_iSup (fun n => ‖f n‖ₑ) m)
   by_cases hn : n ∈ f.support
   · exact H n hn
-  · simp [Finsupp.not_mem_support_iff.mp hn]
+  · simp [Finsupp.notMem_support_iff.mp hn]
 
 theorem tensor_seqNorm_all_candidate (d : ℕ) (f : FinSeq 1) (hf : f ≠ 0)
     (p : ℝ≥0∞) (hp : p ≠ 0) :

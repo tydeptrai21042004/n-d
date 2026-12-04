@@ -86,7 +86,7 @@ noncomputable def unmixFinsuppCandidate {d : ℕ} (r : Lattice d → Lattice d)
   intro n hn
   have H : n ∉ f.support ∧ n ∉ f.support.image r := by simpa using hn
   have J : r n ∉ f.support := fun he => H.2 (Finset.mem_image.mpr ⟨r n,he,hr n⟩)
-  simp [unmix,Finsupp.not_mem_support_iff.mp H.1,Finsupp.not_mem_support_iff.mp J]
+  simp [unmix,Finsupp.notMem_support_iff.mp H.1,Finsupp.notMem_support_iff.mp J]
 
 theorem unmixFinsupp_apply_candidate {d : ℕ} (r : Lattice d → Lattice d)
     (hr : Function.Involutive r) (f : FinSeq d) :
@@ -121,7 +121,7 @@ theorem physical_finite_span_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (
     congr 1
     symm
     apply tsum_eq_sum
-    intro n hn; simp [Finsupp.not_mem_support_iff.mp hn]
+    intro n hn; simp [Finsupp.notMem_support_iff.mp hn]
 
 /-- For each Fourier basis vector, explicitly take the inverse Hartley
 reflection of the normalized point mass. Its Hartley transform is that vector. -/

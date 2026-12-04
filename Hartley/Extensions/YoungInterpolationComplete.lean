@@ -352,8 +352,8 @@ theorem hartley_finite_low_v51_candidate {d : ℕ} (hd : 0 < d)
   obtain ⟨pt,qt,hp,hq,hr,hpr,hqr,hrel⟩ := young_finite_exponents p q r ha rt
   let s := f.support
   let t := g.support
-  have fs : ∀ n ∉ s, f n=0 := fun n hn => Finsupp.not_mem_support_iff.mp hn
-  have gs : ∀ n ∉ t, g n=0 := fun n hn => Finsupp.not_mem_support_iff.mp hn
+  have fs : ∀ n ∉ s, f n=0 := fun n hn => Finsupp.notMem_support_iff.mp hn
+  have gs : ∀ n ∉ t, g n=0 := fun n hn => Finsupp.notMem_support_iff.mp hn
   let A := ∑ n ∈ s, ‖f n‖^p.toReal
   let B := ∑ n ∈ t, ‖g n‖^q.toReal
   let X := A^(1/p.toReal)

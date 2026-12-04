@@ -38,7 +38,7 @@ theorem mixed_equality_iff_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     funext n
     by_cases hn : n=m
     · subst n; simp [c,delta,hz]; field_simp [hz]
-    · have hzero : f n = 0 := Finsupp.not_mem_support_iff.mp (fun H => hn (unique n H))
+    · have hzero : f n = 0 := Finsupp.notMem_support_iff.mp (fun H => hn (unique n H))
       simp [delta,hn,hzero]
   · rintro ⟨m,c,hc,E⟩
     rw [E]

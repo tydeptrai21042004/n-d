@@ -55,7 +55,7 @@ theorem oddFinite_apply_candidate {d : ℕ} (f : FinSeq d) : (oddFinite f : Seq 
   · rfl
   · have H : n ∉ f.support := fun h => hn (Finset.mem_union_left _ h)
     have J : -n ∉ f.support := fun h => hn (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨-n,h,neg_neg n⟩))
-    simp [oddSeq,Finsupp.not_mem_support_iff.mp H,Finsupp.not_mem_support_iff.mp J]
+    simp [oddSeq,Finsupp.notMem_support_iff.mp H,Finsupp.notMem_support_iff.mp J]
 
 /-- Finite convolution has no zero divisors. Use injective integer encoding
 of the supports and the unique maximal encoded index in each support. -/
@@ -67,10 +67,10 @@ theorem finite_convolution_no_zero_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have hE := hB B le_rfl
   have hfS : f.support.Nonempty := by
     by_contra H; apply hf; ext n
-    exact Finsupp.not_mem_support_iff.mp (fun hn => H ⟨n,hn⟩)
+    exact Finsupp.notMem_support_iff.mp (fun hn => H ⟨n,hn⟩)
   have hgS : g.support.Nonempty := by
     by_contra H; apply hg; ext n
-    exact Finsupp.not_mem_support_iff.mp (fun hn => H ⟨n,hn⟩)
+    exact Finsupp.notMem_support_iff.mp (fun hn => H ⟨n,hn⟩)
   let A := f.support.image E
   let C := g.support.image E
   have hA : A.Nonempty := hfS.image _
@@ -95,8 +95,8 @@ theorem finite_convolution_no_zero_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     · intro m hm
       by_cases hs : m ∈ f.support
       · have J : x+y-m ∉ g.support := fun hz => hm (unique m hs hz)
-        simp [Finsupp.not_mem_support_iff.mp J]
-      · simp [Finsupp.not_mem_support_iff.mp hs]
+        simp [Finsupp.notMem_support_iff.mp J]
+      · simp [Finsupp.notMem_support_iff.mp hs]
   intro hz
   have Z := congrFun hz (x+y)
   rw [V] at Z

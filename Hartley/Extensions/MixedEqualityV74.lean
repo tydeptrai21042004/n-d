@@ -150,7 +150,7 @@ theorem mixed_two_support_strict_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (Finset.single_le_sum (fun k _ => norm_nonneg (f k)) hm)
   have hf := finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f
   have fs := seqMem_one_summable 1 (by norm_num) f hf
-  have hs : (∑' k, ‖f k‖) = M := tsum_eq_sum (fun k hk => by simp [Finsupp.not_mem_support_iff.mp hk])
+  have hs : (∑' k, ‖f k‖) = M := tsum_eq_sum (fun k hk => by simp [Finsupp.notMem_support_iff.mp hk])
   have bA (y : Frequency d) : ‖fourier 1 f y‖ ≤ M := by
     simpa [hs] using fourier_l1_bound 1 (by norm_num) f fs y
   obtain ⟨hc,N,bG⟩ := charPoly_continuous_bounded (charPoly_joint g)

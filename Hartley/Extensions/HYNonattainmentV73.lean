@@ -13,7 +13,7 @@ theorem joint_strict_122_v73_candidate {d : ℕ} (f g : FinSeq d) (hf : f ≠ 0)
   have fs := seqMem_one_summable 1 (by norm_num) _ f1
   let M := Real.sqrt 2 * ∑ n ∈ f.support, ‖f n‖
   have hsum : (∑' n, ‖f n‖) = ∑ n ∈ f.support, ‖f n‖ :=
-    tsum_eq_sum (fun n hn => by simp [Finsupp.not_mem_support_iff.mp hn])
+    tsum_eq_sum (fun n hn => by simp [Finsupp.notMem_support_iff.mp hn])
   have bA (y : Frequency d) : ‖jointHartley 1 f y‖ ≤ M := by
     simpa [M,hsum,mul_comm] using joint_l1_real_bound f fs y
   have sA : ∀ᵐ y ∂freqMeasure d 1, ‖jointHartley 1 f y‖ < M := joint_finite_ae_strict_v73_candidate f hf
@@ -64,7 +64,7 @@ theorem joint_strict_22top_v73_candidate {d : ℕ} (f g : FinSeq d) (hf : f ≠ 
     · exact hmax n hn
     · have hn' : n ∉ hartleyOutput f.support g.support := fun E => hn (Finset.mem_insert_of_mem E)
       rw [convH_supported_pair 1 f.support g.support _ _
-        (fun x hx => Finsupp.not_mem_support_iff.mp hx) (fun x hx => Finsupp.not_mem_support_iff.mp hx),
+        (fun x hx => Finsupp.notMem_support_iff.mp hx) (fun x hx => Finsupp.notMem_support_iff.mp hx),
         signedPair_supported _ _ _ _ _ _ hn',mul_zero]
       simp
   apply H.trans_lt
