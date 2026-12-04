@@ -24,7 +24,7 @@ theorem freq_top_ge_open {d : ℕ} (F : Frequency d → ℂ) (hc : Continuous F)
     unfold freqMeasure
     rw [Measure.smul_apply, Measure.restrict_apply hv.measurableSet,
       Set.inter_eq_left.mpr hvsub, smul_eq_mul]
-    exact mul_pos (ENNReal.ofReal_pos.mpr (by positivity)) hvol
+    exact ENNReal.mul_pos_iff.mpr ⟨ENNReal.ofReal_pos.mpr (by positivity), hvol⟩
   have hnull : freqMeasure d 1 {x | freqNorm 1 ⊤ F < ENNReal.ofReal ‖F x‖} = 0 := by
     simpa only [freqNorm, eLpNorm_exponent_top, ofReal_norm_eq_enorm] using
       (meas_eLpNormEssSup_lt (μ := freqMeasure d 1) (f := F))
@@ -69,7 +69,7 @@ theorem sep_unit_transform {d : ℕ} (m : Lattice d) (y : Frequency d) :
   rw [tsum_eq_single m]
   · simp
   · intro n hn
-    simp [Finsupp.single_apply, hn, Ne.symm hn]
+    simp [hn]
 
 /-- Direct l1 estimate for the joint kernel, including the full sequence domain. -/
 theorem joint_l1_real_bound {d : ℕ} (f : Seq d) (hf : Summable (fun n => ‖f n‖)) (y : Frequency d) :
@@ -89,13 +89,18 @@ theorem sep_l1_real_bound {d : ℕ} (f : Seq d) (hf : Summable (fun n => ‖f n�
     ‖sepHartley 1 f y‖ ≤ (∑' n, ‖f n‖) * (Real.sqrt 2)^d := by
   unfold sepHartley
   simp only [Complex.ofReal_one, one_pow, one_mul]
-  refine (norm_tsum_le_tsum_norm (sep_absolute 1 f hf y)).trans ?_
+  have hs : Summable (fun n : Lattice d =>
+      ‖f n * ∏ j, (cas ((n j : ℝ) * y j) : ℂ)‖) := by
+    simpa only [one_mul] using (sep_absolute 1 f hf y)
+  refine (norm_tsum_le_tsum_norm hs).trans ?_
   rw [← tsum_mul_right]
   apply Summable.tsum_le_tsum
   · intro n
     rw [norm_mul]
-    exact mul_le_mul_of_nonneg_left (sep_kernel_norm_bound 1 n y) (norm_nonneg _)
-  · exact sep_absolute 1 f hf y
+    have hb : ‖∏ j, (cas ((n j : ℝ) * y j) : ℂ)‖ ≤ (Real.sqrt 2)^d := by
+      simpa only [one_mul] using (sep_kernel_norm_bound 1 n y)
+    exact mul_le_mul_of_nonneg_left hb (norm_nonneg _)
+  · exact hs
   · exact hf.mul_right _
 
 /-- Upper bound on actual sharp constant for any transform with a pointwise l1 bound. -/

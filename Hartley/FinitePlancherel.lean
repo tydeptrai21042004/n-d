@@ -123,16 +123,23 @@ theorem inverseFourier_finsupp_weighted {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Fi
   unfold inverseFourier
   simp_rw [fourier_physical_scale h, phase_physical_scale h, mul_assoc]
   rw [integral_const_mul]
-  rw [integral_physical_dilation h hh
+  have Hscale := integral_physical_dilation h hh
     (fun y : Frequency d => fourier 1 f y * fourierKernel (-(phase 1 n y))) (by
     exact (fourier_continuous 1 (by norm_num) _ (seqMem_one_summable 1 (by norm_num) _
       (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f))).mul
-      (fourierKernel_continuous.comp (phase_continuous 1 n).neg))]
+      (fourierKernel_continuous.comp (phase_continuous 1 n).neg))
   have H := congrFun (inverseFourier_finsupp_one f) n
   change (∫ y, fourier 1 f y * fourierKernel (-(phase 1 n y)) ∂freqMeasure d 1) = f n at H
-  rw [H, Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, fourier 1 f y * fourierKernel (-(phase 1 n y)) ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 /-- Full physical normalization of the finite-support joint Hartley inverse. -/
 theorem inverseHartley_finsupp_weighted {d : ℕ} (h : ℝ) (hh : 0 < h) (f : FinSeq d) :
@@ -141,15 +148,22 @@ theorem inverseHartley_finsupp_weighted {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Fi
   unfold inverseHartley
   simp_rw [joint_physical_scale h, phase_physical_scale h, mul_assoc]
   rw [integral_const_mul]
-  rw [integral_physical_dilation h hh
+  have Hscale := integral_physical_dilation h hh
     (fun y : Frequency d => jointHartley 1 f y * (cas (phase 1 n y) : ℂ)) (by
     apply (joint_continuous 1 (by norm_num) _ (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)).mul
     unfold cas phase
-    fun_prop)]
+    fun_prop)
   have H := congrFun (inverseHartley_finsupp_one f) n
   change (∫ y, jointHartley 1 f y * (cas (phase 1 n y) : ℂ) ∂freqMeasure d 1) = f n at H
-  rw [H, Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, jointHartley 1 f y * (cas (phase 1 n y) : ℂ) ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 end Hartley

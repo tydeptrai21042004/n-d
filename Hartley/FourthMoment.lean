@@ -46,8 +46,8 @@ theorem twoPoint_zero_fourth (s : ℝ) :
   have c2 : twoPointCoefficient s 2 = -(s : ℂ) * a := rfl
   have c3 : twoPointCoefficient s 3 = -(s : ℂ) * b := rfl
   rw [c0, c1, c2, c3]
-  apply Complex.ext <;> norm_num [a, b, pow_succ, Complex.mul_re, Complex.mul_im,
-    Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im] <;> ring
+  apply Complex.ext <;> (norm_num [a, b, pow_succ, Complex.mul_re, Complex.mul_im,
+    Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im]; ring)
 
 /-- General integration rule for four character sums, with exact moments on
 [-π,π]. This is the finite algebra needed to identify the fourth-power integral. -/

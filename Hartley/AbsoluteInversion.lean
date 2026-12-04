@@ -92,15 +92,22 @@ theorem inverseFourier_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : 
   unfold inverseFourier
   simp_rw [fourier_physical_scale h,phase_physical_scale h,mul_assoc]
   rw [integral_const_mul]
-  rw [integral_physical_dilation h hh
+  have Hscale := integral_physical_dilation h hh
     (fun y : Frequency d => fourier 1 f y * fourierKernel (-(phase 1 n y))) (by
     exact (fourier_continuous 1 (by norm_num) _ (seqMem_one_summable 1 (by norm_num) _ hf1)).mul
-      (fourierKernel_continuous.comp (phase_continuous 1 n).neg))]
+      (fourierKernel_continuous.comp (phase_continuous 1 n).neg))
   have H := congrFun (inverseFourier_absolute_one_candidate f hf1) n
   change (∫ y, fourier 1 f y * fourierKernel (-(phase 1 n y)) ∂freqMeasure d 1) = f n at H
-  rw [H,Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, fourier 1 f y * fourierKernel (-(phase 1 n y)) ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 theorem inverseHartley_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 1 f) : inverseHartley h (jointHartley h f) = f := by
@@ -109,15 +116,22 @@ theorem inverseHartley_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : 
   unfold inverseHartley
   simp_rw [joint_physical_scale h,phase_physical_scale h,mul_assoc]
   rw [integral_const_mul]
-  rw [integral_physical_dilation h hh
+  have Hscale := integral_physical_dilation h hh
     (fun y : Frequency d => jointHartley 1 f y * (cas (phase 1 n y) : ℂ)) (by
     apply (joint_continuous 1 (by norm_num) _ hf1).mul
-    unfold cas phase; fun_prop)]
+    unfold cas phase; fun_prop)
   have H := congrFun (inverseHartley_absolute_one_candidate f hf1) n
   change (∫ y, jointHartley 1 f y * (cas (phase 1 n y) : ℂ) ∂freqMeasure d 1) = f n at H
-  rw [H,Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, jointHartley 1 f y * (cas (phase 1 n y) : ℂ) ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 theorem inverseSep_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 1 f) : inverseSep h (sepHartley h f) = f := by
@@ -130,15 +144,22 @@ theorem inverseSep_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
     intro j hj; congr 2 <;> ring
   simp_rw [sep_physical_scale h,E,mul_assoc]
   rw [integral_const_mul]
-  rw [integral_physical_dilation h hh
+  have Hscale := integral_physical_dilation h hh
     (fun y : Frequency d => sepHartley 1 f y * sepKernelOne n y) (by
     apply (sep_continuous 1 (by norm_num) _ hf1).mul
-    unfold sepKernelOne cas; fun_prop)]
+    unfold sepKernelOne cas; fun_prop)
   have H := congrFun (inverseSep_absolute_one_candidate f hf1) n
   change (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n at H
-  rw [H,Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 /-- Injectivity on the actual weighted l1 domain, rather than merely on
 finitely supported sequences. -/
