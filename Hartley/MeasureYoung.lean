@@ -155,10 +155,20 @@ theorem measureYoungConstant_eq_K {d : ℕ} (p q r : ℝ≥0∞) (c : Fin 4 → 
       funext x; exact supported_toFinsupp_apply g x
     by_cases hf0 : f.toFinsupp = 0
     · have hf' : f.value = 0 := by simpa [hf0] using hf.symm
-      simp [measureYoungRatio, hf', signedPair]
+      have hz : signedPair f.support g.support id hartleyLoc c f.value g.value = 0 := by
+        funext z
+        simp [signedPair, hf']
+      unfold measureYoungRatio
+      rw [hz, eLpNorm_zero, zero_div]
+      exact zero_le _
     by_cases hg0 : g.toFinsupp = 0
     · have hg' : g.value = 0 := by simpa [hg0] using hg.symm
-      simp [measureYoungRatio, hg', signedPair]
+      have hz : signedPair f.support g.support id hartleyLoc c f.value g.value = 0 := by
+        funext z
+        simp [signedPair, hg']
+      unfold measureYoungRatio
+      rw [hz, eLpNorm_zero, zero_div]
+      exact zero_le _
     rw [hB]
     let f' : {f : FinSeq d // f ≠ 0} := ⟨f.toFinsupp,hf0⟩
     let g' : {g : FinSeq d // g ≠ 0} := ⟨g.toFinsupp,hg0⟩
