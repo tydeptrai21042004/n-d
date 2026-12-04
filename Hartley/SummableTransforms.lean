@@ -42,7 +42,7 @@ theorem joint_absolute {d : ℕ} (h : ℝ) (f : Seq d)
     (hf : Summable (fun n => ‖f n‖)) (y : Frequency d) :
     Summable (fun n => ‖f n * (cas (phase h n y) : ℂ)‖) := by
   have hmajor : Summable (fun n => ‖f n‖ * Real.sqrt 2) := hf.mul_right _
-  refine hmajor.of_norm_bounded _ ?_
+  refine hmajor.of_norm_bounded ?_
   intro n
   rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), norm_mul,
     Complex.norm_real, Real.norm_eq_abs]

@@ -7,7 +7,7 @@ namespace Hartley
 /-- Counting-measure norm formula, with no real-valued truncation of infinity. -/
 theorem count_norm_formula {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
     (f : X → ℂ) (p : ℝ≥0∞) (hp : p ≠ 0) (ht : p ≠ ⊤)
-    (hf : AEStronglyMeasurable f Measure.count) :
+    (_hf : AEStronglyMeasurable f Measure.count) :
     eLpNorm f p Measure.count = (∑' x, (‖f x‖ₑ : ℝ≥0∞) ^ p.toReal) ^ (1 / p.toReal) := by
   rw [eLpNorm_eq_eLpNorm' hp ht]
   unfold eLpNorm'
@@ -34,7 +34,7 @@ theorem lattice_norm_top {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) :
     exact ne_of_gt (ENNReal.ofReal_pos.mpr (pow_pos hh d))
   unfold seqNorm latticeMeasure
   rw [eLpNorm_smul_measure_of_ne_zero hw]
-  simp [count_norm_top]
+  simp
 
 /-- Positive finite lattice weights give the exact p-moment formula. -/
 theorem lattice_norm_finite {d : ℕ} (h : ℝ) (f : Seq d) (p : ℝ≥0∞)

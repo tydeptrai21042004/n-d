@@ -26,7 +26,7 @@ theorem besselJ_character_v67_candidate (x : ℝ) (k : ℤ) :
       exponential_diagonal_v66_candidate,besselJEven,Complex.ofReal_tsum]
     apply tsum_congr; intro j
     have E : 2*a/2=a := by ring
-    rw [E,Int.natAbs_ofNat,show 2*j+2*m=(j+2*m)+j by omega,pow_add]
+    rw [E,Int.natAbs_natCast,show 2*j+2*m=(j+2*m)+j by omega,pow_add]
     push_cast
     rw [neg_pow]
     ring

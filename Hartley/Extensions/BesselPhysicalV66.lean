@@ -41,7 +41,7 @@ theorem besselI_character_v66_candidate (x : ℝ) (k : ℤ) :
     rw [exponential_diagonal_v66_candidate,besselI,Complex.ofReal_tsum]
     apply tsum_congr; intro j
     have E : 2*x/2=x := by ring
-    rw [E,Int.natAbs_ofNat,show 2*j+m=(j+m)+j by omega,pow_add]
+    rw [E,Int.natAbs_natCast,show 2*j+m=(j+m)+j by omega,pow_add]
     push_cast; ring
   by_cases hk : 0 ≤ k
   · have E : (k.natAbs:ℤ)=k := Int.natAbs_of_nonneg hk
