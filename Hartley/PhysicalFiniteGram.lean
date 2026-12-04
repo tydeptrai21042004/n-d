@@ -16,14 +16,23 @@ theorem inverseSep_finsupp_weighted_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (
     intro j hj
     congr 2 <;> ring
   simp_rw [sep_physical_scale h, E, mul_assoc]
-  rw [integral_const_mul, integral_physical_dilation h hh _ (by
+  rw [integral_const_mul]
+  have Hscale := integral_physical_dilation h hh
+    (fun y : Frequency d => sepHartley 1 f y * sepKernelOne n y) (by
     apply (sep_continuous 1 (by norm_num) _ (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)).mul
     unfold sepKernelOne cas
-    fun_prop)]
+    fun_prop)
   have H := congrFun (inverseSep_finsupp_one f) n
   change (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n at H
-  rw [H, Complex.real_smul]
-  push_cast
-  field_simp [hh.ne']
+  calc
+    _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+        (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1)) := by
+      simpa only [physicalDilation] using
+        (congrArg (fun z : ℂ => (h : ℂ)^d * z) Hscale)
+    _ = f n := by
+      have hhC : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+      rw [H, Complex.real_smul]
+      push_cast
+      rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hhC), one_mul]
 
 end Hartley

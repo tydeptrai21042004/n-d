@@ -54,6 +54,7 @@ theorem tensorWitness_nonzero (d : ℕ) (f : FinSeq 1) (hf : f ≠ 0) : tensorWi
     exact hf (by ext n; simp [H n])
   intro E
   have H := congrArg (fun a : FinSeq d => a (fun _ => n 0)) E
+  change tensorWitness d f (fun _ => n 0) = 0 at H
   rw [tensorWitness_apply] at H
   have he : (fun _ : Fin 1 => n 0) = n := by
     funext j; have hj : j = 0 := Subsingleton.elim _ _; simp [hj]
@@ -76,12 +77,17 @@ theorem tensorWitness_transform {d : ℕ} (f : FinSeq 1) (y : Frequency d) :
     have hconst (n : Lattice 1) : (fun _ : Fin 1 => n 0) = n := by
       funext k; have hk : k = 0 := Subsingleton.elim _ _; simp [hk]
     simp_rw [hconst, ← Finset.prod_mul_distrib]
-    rw [← Fintype.prod_sum]
-    apply Finset.prod_congr rfl
-    intro j hj
-    rw [joint_finsupp_partial]
-    simp only [jointPartial, Complex.ofReal_one, one_pow, one_mul, phase, Fin.sum_univ_one]
-    simpa using (Finset.sum_attach f.support (fun n => f n * (cas ((n 0 : ℝ) * y j) : ℂ)))
+    calc
+      _ = ∏ j : Fin d, ∑ k : {n : Lattice 1 // n ∈ f.support},
+          f k.val * (cas ((k.val 0 : ℝ) * y j) : ℂ) :=
+        (Fintype.prod_sum (fun (j : Fin d) (k : {n : Lattice 1 // n ∈ f.support}) =>
+          f k.val * (cas ((k.val 0 : ℝ) * y j) : ℂ))).symm
+      _ = _ := by
+        apply Finset.prod_congr rfl
+        intro j hj
+        rw [joint_finsupp_partial]
+        simp only [jointPartial, Complex.ofReal_one, one_pow, one_mul, phase, Fin.sum_univ_one]
+        simpa using (Finset.sum_attach f.support (fun n => f n * (cas ((n 0 : ℝ) * y j) : ℂ)))
   · intro n hn
     rw [show tensorWitness d f n = tensorValue f n from tensorWitness_apply f n,
       tensorValue_off_support f n hn, zero_mul]
@@ -115,10 +121,12 @@ theorem tensorWitness_seqNorm {d : ℕ} (f : FinSeq 1) (p : ℝ≥0∞)
     rw [Finset.sum_image (fun a _ b _ E => tensorIndex_injective f E)]
     simp only [tensorWitness_apply, tensorIndex, hconst, norm_prod]
     simp_rw [tensor_real_prod_rpow _ _ (fun _ => norm_nonneg _) p.toReal]
-    rw [← Fintype.prod_sum]
     have E : (∑ n : {n : Lattice 1 // n ∈ f.support}, ‖f n.val‖ ^ p.toReal) = A := by
       simpa [A] using (Finset.sum_attach f.support (fun n => ‖f n‖ ^ p.toReal))
-    simp [E]
+    calc
+      _ = (∑ n : {n : Lattice 1 // n ∈ f.support}, ‖f n.val‖ ^ p.toReal)^d :=
+        (Fintype.sum_pow (fun n : {n : Lattice 1 // n ∈ f.support} => ‖f n.val‖ ^ p.toReal) d).symm
+      _ = A^d := congrArg (fun r : ℝ => r^d) E
   rw [H, ← ENNReal.ofReal_pow (Real.rpow_nonneg hA _)]
   congr 1
   calc
@@ -128,7 +136,7 @@ theorem tensorWitness_seqNorm {d : ℕ} (f : FinSeq 1) (p : ℝ≥0∞)
     _ = (A ^ (1/p.toReal))^d := by rw [Real.rpow_mul hA, Real.rpow_natCast]
 
 /-- Product integration on the actual normalized frequency box. -/
-theorem freq_integral_product {d : ℕ} (g : ℝ → ℝ) (hg : Continuous g) :
+theorem freq_integral_product {d : ℕ} (g : ℝ → ℝ) (_hg : Continuous g) :
     (∫ y : Frequency d, ∏ j, g (y j) ∂freqMeasure d 1) =
       (∫ t, g t ∂circleInterval)^d := by
   classical
@@ -201,7 +209,9 @@ theorem tensor_ratio_transfer (d : ℕ) (f : FinSeq 1) (hf : f ≠ 0)
     (hq : Targets.conjExp p ≠ 0) (hqt : Targets.conjExp p ≠ ⊤) :
     (freqNorm 1 (Targets.conjExp p) (jointHartley 1 f) / seqNorm 1 p f)^d ≤
       Targets.C (@sepHartley d) 1 p := by
-  rw [div_pow, ← tensorWitness_seqNorm f p hp ht, ← tensorWitness_freqNorm f _ hq hqt]
+  have Hdiv (x y : ℝ≥0∞) : (x / y)^d = x^d / y^d := by
+    simp only [div_eq_mul_inv, mul_pow, ENNReal.inv_pow]
+  rw [Hdiv, ← tensorWitness_seqNorm f p hp ht, ← tensorWitness_freqNorm f _ hq hqt]
   exact le_iSup (fun v : {f : FinSeq d // f ≠ 0} =>
     freqNorm 1 (Targets.conjExp p) (sepHartley 1 v.val) / seqNorm 1 p v.val)
     ⟨tensorWitness d f, tensorWitness_nonzero d f hf⟩
@@ -249,7 +259,20 @@ theorem tensor_constant_lower_candidate (d : ℕ) (h : ℝ) (p : ℝ≥0∞)
 theorem improved_four_thirds_sep_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     (15107/9826 : ℝ≥0∞)^d ≤ (Targets.C (@sepHartley d) h (4/3))^4 := by
   have H := pow_le_pow_left' improved_four_thirds_candidate d
-  have T := pow_le_pow_left' (tensor_constant_lower_candidate d h (4/3) hd hh (by norm_num) (by norm_num)) 4
+  have he : (4/3 : ℝ≥0∞) = ENNReal.ofReal (4/3 : ℝ) := by
+    simpa only [ENNReal.ofReal_ofNat] using
+      (ENNReal.ofReal_div_of_pos (x := (4 : ℝ)) (by norm_num : (0 : ℝ) < 3)).symm
+  have hp : (1 : ℝ≥0∞) ≤ 4/3 := by
+    calc
+      1 = ENNReal.ofReal 1 := ENNReal.ofReal_one.symm
+      _ ≤ ENNReal.ofReal (4/3 : ℝ) := ENNReal.ofReal_le_ofReal (by norm_num)
+      _ = 4/3 := he.symm
+  have hp2 : (4/3 : ℝ≥0∞) ≤ 2 := by
+    calc
+      4/3 = ENNReal.ofReal (4/3 : ℝ) := he
+      _ ≤ ENNReal.ofReal 2 := ENNReal.ofReal_le_ofReal (by norm_num)
+      _ = 2 := ENNReal.ofReal_ofNat 2
+  have T := pow_le_pow_left' (tensor_constant_lower_candidate d h (4/3) hd hh hp hp2) 4
   rw [← pow_mul] at H T
   rw [Nat.mul_comm 4 d] at H
   exact H.trans T
