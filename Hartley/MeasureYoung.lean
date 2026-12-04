@@ -159,7 +159,7 @@ theorem measureYoungConstant_eq_K {d : ℕ} (p q r : ℝ≥0∞) (c : Fin 4 → 
         funext z
         simp [signedPair, hf']
       unfold measureYoungRatio
-      rw [hz, eLpNorm_zero, zero_div]
+      rw [hz, eLpNorm_zero, ENNReal.zero_div]
       exact zero_le _
     by_cases hg0 : g.toFinsupp = 0
     · have hg' : g.value = 0 := by simpa [hg0] using hg.symm
@@ -167,7 +167,7 @@ theorem measureYoungConstant_eq_K {d : ℕ} (p q r : ℝ≥0∞) (c : Fin 4 → 
         funext z
         simp [signedPair, hg']
       unfold measureYoungRatio
-      rw [hz, eLpNorm_zero, zero_div]
+      rw [hz, eLpNorm_zero, ENNReal.zero_div]
       exact zero_le _
     rw [hB]
     let f' : {f : FinSeq d // f ≠ 0} := ⟨f.toFinsupp,hf0⟩
