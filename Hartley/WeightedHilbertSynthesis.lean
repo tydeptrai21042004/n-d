@@ -16,7 +16,7 @@ theorem seq_square_summable_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
     by_contra! E
     rw [top_unique E, ENNReal.top_rpow_of_pos (by norm_num)] at H
     exact (lt_irrefl _ H)
-  simp_rw [← ofReal_norm_eq_enorm, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num),
+  simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num),
     Real.rpow_natCast] at Hsum
   exact (ENNReal.summable_toReal Hsum.ne).congr (fun n => by simp)
 
@@ -47,12 +47,12 @@ theorem weightedCoefficients_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f 
   rw [lattice_norm_finite h f 2 (by norm_num) (by norm_num) hh]
   have Hsum : (∑' n, (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ)) =
       ENNReal.ofReal (∑' n, ‖f n‖ ^ (2 : ℕ)) := by
-    simp_rw [← ofReal_norm_eq_enorm, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_natCast]
+    simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_natCast]
     exact (ENNReal.ofReal_tsum_of_nonneg (fun n => sq_nonneg _) (seq_square_summable_candidate h hh f hf)).symm
   change ENNReal.ofReal ‖x‖ = _
   norm_num only [ENNReal.toReal_ofNat, Hsum]
-  rw [← ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hh.le d) (by norm_num),
-    ← ENNReal.ofReal_rpow_of_nonneg (tsum_nonneg (fun n => sq_nonneg _)) (by norm_num),
+  rw [ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hh.le d) (by norm_num),
+    ENNReal.ofReal_rpow_of_nonneg (tsum_nonneg (fun n => sq_nonneg _)) (by norm_num),
     ← ENNReal.ofReal_mul (Real.rpow_nonneg (pow_nonneg hh.le d) _),
     ← Real.mul_rpow (pow_nonneg hh.le d) (tsum_nonneg (fun n => sq_nonneg _)), ← E]
   congr 1

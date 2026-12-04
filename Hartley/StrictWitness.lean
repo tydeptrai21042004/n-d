@@ -153,7 +153,7 @@ theorem strict_point_ratio_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2)
   have HD : D^q.toReal = ENNReal.ofReal ((1+s^p.toReal)^(q.toReal-1)) := by
     unfold D
     rw [perturbWitness_seqNorm s hs.le p hp0 hpt,
-      ← ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (by positivity) _) (by linarith),
+      ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (by positivity) _) (by linarith),
       ← Real.rpow_mul (by positivity),show 1/p.toReal*q.toReal=q.toReal-1 by rw [one_div,mul_comm,← div_eq_mul_inv,hqp]]
   have Hpow : U^q.toReal * D^q.toReal < V^q.toReal := by
     change U^q.toReal = _ at HU

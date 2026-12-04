@@ -118,7 +118,7 @@ theorem kappa_point_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2) :
   change ENNReal.ofReal (Real.sqrt 2 * (cosineMoment 0 (q.toReal/2))^(1/q.toReal)) = _
   have E : (ENNReal.ofReal (Real.sqrt 2 * (cosineMoment 0 (q.toReal/2))^(1/q.toReal)))^q.toReal =
       (freqNorm 1 q (jointHartley 1 (perturbWitness 0)))^q.toReal := by
-    rw [H,← ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg hm _)) (by linarith),
+    rw [H,ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg hm _)) (by linarith),
       Real.mul_rpow (Real.sqrt_nonneg _) (Real.rpow_nonneg hm _),← Real.rpow_mul hm,
       show 1/q.toReal*q.toReal=1 by field_simp [show q.toReal ≠ 0 by linarith],Real.rpow_one]
   exact le_antisymm ((ENNReal.rpow_le_rpow_iff (show 0 < q.toReal by linarith)).mp E.le)

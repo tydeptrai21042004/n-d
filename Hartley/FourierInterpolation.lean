@@ -157,7 +157,7 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
   rw [freqNorm,bounded_eLpNorm_formula _ hc M ((norm_nonneg _).trans (hM 0)) hM q (ne_of_gt (zero_lt_one.trans (one_lt_two.trans hq))) hqt,
     seqNorm_finite_real s _ p hp0 hpt (fun n hn => Finsupp.notMem_support_iff.mp hn)]
   have E : (ENNReal.ofReal (R^q.toReal))^(1/q.toReal)=ENNReal.ofReal R := by
-    rw [← ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hR.le _) (by positivity),
+    rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hR.le _) (by positivity),
       ← Real.rpow_mul hR.le,div_eq_mul_inv,one_mul,mul_inv_cancel₀ (by linarith : q.toReal≠0),Real.rpow_one]
   exact (ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal B) (by positivity)).trans_eq E
 

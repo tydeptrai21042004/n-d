@@ -111,7 +111,7 @@ theorem slice_norm_power_candidate {d : ℕ} (f : FinSeq (d+1))
   classical
   have P := ENNReal.toReal_pos hp ht
   have hpow (A : ℝ) (hA : 0 ≤ A) : (ENNReal.ofReal (A^(1/p.toReal)))^p.toReal = ENNReal.ofReal A := by
-    rw [← ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hA _) P.le,
+    rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hA _) P.le,
       ← Real.rpow_mul hA, one_div, inv_mul_cancel₀ P.ne', Real.rpow_one]
   rw [seqNorm_finite_real f.support _ p hp ht (fun n hn => by simpa [Finsupp.mem_support_iff] using hn),
     hpow _ (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _), coordSlice_moment_candidate f _ P,

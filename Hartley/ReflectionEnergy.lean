@@ -21,7 +21,8 @@ theorem mix_energy_tsum {X : Type*} (r : X → X) (hr : Function.Involutive r)
     simpa only [mix, hr x] using pair_mix_energy (f x) (f (r x))
   have EA : (∑' x, A (r x)) = ∑' x, A x := (involutionEquiv r hr).tsum_eq A
   have EB : (∑' x, B (r x)) = ∑' x, B x := (involutionEquiv r hr).tsum_eq B
-  have E : (∑' x, A x + A (r x)) = ∑' x, B x + B (r x) := tsum_congr H
+  have E : (∑' x, (A x + A (r x))) = (∑' x, (B x + B (r x))) :=
+    tsum_congr H
   rw [ENNReal.tsum_add, ENNReal.tsum_add, EA, EB, ← two_mul, ← two_mul] at E
   exact (ENNReal.mul_right_inj (by norm_num : (2 : ℝ≥0∞) ≠ 0)
     (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).mp E
@@ -29,8 +30,9 @@ theorem mix_energy_tsum {X : Type*} (r : X → X) (hr : Function.Involutive r)
 /-- Identify the energy integrand with the actual extended squared norm. -/
 theorem enorm_rpow_two (z : ℂ) :
     (‖z‖ₑ : ℝ≥0∞) ^ (2 : ℝ) = ENNReal.ofReal (Complex.normSq z) := by
-  rw [← ofReal_norm_eq_enorm, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg z) (by norm_num : (0 : ℝ) ≤ 2)]
-  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, Complex.sq_norm]
+  rw [← ofReal_norm_eq_enorm,
+    ENNReal.ofReal_rpow_of_nonneg (norm_nonneg z) (by norm_num : (0 : ℝ) ≤ 2),
+    Real.rpow_two, Complex.sq_norm]
 
 /-- Exact weighted l2 isometry of any involutive reflection mixture. -/
 theorem mix_seqNorm_two {d : ℕ} (r : Lattice d → Lattice d) (hr : Function.Involutive r)

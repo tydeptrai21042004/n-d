@@ -80,7 +80,7 @@ theorem bounded_eLpNorm_formula {X : Type*} [TopologicalSpace X] [MeasurableSpac
       exact Real.rpow_le_rpow (norm_nonneg _) (hb x) hqr.le)
   rw [eLpNorm_eq_eLpNorm' hq ht]
   unfold eLpNorm'
-  simp_rw [← ofReal_norm_eq_enorm, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hqr.le]
+  simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hqr.le]
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall (fun x => Real.rpow_nonneg (norm_nonneg _) _))]
 
 /-- The finite-exponent compression norm limit for any finite character
