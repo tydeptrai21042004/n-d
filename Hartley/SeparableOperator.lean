@@ -103,7 +103,8 @@ theorem hybrid_bound {d : ℕ} (S : Finset (Fin d)) (h : ℝ)
         by_cases hm : j ∈ S
         · simpa [hybridFactor, hm, Complex.norm_real, Real.norm_eq_abs] using
             cas_abs_bound (h * (n j : ℝ) * y j)
-        · simpa [hybridFactor, hm, fourierKernel_norm] using hs
+        · rw [hybridFactor, if_neg hm, fourierKernel_norm]
+          exact hs
     _ = _ := by simp
 
 /-- Replacing one Fourier factor with cas via the exact complex coefficients. -/
@@ -129,9 +130,9 @@ theorem hybrid_mix_insert {d : ℕ} (S : Finset (Fin d)) (j : Fin d) (hj : j ∉
       simp [hybridFactor, flip, hk']
     change (∏ k ∈ U, _) * _ = _
     rw [H]
-    simp only [hybridFactor, hj, if_false, flip, if_pos rfl, Int.cast_neg]
+    have Hflip : flip j n j = -n j := by simp [flip]
     have Et : h * (-(n j : ℝ)) * y j = -t := by dsimp [t]; ring
-    rw [Et]
+    rw [hybridFactor, if_neg hj, Hflip, Int.cast_neg, Et]
   have E₃ : hybridKernel (insert j S) h y n = P * (cas t : ℂ) := by
     unfold hybridKernel
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ j)]
@@ -167,7 +168,11 @@ theorem sep_operator_l1 {d : ℕ} (h : ℝ) (f : Seq d)
     (hf : Summable (fun n => ‖f n‖)) : sepHartley h f = fourier h (tensorPhi f) := by
   funext y
   let l := List.ofFn (fun j : Fin d => j)
-  have hl : l.Nodup := by simp [l]
+  have hl : l.Nodup := by
+    change (List.ofFn (fun j : Fin d => j)).Pairwise (fun i j => i ≠ j)
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    exact ne_of_lt hij
   have hu : l.toFinset = Finset.univ := by
     ext j; simp [l]
   have H := tensor_series_hybrid l hl h y f hf

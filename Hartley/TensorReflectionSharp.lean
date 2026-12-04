@@ -65,7 +65,12 @@ theorem tensor_reflection_image_candidate (d : ℕ) (f g : FinSeq 1)
     funext n; exact tensorWitness_apply f n
   unfold tensorPhi
   rw [E]
-  have J := coordProduct_fold_candidate (List.ofFn (fun j : Fin d => j)) (by simp) F a b
+  have hl : (List.ofFn (fun j : Fin d => j)).Nodup := by
+    change (List.ofFn (fun j : Fin d => j)).Pairwise (fun i j => i ≠ j)
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    exact ne_of_lt hij
+  have J := coordProduct_fold_candidate (List.ofFn (fun j : Fin d => j)) hl F a b
   change _ = _ at J
   rw [show (fun g : Seq d => fun j : Fin d => mix (flip j) g) = (fun g j n => a*g n+b*g (flip j n)) by rfl, J]
   funext n

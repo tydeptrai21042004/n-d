@@ -34,7 +34,7 @@ theorem fourier_uniform {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (fun y => (h : ℂ)^d * ∑' n, f n * fourierKernel (phase h n y)) atTop
   simpa only [Finset.mul_sum, tsum_mul_left] using H
 
-theorem fourier_continuous {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
+theorem fourier_continuous {d : ℕ} (h : ℝ) (_hh : 0 < h) (f : Seq d)
     (hf : Summable (fun n => ‖f n‖)) : Continuous (fourier h f) := by
   unfold fourier
   apply continuous_const.mul

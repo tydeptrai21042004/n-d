@@ -101,7 +101,11 @@ theorem inverse_sep_from_fourier_candidate {d : ℕ} (h : ℝ) (G : Frequency d 
     inverseSep h G = tensorPhiInv (inverseFourier h G) := by
   classical
   let l := List.ofFn (fun j : Fin d => j)
-  have hl : l.Nodup := by simp [l]
+  have hl : l.Nodup := by
+    change (List.ofFn (fun j : Fin d => j)).Pairwise (fun i j => i ≠ j)
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    exact ne_of_lt hij
   have hu : l.toFinset = Finset.univ := by ext j; simp [l]
   have H := inverseHybrid_fold_candidate l hl h G hG
   rw [hu] at H
