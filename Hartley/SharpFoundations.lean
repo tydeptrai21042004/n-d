@@ -55,8 +55,10 @@ theorem phiNorm_two_of_isometry {d : ℕ} (A : Seq d → Seq d) (h : ℝ) (hh : 
     ⟨v,hv,finsupp_seqMem h hh 2 (by norm_num) v⟩
   apply le_antisymm
   · exact iSup_le (fun u => (ratio u).le)
-  · rw [← ratio f]
-    exact le_iSup _ f
+  · calc
+      1 = seqNorm h 2 (A f.val) / seqNorm h 2 f.val := (ratio f).symm
+      _ ≤ _ := le_iSup (fun u : {u : Seq d // u ≠ 0 ∧ SeqMem h 2 u} =>
+        seqNorm h 2 (A u.val) / seqNorm h 2 u.val) f
 
 theorem sharpPhiNorms_two {d : ℕ} (h : ℝ) (hh : 0 < h) :
     Targets.PhiNorm (@phi d) h 2 = 1 ∧ Targets.PhiNorm (@phiInv d) h 2 = 1 ∧

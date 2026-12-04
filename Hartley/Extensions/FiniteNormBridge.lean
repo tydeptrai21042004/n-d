@@ -201,8 +201,13 @@ theorem finiteC_two_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
     simp [v] at J
   apply le_antisymm
   · exact iSup_le (fun f => (H f).le)
-  · rw [← H ⟨v,hv⟩]
-    exact le_iSup _ ⟨v,hv⟩
+  · let w : {w : X → ℂ // w ≠ 0} := ⟨v, hv⟩
+    calc
+      1 = eLpNorm (finiteTransform A w.val) 2 ((Fintype.card X : ℝ≥0∞)⁻¹ • Measure.count) /
+          eLpNorm w.val 2 Measure.count := (H w).symm
+      _ ≤ _ := le_iSup (fun u : {u : X → ℂ // u ≠ 0} =>
+        eLpNorm (finiteTransform A u.val) 2 ((Fintype.card X : ℝ≥0∞)⁻¹ • Measure.count) /
+          eLpNorm u.val 2 Measure.count) w
 
 theorem finiteC_two_grid_candidate (m d : ℕ) [NeZero m] :
     letI : MeasurableSpace (Grid m d) := ⊤

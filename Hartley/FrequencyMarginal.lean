@@ -28,7 +28,7 @@ theorem freqMeasure_eval {d : ℕ} (j : Fin (d+1)) :
     ring
   have Hbox : box (d+1) 1 = Set.univ.pi (fun _ : Fin (d+1) => Set.Icc (-Real.pi) Real.pi) := by
     ext y
-    simp [box, Set.mem_Icc, Set.mem_pi, Pi.le_def, forall_and]
+    simp [box, Set.mem_Icc, Pi.le_def]
   have Hr : (volume : Measure (Frequency (d+1))).restrict (box (d+1) 1) =
       Measure.pi (fun _ : Fin (d+1) => m) := by
     rw [Hbox]
@@ -75,7 +75,7 @@ theorem axis_frequency_norm (d : ℕ) (q : ℝ≥0∞) (f : FinSeq 1) :
     exact axisOne_joint_actual d f y
   have hc := joint_continuous 1 (by norm_num) f (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)
   rw [H]
-  exact (eLpNorm_comp_measurePreserving (p := q) hc.aestronglyMeasurable (axisFrequency_preserving d)).symm
+  exact eLpNorm_comp_measurePreserving (p := q) hc.aestronglyMeasurable (axisFrequency_preserving d)
 
 /-- Reverse sharp-constant inequality, now with the product-measure bridge. -/
 theorem joint_constant_reverse_weighted (d : ℕ) (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)

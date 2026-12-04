@@ -153,8 +153,11 @@ theorem C_two_from_finite_isometry {d : ℕ} (T : Targets.Transform d)
   let f : FinSeq d := Finsupp.single 0 1
   have hf : f ≠ 0 := by intro E; have J := congrArg (fun u : FinSeq d => u 0) E; simp [f] at J
   apply le_antisymm (iSup_le fun f => (H f).le)
-  rw [← H ⟨f,hf⟩]
-  exact le_iSup _ ⟨f,hf⟩
+  let v : {v : FinSeq d // v ≠ 0} := ⟨f, hf⟩
+  calc
+    1 = freqNorm 1 (Targets.conjExp 2) (T 1 v.val) / seqNorm 1 2 v.val := (H v).symm
+    _ ≤ _ := le_iSup (fun u : {u : FinSeq d // u ≠ 0} =>
+      freqNorm 1 (Targets.conjExp 2) (T 1 u.val) / seqNorm 1 2 u.val) v
 
 theorem C_two_all_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     Targets.C (@fourier d) h 2 = 1 ∧ Targets.C (@jointHartley d) h 2 = 1 ∧ Targets.C (@sepHartley d) h 2 = 1 := by
