@@ -43,8 +43,17 @@ theorem flip_involutive {d : ℕ} (j : Fin d) : Function.Involutive (flip j) := 
 
 theorem flip_comm {d : ℕ} (j k : Fin d) (n : Lattice d) :
     flip j (flip k n) = flip k (flip j n) := by
-  funext i
-  by_cases hj : i = j <;> by_cases hk : i = k <;> simp [flip, hj, hk]
+  by_cases hjk : j = k
+  · subst k
+    rfl
+  · funext i
+    by_cases hij : i = j
+    · subst i
+      simp [flip, hjk]
+    · by_cases hik : i = k
+      · subst i
+        simp [flip, Ne.symm hjk]
+      · simp [flip, hij, hik]
 
 noncomputable def reflect {d : ℕ} (f : Seq d) : Seq d := fun n => f (-n)
 
