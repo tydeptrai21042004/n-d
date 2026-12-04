@@ -8,7 +8,8 @@ theorem cas_fourier_kernel (θ : ℝ) :
     (cas θ : ℂ) = a * fourierKernel θ + b * fourierKernel (-θ) := by
   apply Complex.ext <;>
     simp [cas, a, b, fourierKernel, Complex.exp_re, Complex.exp_im,
-      Complex.mul_re, Complex.mul_im, Real.cos_neg, Real.sin_neg] <;> ring
+      Complex.mul_re, Complex.mul_im, Real.cos_neg, Real.sin_neg,
+      Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> (first | rfl | ring <;> rfl)
 
 theorem phase_neg_frequency {d : ℕ} (h : ℝ) (n : Lattice d) (y : Frequency d) :
     phase h n (-y) = -phase h n y := by
@@ -28,12 +29,12 @@ theorem joint_partial_conversion {d : ℕ} (h : ℝ) (s : Finset (Lattice d))
   unfold jointPartial fourierPartial
   simp only [phase_neg_frequency, cas_fourier_kernel]
   have H : (∑ n ∈ s, f n * (a * fourierKernel (phase h n y) + b * fourierKernel (-(phase h n y)))) =
-      (∑ n ∈ s, a * (f n * fourierKernel (phase h n y)) + b * (f n * fourierKernel (-(phase h n y)))) := by
+      (∑ n ∈ s, (a * (f n * fourierKernel (phase h n y)) + b * (f n * fourierKernel (-(phase h n y))))) := by
     apply Finset.sum_congr rfl
     intro n hn
     ring
-  rw [H, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-  ring
+  rw [H, Finset.sum_add_distrib]
+  simp only [← Finset.mul_sum] <;> ring
 
 /-- Bridge the finite-support formula to the original infinite series. -/
 theorem joint_finsupp_partial {d : ℕ} (h : ℝ) (f : FinSeq d) (y : Frequency d) :
