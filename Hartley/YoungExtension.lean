@@ -59,11 +59,17 @@ theorem finsupp_seqMem {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞) (hp : p
         apply iSup_le
         intro x
         by_cases hx : x ∈ f.support
-        · exact Finset.single_le_sum (fun _ _ => zero_le _) hx
+        · exact Finset.single_le_sum (f := fun y : Lattice d => (‖f y‖ₑ : ℝ≥0∞))
+            (fun _ _ => zero_le _) hx
         · simp [show f x = 0 by simpa [Finsupp.mem_support_iff] using hx]
-      exact hb.trans_lt (by finiteness)
+      exact hb.trans_lt (ENNReal.sum_lt_top.2 (fun _ _ => enorm_lt_top))
     · rw [count_norm_supported f.support f p hp ht (supportedOfFinsupp f).vanishes]
-      apply (ENNReal.rpow_ne_top_of_nonneg (by positivity) (by finiteness)).lt_top
+      have hs : (∑ x ∈ f.support, (‖f x‖ₑ : ℝ≥0∞) ^ p.toReal) ≠ ⊤ :=
+        ENNReal.sum_ne_top.2 (fun _ _ =>
+          ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg enorm_ne_top)
+      exact (ENNReal.rpow_ne_top_of_nonneg
+        (div_nonneg zero_le_one ENNReal.toReal_nonneg) hs).lt_top
+  change seqNorm h p (f : Seq d) < ⊤
   rw [seqNorm_weight h hh p]
   exact ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg ENNReal.ofReal_ne_top).lt_top H
 
@@ -185,7 +191,7 @@ noncomputable def fourierCoeff (j : Fin 4) : ℂ := if j = 0 then 1 else 0
 theorem convF_eq_signed {d : ℕ} (h : ℝ) (f g : Seq d) (z : Lattice d) :
     convF h f g z = (h : ℂ)^d * signedSeries fourierCoeff f g z := by
   unfold convF signedSeries
-  simp [Fin.sum_univ_succ, fourierCoeff, hartleyPreimage]
+  simp [fourierCoeff, hartleyPreimage]
 
 /-- Any bound on all finite-support ratios implies the full pointwise
 convolution norm bound. The only analytic hypothesis is admissibility,
