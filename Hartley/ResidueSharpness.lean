@@ -10,7 +10,8 @@ class 1 modulo 4 alone suffices; there is no floating-point test in the proof. -
 
 theorem cas_add_pi_abs_candidate (x : ℝ) : |cas (x + Real.pi)| = |cas x| := by
   have E : cas (x + Real.pi) = -cas x := by
-    simp [cas, Real.cos_add, Real.sin_add, Real.cos_pi, Real.sin_pi] <;> ring
+    simp only [cas, Real.cos_add, Real.sin_add, Real.cos_pi, Real.sin_pi]
+    ring
   rw [E, abs_neg]
 
 theorem cas_quarter_residue_candidate (j : ℕ) :
@@ -29,7 +30,7 @@ def residueIndex (l : ℕ) (j : Fin (2*l)) : ZMod (8*l) := ((4*j.val+1 : ℕ) : 
 theorem residueIndex_val_candidate (l : ℕ) [NeZero (8*l)] (j : Fin (2*l)) :
     (residueIndex l j).val = 4*j.val+1 := by
   have H : 4*j.val+1 < 8*l := by omega
-  simp [residueIndex, ZMod.val_natCast, Nat.mod_eq_of_lt H]
+  exact ZMod.val_natCast_of_lt H
 
 theorem residueIndex_injective_candidate (l : ℕ) [NeZero (8*l)] :
     Function.Injective (residueIndex l) := by
@@ -48,7 +49,8 @@ theorem residue_phase_candidate (l : ℕ) [NeZero (8*l)] (hl : 0 < l) (j : Fin (
   rw [residue_row_val_candidate l hl, residueIndex_val_candidate]
   have H : (l : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hl)
   push_cast
-  field_simp [H] <;> ring
+  field_simp [H]
+  ring
 
 -- A row with every coordinate equal to m/8. The product residue class
 -- has exactly (m/4)^d elements, each attaining the kernel maximum.

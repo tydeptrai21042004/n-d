@@ -43,6 +43,7 @@ theorem raw_circle_hartley_pair (m n : ℤ) :
   have hp : (2 * (Real.pi : ℂ)) ≠ 0 := by exact_mod_cast (by positivity : 2*Real.pi ≠ 0)
   by_cases h : m = n <;> simp only [h,if_true,if_false] at H ⊢ <;>
     (apply (mul_left_cancel₀ (inv_ne_zero hp)); rw [H]; field_simp [hp])
+  all_goals norm_num [Complex.ofReal_mul]
 
 /-- Tensor product Gram matrix on the actual continuous frequency box. -/
 theorem sep_kernel_pair_one {d : ℕ} (m n : Lattice d) :
@@ -115,12 +116,14 @@ theorem finite_parseval_norm {d : ℕ} (T : Seq d → Frequency d → ℂ)
     simp_rw [Complex.mul_conj, ← Complex.sq_norm] at hP
     simp_rw [integral_complex_ofReal, ← Complex.ofReal_sum] at hP
     have E := congrArg Complex.re hP
-    simpa [Real.rpow_natCast] using E
+    simpa [Real.rpow_natCast, pow_two, Complex.mul_re] using E
   rw [freqNorm,bounded_eLpNorm_formula _ hc M hM hb 2 (by norm_num) (by norm_num),
     seqNorm_finite_real f.support _ 2 (by norm_num) (by norm_num) (fun n hn => by simpa [Finsupp.mem_support_iff] using hn)]
   have hp : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   rw [hp,H]
-  exact (ENNReal.ofReal_rpow_of_nonneg (Finset.sum_nonneg (fun n _ => Real.rpow_nonneg (norm_nonneg _) _)) (by positivity)).symm
+  have hS : 0 ≤ ∑ n ∈ f.support, ‖f n‖ ^ (2 : ℝ) :=
+    Finset.sum_nonneg (fun n _ => Real.rpow_nonneg (norm_nonneg (f n)) _)
+  exact (ENNReal.ofReal_rpow_of_nonneg hS (by norm_num : (0 : ℝ) ≤ 1 / 2)).symm
 
 /-- Exact norm on the finite-support subspace, as required before completion. -/
 theorem joint_finite_l2_candidate {d : ℕ} (f : FinSeq d) :
