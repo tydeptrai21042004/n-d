@@ -71,7 +71,11 @@ theorem physicalSeries_uniform_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ)
         rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh, norm_mul]
         gcongr
         exact unitHilbertKernel_bound k n _)
-  simpa only [physicalSeries, physicalPartial, Finset.mul_sum, tsum_mul_left] using H
+  change TendstoUniformly
+    (fun (s : Finset (Lattice d)) (y : Frequency d) =>
+      (h : ℂ)^d * ∑ n ∈ s, f n * unitHilbertKernel k n (physicalDilation h y))
+    (fun y => (h : ℂ)^d * ∑' n, f n * unitHilbertKernel k n (physicalDilation h y)) atTop
+  simpa only [Finset.mul_sum, tsum_mul_left] using H
 
 /-- Uniform convergence implies convergence in measure without any integrability
 assumption or countable exhaustion choice. -/

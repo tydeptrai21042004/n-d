@@ -64,8 +64,7 @@ theorem endpointWitness_norm (d : ℕ) (hd : 0 < d) (u v : ℂ)
     · subst x
       rw [endpointWitness_axis d hd]
       norm_num [← ofReal_norm_eq_enorm, hv]
-    simp [endpointWitness, Finsupp.single_apply, h1, h2, h3, h4,
-      Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4]
+    simp [endpointWitness, h1, h2, h3, h4]
   · calc
       1 = ‖endpointWitness d u v (endpointLine d 1)‖ₑ := by
         rw [endpointWitness_axis d hd]
@@ -84,7 +83,7 @@ theorem convH_point_left {d : ℕ} (m z : Lattice d) (g : Seq d) :
   · simp only [Complex.ofReal_one, one_pow, Finsupp.single_eq_same, one_mul]
     ring
   · intro n hn
-    simp [Finsupp.single_apply, hn, Ne.symm hn]
+    simp [hn]
 
 theorem convHF_point_left {d : ℕ} (m z : Lattice d) (g : Seq d) :
     convHF 1 (Finsupp.single m (1 : ℂ)) g z =
@@ -95,7 +94,7 @@ theorem convHF_point_left {d : ℕ} (m z : Lattice d) (g : Seq d) :
   · simp only [Complex.ofReal_one, one_pow, Finsupp.single_eq_same, one_mul]
     ring
   · intro n hn
-    simp [Finsupp.single_apply, hn, Ne.symm hn]
+    simp [hn]
 
 theorem endpoint_H_value (d : ℕ) (hd : 0 < d) :
     convH 1 (Finsupp.single (endpointLine d 1) (1 : ℂ))
@@ -132,7 +131,7 @@ theorem endpoint_lower_two {d : ℕ} (hd : 0 < d) (B : Targets.Product d)
   have hf : f ≠ 0 := by
     intro he
     have E := congrArg (fun x : FinSeq d => x (endpointLine d 1)) he
-    simpa [f] using E
+    simp [f] at E
   have hg : g ≠ 0 := by
     intro he
     have E := congrArg (fun x : FinSeq d => x (endpointLine d 1)) he
