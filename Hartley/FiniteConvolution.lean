@@ -1,4 +1,5 @@
 import Hartley.FiniteTransforms
+import Hartley.Convolution
 
 open scoped BigOperators
 namespace Hartley

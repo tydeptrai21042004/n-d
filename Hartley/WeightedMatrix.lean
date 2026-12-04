@@ -23,7 +23,7 @@ theorem weighted_matrix_sharp {R K : Type*} [Fintype R] [Nonempty R] [Fintype K]
 
 /-- Sparse row bound before Hartley-specific kernel maxima are substituted. -/
 theorem sparse_row_bound {K : Type*} [Fintype K] (s : Finset K)
-    (A e : K → ℝ) (M δ : ℝ) (hM : 0 ≤ M) (hδ : 0 ≤ δ)
+    (A e : K → ℝ) (M δ : ℝ) (hM : 0 ≤ M) (_hδ : 0 ≤ δ)
     (hA : ∀ k, |A k| ≤ M) (he : ∀ k, |e k| ≤ δ)
     (hs : ∀ k, k ∉ s → e k = 0) :
     |rowApply A e| ≤ (s.card : ℝ) * M * δ := by

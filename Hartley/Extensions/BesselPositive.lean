@@ -13,7 +13,7 @@ theorem besselI_summable_positive_candidate (k : ℤ) (s : ℝ) (hs : 0 < s) :
   let x : ℝ := s/2
   have hx : 0 < x := by dsimp [x]; positivity
   have H : Summable (fun m : ℕ => (x^2)^m / (Nat.factorial m : ℝ)) := by
-    first | exact Real.summable_pow_div_factorial _ | exact?
+    exact Real.summable_pow_div_factorial _
   apply (H.mul_left (x^k.natAbs)).of_nonneg_of_le
   · intro m; positivity
   · intro m
@@ -28,7 +28,7 @@ theorem besselI_summable_positive_candidate (k : ℤ) (s : ℝ) (hs : 0 < s) :
       _ = x^k.natAbs * (x^2)^m := by ring
       _ ≤ x^k.natAbs * (x^2)^m * (Nat.factorial (m+k.natAbs) : ℝ) := by
         exact le_mul_of_one_le_right (by positivity) hfac
-      _ = _ := by field_simp [hden.ne'] <;> ring
+      _ = _ := by field_simp [hden.ne']
 
 /-- The first strictly positive summand gives positivity of I_k(s). -/
 theorem besselI_pos_candidate (k : ℤ) (s : ℝ) (hs : 0 < s) : 0 < besselI k s := by

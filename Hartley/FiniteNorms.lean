@@ -64,6 +64,6 @@ theorem pair_mix_energy (x y : ℂ) :
     Complex.normSq (a*x+b*y) + Complex.normSq (a*y+b*x) =
       Complex.normSq x + Complex.normSq y := by
   simp [Complex.normSq_apply, a, b, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.mul_im] <;> ring
+    Complex.mul_re, Complex.mul_im]; ring
 
 end Hartley

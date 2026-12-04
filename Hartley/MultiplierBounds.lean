@@ -41,7 +41,7 @@ theorem wave_sin_symbol_bound {d : ℕ} (h c t : ℝ) (hc : 0 < c) (ht : 0 ≤ t
     (y : Frequency d) : ‖waveSinSymbol h c t y‖ ≤ t := by
   unfold waveSinSymbol
   split_ifs with hzero
-  · simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht]
+  · simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht]
   · have ho : 0 < omega h y := lt_of_le_of_ne (omega_nonnegative h y) (Ne.symm hzero)
     have H : 0 < c * Real.sqrt (omega h y) := mul_pos hc (Real.sqrt_pos.2 ho)
     rw [Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos H, div_le_iff₀ H]

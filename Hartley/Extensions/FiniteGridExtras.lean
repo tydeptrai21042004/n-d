@@ -30,8 +30,9 @@ noncomputable def midpointFunctional (x : Fin 4 → ℝ) : ℝ :=
 theorem midpointFunctional_bound_candidate (x : Fin 4 → ℝ)
     (hx : ∀ j, |x j| ≤ 1) : |midpointFunctional x| ≤ Real.sqrt 2 := by
   have hs : 1 ≤ Real.sqrt 2 := by
-    have H := Real.sqrt_le_sqrt (by norm_num : (1:ℝ) ≤ 2)
-    simpa using H
+    calc
+      1 = Real.sqrt 1 := Real.sqrt_one.symm
+      _ ≤ Real.sqrt 2 := Real.sqrt_le_sqrt (by norm_num)
   have A : |(1-Real.sqrt 2)/4| = (Real.sqrt 2-1)/4 := by
     rw [abs_of_nonpos (by linarith)]; ring
   have B : |(1+Real.sqrt 2)/4| = (1+Real.sqrt 2)/4 := abs_of_nonneg (by positivity)

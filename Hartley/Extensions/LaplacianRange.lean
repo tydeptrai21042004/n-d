@@ -17,6 +17,6 @@ theorem omega_continuous_candidate {d : ℕ} (h : ℝ) : Continuous (omega (d :=
 theorem omega_corner_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     omega h (fun _ : Fin d => Real.pi/h) = 4*(d : ℝ)/h^2 := by
   have E : h*(Real.pi/h)/2 = Real.pi/2 := by field_simp [hh.ne']
-  simp [omega,E,Real.sin_pi_div_two] <;> ring
+  simp [omega,E,Real.sin_pi_div_two]; ring
 
 end Hartley

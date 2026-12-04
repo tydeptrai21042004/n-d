@@ -9,7 +9,7 @@ theorem cas_fourier_kernel (θ : ℝ) :
   apply Complex.ext <;>
     simp [cas, a, b, fourierKernel, Complex.exp_re, Complex.exp_im,
       Complex.mul_re, Complex.mul_im, Real.cos_neg, Real.sin_neg,
-      Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> (first | rfl | ring <;> rfl)
+      Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> (first | rfl | ring)
 
 theorem phase_neg_frequency {d : ℕ} (h : ℝ) (n : Lattice d) (y : Frequency d) :
     phase h n (-y) = -phase h n y := by
@@ -34,7 +34,7 @@ theorem joint_partial_conversion {d : ℕ} (h : ℝ) (s : Finset (Lattice d))
     intro n hn
     ring
   rw [H, Finset.sum_add_distrib]
-  simp only [← Finset.mul_sum] <;> ring
+  simp only [← Finset.mul_sum]; ring
 
 /-- Bridge the finite-support formula to the original infinite series. -/
 theorem joint_finsupp_partial {d : ℕ} (h : ℝ) (f : FinSeq d) (y : Frequency d) :

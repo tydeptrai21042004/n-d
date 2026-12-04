@@ -38,9 +38,9 @@ theorem besselI_diagonal_v58_candidate (k : ℕ) (x : ℝ) :
   intro m
   have H : (2*x)/2=x := by ring
   rw [H]
-  simp only [Int.natAbs_ofNat]
+  simp only [Int.natAbs_natCast]
   rw [show 2*m+k=(m+k)+m by omega,pow_add x (m+k) m,div_mul_div_comm]
-  congr 1 <;> ring
+  congr 1; ring
 
 /-- The even-order J coefficient of the alternating exponential product. -/
 theorem besselJ_diagonal_v58_candidate (k : ℕ) (x : ℝ) :
@@ -57,7 +57,7 @@ theorem besselJ_diagonal_v58_candidate (k : ℕ) (x : ℝ) :
   intro m
   have H : (2*x)/2=x := by ring
   rw [H,neg_pow]
-  simp only [Int.natAbs_ofNat]
+  simp only [Int.natAbs_natCast]
   rw [show 2*m+2*k=(m+2*k)+m by omega,pow_add x (m+2*k) m,div_mul_div_comm]
   congr 1 <;> ring
 
@@ -74,7 +74,7 @@ theorem besselJ_abs_summable_v58_candidate (n : ℤ) (s : ℝ) :
     simp [zero_pow hp]
   · have H := besselI_summable_positive_candidate (2*(n.natAbs:ℤ)) |s| (abs_pos.mpr hs)
     have E : (2*(n.natAbs:ℤ)).natAbs = 2*n.natAbs := by
-      rw [Int.natAbs_mul] <;> rfl
+      rw [Int.natAbs_mul]; rfl
     rw [E] at H
     convert H using 1
     funext m

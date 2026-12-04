@@ -43,7 +43,7 @@ theorem weighted_row_attained {K : Type*} [Fintype K] (A b : K → ℝ)
     intro k hk
     by_cases hA : 0 ≤ A k
     · simp [signWitness, hA, abs_of_nonneg hA, mul_comm]
-    · simp [signWitness, hA, abs_of_neg (lt_of_not_ge hA)] <;> ring
+    · simp [signWitness, hA, abs_of_neg (lt_of_not_ge hA)]; ring
   rw [h, abs_of_nonneg]
   unfold rowBound
   exact Finset.sum_nonneg (fun k _ => mul_nonneg (hb k) (abs_nonneg _))
@@ -65,7 +65,7 @@ theorem quantize_error (Δ ε u pred : ℝ) (hΔ : 0 < Δ) (hε : Δ ≤ 2*ε) :
   have h := nearest_error ((u-pred)/Δ)
   have heq : u - quantize Δ u pred = Δ * ((u-pred)/Δ - (nearest ((u-pred)/Δ) : ℝ)) := by
     unfold quantize
-    field_simp [ne_of_gt hΔ] <;> ring
+    field_simp [ne_of_gt hΔ]; ring
   rw [heq, abs_mul, abs_of_pos hΔ]
   calc
     _ ≤ Δ * (1/2) := mul_le_mul_of_nonneg_left h hΔ.le
@@ -106,7 +106,7 @@ theorem closed_loop {X : Type*} (G : ℕ → Finset X) (u initial : X → ℝ)
     exact refine_error (G j) (G (j+1)) u (reconstruct G u initial P Δ j)
       (P (j+1) (reconstruct G u initial P Δ j)) Δ ε hΔ hε ih
 
-theorem minimax_midrange (lo hi : ℝ) (h : lo ≤ hi) (c : ℝ) :
+theorem minimax_midrange (lo hi : ℝ) (_h : lo ≤ hi) (c : ℝ) :
     (hi-lo)/2 ≤ max (hi-c) (c-lo) := by
   have h₁ := le_max_left (hi-c) (c-lo)
   have h₂ := le_max_right (hi-c) (c-lo)
