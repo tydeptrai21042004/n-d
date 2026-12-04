@@ -123,7 +123,7 @@ theorem finite_parseval_norm {d : ℕ} (T : Seq d → Frequency d → ℂ)
   rw [hp,H]
   have hS : 0 ≤ ∑ n ∈ f.support, ‖f n‖ ^ (2 : ℝ) :=
     Finset.sum_nonneg (fun n _ => Real.rpow_nonneg (norm_nonneg (f n)) _)
-  exact (ENNReal.ofReal_rpow_of_nonneg hS (by norm_num : (0 : ℝ) ≤ 1 / 2)).symm
+  exact ENNReal.ofReal_rpow_of_nonneg hS (by norm_num : (0 : ℝ) ≤ 1 / 2)
 
 /-- Exact norm on the finite-support subspace, as required before completion. -/
 theorem joint_finite_l2_candidate {d : ℕ} (f : FinSeq d) :

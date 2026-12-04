@@ -34,7 +34,8 @@ theorem finiteSupNorm_weighted_candidate {X : Type*} [Fintype X] [Nonempty X]
     intro e
     apply iSup_le
     intro i
-    exact (ENNReal.ofReal_le_ofReal (hup e.val e.property i)).trans (le_iSup _ n)
+    exact (ENNReal.ofReal_le_ofReal (hup e.val e.property i)).trans
+      (le_iSup (fun j : X => ENNReal.ofReal ((Fintype.card X : ℝ)⁻¹ * rowBound (A j) b)) n)
   · apply iSup_le
     intro i
     have H := le_iSup (fun e : {E : X → ℂ // ∀ k, ‖E k‖ ≤ b k} =>

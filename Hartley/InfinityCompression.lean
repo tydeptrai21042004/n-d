@@ -12,7 +12,7 @@ theorem charPoly_continuous_scalar_approx {d : ℕ} {F : Frequency d → ℂ}
   obtain ⟨_,M,hM⟩ := charPoly_continuous_bounded hF
   intro ε hε
   obtain ⟨P,hP⟩ := exists_polynomial_near_of_continuousOn 0 (M^2) ψ hψ.continuousOn ε hε
-  refine ⟨fun y => (P.eval (Complex.normSq (F y)) : ℂ), charPoly_real_eval _ (charPoly_normSq hF) P, ?_⟩
+  refine ⟨fun y => ((P.eval (Complex.normSq (F y)) : ℝ) : ℂ), charPoly_real_eval _ (charPoly_normSq hF) P, ?_⟩
   intro y
   have H : Complex.normSq (F y) ∈ Set.Icc 0 (M^2) := by
     refine ⟨Complex.normSq_nonneg _,?_⟩
@@ -35,6 +35,8 @@ theorem charPoly_integer_period {d : ℕ} {F : Frequency d → ℂ} (hF : Charac
       apply Finset.sum_congr rfl
       intro j hj
       ring
+    change c * fourierKernel (phase 1 n (fun j => y j + (k j : ℝ)*(2*Real.pi))) =
+      c * fourierKernel (phase 1 n y)
     rw [E, fourierKernel_period_shift]
   | add hG hH ihG ihH => simp only [ihG, ihH]
 
@@ -158,13 +160,20 @@ theorem charPoly_top_limit {d : ℕ} {F : Frequency d → ℂ} (hF : CharacterPo
     have hz : (fun t => ψ (Complex.normSq (F (curve (N : ℤ) t)))) =ᵐ[circleInterval] 0 := by
       filter_upwards [hae] with t ht
       have HH : (‖F (curve (N : ℤ) t)‖ₑ : ℝ≥0∞) ≤ a := ht.trans (by simpa [eLpNorm_exponent_top] using hn)
-      have Hreal := ENNReal.toReal_mono hat HH
-      have Hnorm : ‖F (curve (N : ℤ) t)‖ ≤ r := by simpa [r, ← ofReal_norm_eq_enorm, ENNReal.toReal_ofReal (norm_nonneg _)] using Hreal
+      have HH' : ENNReal.ofReal ‖F (curve (N : ℤ) t)‖ ≤ a := by
+        rw [ofReal_norm_eq_enorm]
+        exact HH
+      have Hnorm : ‖F (curve (N : ℤ) t)‖ ≤ r :=
+        (ENNReal.ofReal_le_ofReal_iff hr).mp (by rw [he]; exact HH')
       change max (Complex.normSq (F (curve (N : ℤ) t))-r^2) 0 = 0
       rw [← Complex.sq_norm, max_eq_right]
       nlinarith [norm_nonneg (F (curve (N : ℤ) t)), hr]
-    rw [integral_congr_ae hz, integral_zero] at hN
-    exact (lt_irrefl 0) hN
+    have hzint : (∫ t, ψ (Complex.normSq (F (curve (N : ℤ) t))) ∂circleInterval) = 0 := by
+      calc
+        _ = ∫ t, (0 : ℝ) ∂circleInterval := integral_congr_ae hz
+        _ = 0 := integral_zero _ _
+    rw [hzint] at hN
+    exact (lt_irrefl (0 : ℝ)) hN
   · intro a ha
     exact Eventually.of_forall (fun N => (hup N).trans_lt ha)
 
@@ -172,7 +181,9 @@ theorem charPoly_top_limit {d : ℕ} {F : Frequency d → ℂ} (hF : CharacterPo
 theorem compression_norm_top_candidate {d : ℕ} (f : FinSeq d) (hf : f ≠ 0) :
     Tendsto (fun N : ℕ => freqNorm 1 ⊤ (jointHartley 1 (transformPush (encodeOne (N : ℤ)) f))) atTop
       (𝓝 (freqNorm 1 ⊤ (jointHartley 1 f))) := by
-  exact (charPoly_top_limit (charPoly_joint f)).congr' (compressed_norm_eventual f hf ⊤).symm
+  apply (charPoly_top_limit (charPoly_joint f)).congr'
+  filter_upwards [compressed_norm_eventual f hf ⊤] with N hN
+  exact hN.symm
 
 /-- All positive q, including infinity; the zero input is treated separately
 in the manuscript's norm-preservation statement. -/
@@ -210,8 +221,14 @@ theorem frequencyCompressionNorms_candidate : Targets.FrequencyCompressionNorms 
   · intro q hq
     by_cases hf : f = 0
     · subst f
-      simp_rw [transformPush_zero]
-      exact tendsto_const_nhds
+      have Hzero (e : ℕ) : jointHartley 1 (0 : Seq e) = 0 := by
+        funext y
+        simp [jointHartley]
+      have Hnormzero (e : ℕ) : freqNorm 1 q (jointHartley 1 ((0 : FinSeq e) : Seq e)) = 0 := by
+        change freqNorm 1 q (jointHartley 1 (0 : Seq e)) = 0
+        rw [Hzero, freqNorm, eLpNorm_zero]
+      simpa only [transformPush_zero, Hnormzero] using
+        (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ≥0∞)) atTop (𝓝 0))
     · exact compression_norm_all_candidate f hf q (ne_of_gt (zero_lt_one.trans_le hq))
 
 end Hartley

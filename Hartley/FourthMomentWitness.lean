@@ -20,14 +20,14 @@ noncomputable def fourthWitness : FinSeq 1 :=
 theorem fourthWitness_nonzero : fourthWitness ≠ 0 := by
   intro h
   have H := congrArg (fun f : FinSeq 1 => f witnessPos) h
-  simp [fourthWitness, Finsupp.single_apply, witness_indices_ne, Ne.symm witness_indices_ne] at H
+  simp [fourthWitness, witness_indices_ne] at H
 
 theorem fourthWitness_supported (n : Lattice 1) (hn : n ∉ ({witnessPos,witnessNeg} : Finset (Lattice 1))) :
     fourthWitness n = 0 := by
   classical
   have h1 : n ≠ witnessPos := fun h => hn (by simp [h])
   have h2 : n ≠ witnessNeg := fun h => hn (by simp [h])
-  simp [fourthWitness,Finsupp.single_apply,h1,h2,Ne.symm h1,Ne.symm h2]
+  simp [fourthWitness,h1,h2]
 
 theorem fourthWitness_transform (y : Frequency 1) :
     jointHartley 1 fourthWitness y = ((cas (y 0) - (1/8)*cas (-3*y 0) : ℝ) : ℂ) := by
@@ -36,7 +36,8 @@ theorem fourthWitness_transform (y : Frequency 1) :
   simp only [Complex.ofReal_one, one_pow, one_mul]
   rw [tsum_eq_sum (s := ({witnessPos,witnessNeg} : Finset (Lattice 1)))]
   · simp [fourthWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne,
-      phase,witnessPos,witnessNeg,Fin.sum_univ_one] <;> push_cast <;> ring
+      phase,witnessPos,witnessNeg]
+    all_goals ring
   · intro n hn; rw [fourthWitness_supported n hn, zero_mul]
 
 /-- Exact fractional power used in the l^(4/3) denominator. -/
@@ -48,18 +49,50 @@ theorem eighth_four_thirds : (1/8 : ℝ) ^ (4/3 : ℝ) = 1/16 := by
       norm_num [show (3 : ℝ)*(4/3)=4 by norm_num, Real.rpow_natCast]
     _ = 1/16 := by norm_num
 
+-- Use the finite real representation for rational exponents.  In particular,
+-- ordinary field normalization is not valid directly on all of ENNReal.
+private theorem witnessExponent : (4/3 : ℝ≥0∞) = ENNReal.ofReal (4/3 : ℝ) := by
+  simpa only [ENNReal.ofReal_ofNat] using
+    (ENNReal.ofReal_div_of_pos (x := (4 : ℝ)) (by norm_num : (0 : ℝ) < 3)).symm
+
+private theorem witnessExponent_ge_one : (1 : ℝ≥0∞) ≤ 4/3 := by
+  calc
+    1 = ENNReal.ofReal 1 := ENNReal.ofReal_one.symm
+    _ ≤ ENNReal.ofReal (4/3 : ℝ) := ENNReal.ofReal_le_ofReal (by norm_num)
+    _ = 4/3 := witnessExponent.symm
+
+private theorem witnessExponent_le_two : (4/3 : ℝ≥0∞) ≤ 2 := by
+  calc
+    4/3 = ENNReal.ofReal (4/3 : ℝ) := witnessExponent
+    _ ≤ ENNReal.ofReal 2 := ENNReal.ofReal_le_ofReal (by norm_num)
+    _ = 2 := ENNReal.ofReal_ofNat 2
+
+private theorem witnessConjugate : Targets.conjExp (4/3) = 4 := by
+  unfold Targets.conjExp
+  calc
+    _ = (ENNReal.ofReal (1 - (4/3 : ℝ)⁻¹))⁻¹ := by
+      rw [ENNReal.ofReal_sub _ (by norm_num : (0 : ℝ) ≤ (4/3 : ℝ)⁻¹),
+        ENNReal.ofReal_one, ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 4/3),
+        ← witnessExponent]
+    _ = ENNReal.ofReal ((1 - (4/3 : ℝ)⁻¹)⁻¹) :=
+      (ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 1 - (4/3 : ℝ)⁻¹)).symm
+    _ = ENNReal.ofReal 4 := congrArg ENNReal.ofReal (by norm_num)
+    _ = 4 := ENNReal.ofReal_ofNat 4
+
 /-- The fourth power of the actual lattice norm, not an independent scalar input. -/
 theorem fourthWitness_seq_norm : (seqNorm 1 (4/3) fourthWitness)^4 = ENNReal.ofReal (4913/4096) := by
   classical
   rw [seqNorm_finite_real ({witnessPos,witnessNeg} : Finset (Lattice 1)) _ _
-    (by norm_num) (by norm_num) fourthWitness_supported]
+    (by norm_num) (by rw [witnessExponent]; exact ENNReal.ofReal_ne_top) fourthWitness_supported]
   have hp : ((4/3 : ℝ≥0∞).toReal) = (4/3 : ℝ) := by norm_num
   rw [hp]
   have H : (∑ x ∈ ({witnessPos,witnessNeg} : Finset (Lattice 1)),
       ‖fourthWitness x‖ ^ (4/3 : ℝ)) = (17/16 : ℝ) := by
     rw [Finset.sum_insert (by simp [witness_indices_ne]), Finset.sum_singleton]
-    simp [fourthWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne,
-      norm_neg, Complex.norm_div, eighth_four_thirds] <;> norm_num
+    simp [fourthWitness,witness_indices_ne,Ne.symm witness_indices_ne,norm_neg]
+    norm_num
+    rw [eighth_four_thirds]
+    norm_num
   rw [H, ← ENNReal.ofReal_pow (Real.rpow_nonneg (by norm_num) _)]
   congr 1
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : 0 ≤ (17/16 : ℝ))]
@@ -78,12 +111,18 @@ theorem fourthWitness_freq_norm : (freqNorm 1 4 (jointHartley 1 fourthWitness))^
       funext y
       rw [show F y = (G (y 0) : ℂ) by exact fourthWitness_transform y,
         Complex.norm_real, Real.norm_eq_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
-        Real.rpow_natCast, abs_pow]
+        Real.rpow_natCast, ← abs_pow]
       exact abs_of_nonneg (by positivity)
-    rw [E, ← integral_map (measurable_pi_apply (0 : Fin 1)).aemeasurable
-      (by apply Continuous.aestronglyMeasurable; unfold G cas; fun_prop), freqMeasure_eval (0 : Fin 1)]
+    rw [E]
+    have hcG : Continuous (fun t : ℝ => G t ^ (4 : ℕ)) := by
+      unfold G cas
+      fun_prop
+    have Hmap := integral_map (μ := freqMeasure 1 1)
+      (measurable_pi_apply (0 : Fin 1)).aemeasurable hcG.aestronglyMeasurable
+    rw [freqMeasure_eval (0 : Fin 1)] at Hmap
+    refine Hmap.symm.trans ?_
     have I := twoPoint_fourth_integral (1/8 : ℝ)
-    change (∫ t, ((G t)^4 : ℂ) ∂circleInterval) = _ at I
+    change (∫ t, (((G t)^(4 : ℕ) : ℝ) : ℂ) ∂circleInterval) = _ at I
     rw [integral_complex_ofReal] at I
     have J := congrArg Complex.re I
     norm_num at J ⊢
@@ -102,18 +141,24 @@ theorem improved_four_thirds_candidate : Targets.ImprovedFourThirds := by
     ⟨fourthWitness,fourthWitness_nonzero⟩
   change freqNorm 1 (Targets.conjExp (4/3)) (jointHartley 1 fourthWitness) / seqNorm 1 (4/3) fourthWitness ≤
     Targets.C (@jointHartley 1) 1 (4/3) at H
-  rw [show Targets.conjExp (4/3) = 4 by norm_num [Targets.conjExp]] at H
+  rw [witnessConjugate] at H
   have H4 := pow_le_pow_left' H 4
-  rw [div_pow, fourthWitness_freq_norm, fourthWitness_seq_norm] at H4
+  have Hdiv (x y : ℝ≥0∞) : (x / y) ^ (4 : ℕ) = x ^ (4 : ℕ) / y ^ (4 : ℕ) := by
+    simp only [div_eq_mul_inv, mul_pow, ENNReal.inv_pow]
+  rw [Hdiv, fourthWitness_freq_norm, fourthWitness_seq_norm] at H4
   have E : ENNReal.ofReal (15107/8192) / ENNReal.ofReal (4913/4096) = (15107/9826 : ℝ≥0∞) := by
     rw [← ENNReal.ofReal_div_of_pos (by norm_num : 0 < (4913/4096 : ℝ))]
-    norm_num
+    calc
+      _ = ENNReal.ofReal (15107/9826 : ℝ) := congrArg ENNReal.ofReal (by norm_num)
+      _ = _ := by
+        simpa only [ENNReal.ofReal_ofNat] using
+          (ENNReal.ofReal_div_of_pos (x := (15107 : ℝ)) (by norm_num : (0 : ℝ) < 9826))
   rwa [E] at H4
 
 /-- Multidimensional joint bound, using the complete dimension-identity candidate. -/
 theorem improved_four_thirds_joint_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     (15107/9826 : ℝ≥0∞) ≤ (Targets.C (@jointHartley d) h (4/3))^4 := by
-  rw [joint_dimension_all_candidate d h (4/3) hd hh (by norm_num) (by norm_num)]
+  rw [joint_dimension_all_candidate d h (4/3) hd hh witnessExponent_ge_one witnessExponent_le_two]
   exact improved_four_thirds_candidate
 
 end Hartley
