@@ -47,11 +47,11 @@ theorem counting_embedding {X : Type*} [MeasurableSpace X] [MeasurableSingletonC
       calc
         ‖f x‖ₑ ^ q.toReal = ‖f x‖ₑ ^ p.toReal * ‖f x‖ₑ ^ (q.toReal-p.toReal) := by
           nth_rw 1 [E]
-          exact ENNReal.rpow_add_of_nonneg _ hpR.le hd
+          exact ENNReal.rpow_add_of_nonneg p.toReal (q.toReal - p.toReal) hpR.le hd
         _ ≤ _ := mul_le_mul_left' (ENNReal.rpow_le_rpow (hA x) hd) _
     _ = A ^ p.toReal * A ^ (q.toReal-p.toReal) := by rw [ENNReal.tsum_mul_right, hsum]
     _ = A ^ q.toReal := by
-      rw [← ENNReal.rpow_add_of_nonneg _ hpR.le hd]
+      rw [← ENNReal.rpow_add_of_nonneg p.toReal (q.toReal - p.toReal) hpR.le hd]
       have E : p.toReal + (q.toReal-p.toReal) = q.toReal := by ring
       rw [E]
 

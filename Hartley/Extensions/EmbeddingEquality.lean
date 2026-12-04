@@ -86,11 +86,11 @@ theorem counting_embedding_strict_candidate {X : Type*} [MeasurableSpace X]
       unfold u
       calc
         ‖f x‖ₑ ^ q.toReal = ‖f x‖ₑ ^ p.toReal * ‖f x‖ₑ ^ (q.toReal-p.toReal) := by
-          rw [← ENNReal.rpow_add_of_nonneg _ P.le D.le, show p.toReal+(q.toReal-p.toReal)=q.toReal by ring]
+          rw [← ENNReal.rpow_add_of_nonneg p.toReal (q.toReal - p.toReal) P.le D.le, show p.toReal+(q.toReal-p.toReal)=q.toReal by ring]
         _ ≤ _ := mul_le_mul_left' (ENNReal.rpow_le_rpow (hm x) D.le) _
     _ = A ^ p.toReal * M ^ (q.toReal-p.toReal) := by rw [ENNReal.tsum_mul_right,E]
     _ < A ^ p.toReal * A ^ (q.toReal-p.toReal) := ENNReal.mul_lt_mul_left' hAP0 hAPt ((ENNReal.rpow_lt_rpow_iff D).2 hM)
-    _ = _ := by rw [← ENNReal.rpow_add_of_nonneg _ P.le D.le, show p.toReal+(q.toReal-p.toReal)=q.toReal by ring]
+    _ = _ := by rw [← ENNReal.rpow_add_of_nonneg p.toReal (q.toReal - p.toReal) P.le D.le, show p.toReal+(q.toReal-p.toReal)=q.toReal by ring]
   rw [count_norm_formula f q hq hqt (count_aeStronglyMeasurable f)]
   have J := (ENNReal.rpow_lt_rpow_iff (by positivity : 0 < 1/q.toReal)).2 H
   rw [← ENNReal.rpow_mul, show q.toReal*(1/q.toReal)=1 by field_simp [Q.ne'],ENNReal.rpow_one] at J
