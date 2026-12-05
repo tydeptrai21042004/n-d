@@ -65,7 +65,8 @@ theorem cosineMoment_recurrence_candidate (c r : ℝ) (hr : 1 < r) :
     have hc : HasDerivAt (fun x => Real.cos (x-c)) (-Real.sin (t-c)) t := by simpa using (Real.hasDerivAt_cos (t-c)).comp t ht
     have hs : HasDerivAt (fun x => Real.sin (x-c)) (Real.cos (t-c)) t := by simpa using (Real.hasDerivAt_sin (t-c)).comp t ht
     have hx : HasDerivAt (cosineSquare c) (2*Real.cos (t-c)*(-Real.sin (t-c))) t := by
-      convert hc.pow 2 using 1 <;> simp <;> ring
+      convert hc.pow 2 using 1
+      simp
     have hp := (Real.hasDerivAt_rpow_const (x := cosineSquare c t) (p := r) (Or.inr hr.le)).comp t hx
     have H := (hs.mul hc).mul hp
     convert H using 1
@@ -92,7 +93,7 @@ theorem cosineMoment_recurrence_candidate (c r : ℝ) (hr : 1 < r) :
       have E3 : Real.cos (t-c)*Real.cos (t-c) = X := by simp [X,cosineSquare,pow_two]
       calc
         _ = (X-Real.sin (t-c)^2)*X^r - 2*r*Real.sin (t-c)^2*X^r := by
-          have E4 : Real.sin (t-c)^2 + X = 1 := by simpa [X,cosineSquare] using htrig
+          have E4 : Real.sin (t-c)^2 + X = 1 := htrig
           linear_combination ((2*r+1)*X^r) * E4
         _ = _ := by rw [← E1, ← E3]; ring
   have hend : P Real.pi = P (-Real.pi) := by
@@ -195,7 +196,8 @@ theorem perturbation_integrated_candidate (r s : ℝ) (hr : 1 < r) (hs : 0 ≤ s
   rw [Hsplit, integral_const_mul] at H
   change cosineMoment (Real.pi/4) r + 2*r*s*(∫ t, (cosineSquare (Real.pi/4) t)^r*(4*cosineSquare (Real.pi/4) t-3) ∂circleInterval) ≤ _ at H
   rw [cosineMoment_variation_candidate r hr] at H
-  convert H using 1 <;> ring
+  convert H using 1
+  ring
 
 /-- Convex chord estimate; the smaller constant than the paper's derivative
 bound is sufficient, and does not depend on a new analytic assumption. -/
@@ -260,7 +262,7 @@ theorem two_harmonic_strict_moment_candidate (p q : ℝ) (hp : 1 < p) (hq : 2 < 
   have hd := perturbation_denominator_candidate (s^p) (q-1) hsp hsp1 (by linarith)
   have hm := cosineMoment_pos_candidate (q/2) (by linarith)
   have H := perturbation_integrated_candidate (q/2) s (by linarith) hs.le hs4
-  have E : 2*(q/2)*((q/2)-1)/((q/2)+1) = A := by unfold A; field_simp <;> ring
+  have E : 2*(q/2)*((q/2)-1)/((q/2)+1) = A := by unfold A; field_simp
   rw [E,show 2*(q/2)=q by ring] at H
   refine ⟨s,hs,hs4,?_⟩
   calc

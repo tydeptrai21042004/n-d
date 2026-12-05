@@ -154,7 +154,7 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
   have B := le_of_tendsto L H
   obtain ⟨hc,M,hM⟩ := charPoly_continuous_bounded (charPoly_fourier_candidate f)
   letI : IsFiniteMeasure (freqMeasure d 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
-  rw [freqNorm,bounded_eLpNorm_formula _ hc M ((norm_nonneg _).trans (hM 0)) hM q (ne_of_gt (zero_lt_one.trans (one_lt_two.trans hq))) hqt,
+  rw [freqNorm,bounded_eLpNorm_formula _ hc M ((norm_nonneg _).trans (hM 0)) hM q (ne_of_gt ((zero_le (2 : ℝ≥0∞)).trans_lt hq)) hqt,
     seqNorm_finite_real s _ p hp0 hpt (fun n hn => Finsupp.notMem_support_iff.mp hn)]
   have E : (ENNReal.ofReal (R^q.toReal))^(1/q.toReal)=ENNReal.ofReal R := by
     rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hR.le _) (by positivity),

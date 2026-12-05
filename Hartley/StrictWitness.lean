@@ -10,14 +10,14 @@ noncomputable def perturbWitness (s : ℝ) : FinSeq 1 :=
 theorem perturbWitness_nonzero (s : ℝ) : perturbWitness s ≠ 0 := by
   intro h
   have H := congrArg (fun f : FinSeq 1 => f witnessPos) h
-  simp [perturbWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne] at H
+  simp [perturbWitness,witness_indices_ne] at H
 
 theorem perturbWitness_supported (s : ℝ) (n : Lattice 1)
     (hn : n ∉ ({witnessPos,witnessNeg} : Finset (Lattice 1))) : perturbWitness s n = 0 := by
   classical
   have h1 : n ≠ witnessPos := fun h => hn (by simp [h])
   have h2 : n ≠ witnessNeg := fun h => hn (by simp [h])
-  simp [perturbWitness,Finsupp.single_apply,h1,h2,Ne.symm h1,Ne.symm h2]
+  simp [perturbWitness,h1,h2]
 
 theorem perturbWitness_transform (s : ℝ) (y : Frequency 1) :
     jointHartley 1 (perturbWitness s) y = ((cas (y 0)-s*cas (-3*y 0) : ℝ) : ℂ) := by
@@ -25,7 +25,8 @@ theorem perturbWitness_transform (s : ℝ) (y : Frequency 1) :
   unfold jointHartley
   simp only [Complex.ofReal_one,one_pow,one_mul]
   rw [tsum_eq_sum (s := ({witnessPos,witnessNeg} : Finset (Lattice 1)))]
-  · simp [perturbWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne,phase,witnessPos,witnessNeg,Fin.sum_univ_one] <;> push_cast <;> ring
+  · simp [perturbWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne,phase,witnessPos,witnessNeg]
+    ring
   · intro n hn; rw [perturbWitness_supported s n hn,zero_mul]
 
 theorem perturbWitness_zero : perturbWitness 0 = Finsupp.single witnessPos 1 := by simp [perturbWitness]
@@ -36,7 +37,7 @@ theorem perturbWitness_seqNorm (s : ℝ) (hs : 0 ≤ s) (p : ℝ≥0∞) (hp : p
   classical
   rw [seqNorm_finite_real ({witnessPos,witnessNeg} : Finset (Lattice 1)) _ p hp ht (perturbWitness_supported s)]
   rw [Finset.sum_insert (by simp [witness_indices_ne]),Finset.sum_singleton]
-  simp [perturbWitness,Finsupp.single_apply,witness_indices_ne,Ne.symm witness_indices_ne,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hs,Real.one_rpow]
+  simp [perturbWitness,witness_indices_ne,Ne.symm witness_indices_ne,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hs,Real.one_rpow]
 
 /-- Exact normalized cosine identity. The third harmonic has the negative
 sign because the second lattice point is -3. -/
@@ -76,8 +77,11 @@ theorem perturbWitness_freqPower_candidate (s : ℝ) (hs : 0 ≤ s) (hs4 : s ≤
   obtain ⟨hc,M,hM⟩ := charPoly_continuous_bounded (charPoly_joint (perturbWitness s))
   have hM0 : 0 ≤ M := (norm_nonneg (F 0)).trans (hM 0)
   have hG : Continuous G := by
-    unfold G cosineSquare
-    fun_prop
+    have hX := cosineSquare_continuous (Real.pi/4)
+    have hlin : Continuous (fun t => 1+s*(4*cosineSquare (Real.pi/4) t-3)) := by
+      fun_prop
+    exact ((Real.continuous_rpow_const (by linarith : 0 ≤ q.toReal/2)).comp hX).mul
+      ((Real.continuous_rpow_const Q.le).comp hlin)
   have E : (fun y : Frequency 1 => ‖F y‖^q.toReal) = fun y => (Real.sqrt 2)^q.toReal * G (y 0) := by
     funext y
     let t := y 0
@@ -116,21 +120,32 @@ theorem interior_conjugate_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2)
     have H : 1-p⁻¹ < (2 : ℝ≥0∞)⁻¹ := by
       have E : 1-(2 : ℝ≥0∞)⁻¹ = (2 : ℝ≥0∞)⁻¹ := by norm_num
       rw [← E]
-      have hpi0 : p⁻¹ < (1:ℝ≥0∞) := hpi
-      exact?
+      apply lt_of_not_ge
+      intro hn
+      have ha : (1 - (2 : ℝ≥0∞)⁻¹) ≠ ⊤ :=
+        ne_of_lt (tsub_le_self.trans_lt ENNReal.one_lt_top)
+      have hb : (2 : ℝ≥0∞)⁻¹ ≤ 1 := hp2i.le.trans hpi.le
+      have H1 : (1 - (2 : ℝ≥0∞)⁻¹) + (2 : ℝ≥0∞)⁻¹ <
+          (1 - (2 : ℝ≥0∞)⁻¹) + p⁻¹ :=
+        ENNReal.add_lt_add_left ha hp2i
+      have H2 : (1 - (2 : ℝ≥0∞)⁻¹) + p⁻¹ ≤ (1 - p⁻¹) + p⁻¹ :=
+        add_le_add_right hn _
+      rw [tsub_add_cancel_of_le hb] at H1
+      rw [tsub_add_cancel_of_le hpi.le] at H2
+      exact (not_lt_of_ge H2) H1
     simpa [q,Targets.conjExp] using ENNReal.inv_lt_inv.mpr H
   have P : 1 < p.toReal := by
-    have H : (1:ℝ≥0∞).toReal < p.toReal := by exact?
+    have H : (1:ℝ≥0∞).toReal < p.toReal := ENNReal.toReal_strict_mono hpt hp
     simpa using H
   have Q : 2 < q.toReal := by
-    have H : (2:ℝ≥0∞).toReal < q.toReal := by exact?
+    have H : (2:ℝ≥0∞).toReal < q.toReal := ENNReal.toReal_strict_mono hqt hq
     simpa using H
-  have H := reciprocal_conjugate_sum p hp.le
-  simp only [Targets.reciprocal,ENNReal.toReal_inv,← one_div] at H
+  have H : 1/p.toReal+1/q.toReal=1 := by
+    simpa only [Targets.reciprocal, one_div, ENNReal.toReal_inv] using
+      (reciprocal_conjugate_sum p hp.le)
   refine ⟨hq,hqt,P,Q,?_⟩
   have hpR : p.toReal ≠ 0 := by linarith
   have hqR : q.toReal ≠ 0 := by linarith
-  change 1/p.toReal+1/q.toReal=1 at H
   field_simp [hpR,hqR] at H ⊢
   nlinarith [H]
 
@@ -147,16 +162,18 @@ theorem strict_point_ratio_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2)
   let U := freqNorm 1 q (jointHartley 1 (perturbWitness 0))
   let V := freqNorm 1 q (jointHartley 1 (perturbWitness s))
   let D := seqNorm 1 p (perturbWitness s)
-  have HU := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q (zero_lt_one.trans (one_lt_two.trans hq)) hqt
+  have hqpos : 0 < q := (zero_le (2 : ℝ≥0∞)).trans_lt hq
+  have HU := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q hqpos hqt
   simp only [zero_mul,add_zero,Real.one_rpow,mul_one] at HU
-  have HV := perturbWitness_freqPower_candidate s hs.le hs4 q (zero_lt_one.trans (one_lt_two.trans hq)) hqt
+  have HV := perturbWitness_freqPower_candidate s hs.le hs4 q hqpos hqt
   have HD : D^q.toReal = ENNReal.ofReal ((1+s^p.toReal)^(q.toReal-1)) := by
     unfold D
     rw [perturbWitness_seqNorm s hs.le p hp0 hpt,
       ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (by positivity) _) (by linarith),
       ← Real.rpow_mul (by positivity),show 1/p.toReal*q.toReal=q.toReal-1 by rw [one_div,mul_comm,← div_eq_mul_inv,hqp]]
   have Hpow : U^q.toReal * D^q.toReal < V^q.toReal := by
-    change U^q.toReal = _ at HU
+    change U^q.toReal = ENNReal.ofReal
+      ((Real.sqrt 2)^q.toReal * cosineMoment (Real.pi/4) (q.toReal/2)) at HU
     change V^q.toReal = _ at HV
     have hm : 0 ≤ (Real.sqrt 2)^q.toReal * cosineMoment (Real.pi/4) (q.toReal/2) :=
       mul_nonneg (Real.rpow_nonneg (Real.sqrt_nonneg _) _) (cosineMoment_pos_candidate _ (by linarith)).le

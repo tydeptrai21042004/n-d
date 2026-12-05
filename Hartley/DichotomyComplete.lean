@@ -15,7 +15,7 @@ theorem hartley_zero_unit_ratio_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p
   letI : IsFiniteMeasure (freqMeasure 1 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
   rw [unit_point_norm p (ne_of_gt (zero_lt_one.trans hp)),div_one,E,freqNorm,
     bounded_eLpNorm_formula _ continuous_const 1 zero_le_one (fun _ => by simp) q
-      (ne_of_gt (zero_lt_one.trans (one_lt_two.trans hq))) ht]
+      (ne_of_gt ((zero_le (2 : ℝ≥0∞)).trans_lt hq)) ht]
   simp [Measure.real,freqMeasure_mass_one,Real.one_rpow]
 
 /-- Scalar homogeneity cancels in the ratio of a nonzero point mass. -/

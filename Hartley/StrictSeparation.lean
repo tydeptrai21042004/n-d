@@ -82,7 +82,7 @@ theorem strict_unit_point_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2) 
     1 < freqNorm 1 (Targets.conjExp p) (jointHartley 1 (perturbWitness 0)) := by
   let q := Targets.conjExp p
   obtain ⟨hq,hqt,P,Q,hqp⟩ := interior_conjugate_candidate p hp hp2
-  have H := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q (by exact zero_lt_one.trans (one_lt_two.trans hq)) hqt
+  have H := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q ((zero_le (2 : ℝ≥0∞)).trans_lt hq) hqt
   simp only [zero_mul,add_zero,Real.one_rpow,mul_one] at H
   have E : (Real.sqrt 2)^q.toReal = (2:ℝ)^(q.toReal/2) := by
     rw [Real.sqrt_eq_rpow,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ))]
@@ -106,7 +106,7 @@ theorem kappa_point_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2) :
     Targets.kappaIntegral p = freqNorm 1 (Targets.conjExp p) (jointHartley 1 (perturbWitness 0)) := by
   let q := Targets.conjExp p
   obtain ⟨hq,hqt,P,Q,hqp⟩ := interior_conjugate_candidate p hp hp2
-  have H := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q (zero_lt_one.trans (one_lt_two.trans hq)) hqt
+  have H := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) q ((zero_le (2 : ℝ≥0∞)).trans_lt hq) hqt
   simp only [zero_mul,add_zero,Real.one_rpow,mul_one] at H
   change (freqNorm 1 q (jointHartley 1 (perturbWitness 0)))^q.toReal = ENNReal.ofReal ((Real.sqrt 2)^q.toReal*cosineMoment (Real.pi/4) (q.toReal/2)) at H
   rw [cosineMoment_shift_candidate] at H

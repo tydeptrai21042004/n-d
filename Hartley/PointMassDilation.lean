@@ -125,6 +125,6 @@ theorem hartley_nonzero_unit_ratio_candidate (m : Lattice 1) (hm : m ≠ 0)
     simp [phase,witnessPos,integerDilate,Fin.sum_univ_one]
   rw [unit_point_norm p (ne_of_gt (zero_lt_one.trans hp)),div_one,H,
     charPoly_dilate_norm_candidate (charPoly_joint (perturbWitness 0)) (m 0) hk _
-      (ne_of_gt (zero_lt_one.trans (one_lt_two.trans hq))) ht,← kappa_point_candidate p hp hp2]
+      (ne_of_gt ((zero_le (2 : ℝ≥0∞)).trans_lt hq)) ht,← kappa_point_candidate p hp hp2]
 
 end Hartley
