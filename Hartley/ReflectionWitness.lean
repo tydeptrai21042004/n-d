@@ -53,7 +53,9 @@ theorem spread_norm_finite_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (
   rw [seqNorm_finite_real {m,-m} _ p hp ht (fun n hn => by
     have H : n ≠ m ∧ n ≠ -m := by simpa using hn
     simp [spreadWitness_apply_candidate,Ne.symm H.1,Ne.symm H.2])]
-  simp only [Finset.sum_insert (by simpa using hm), Finset.sum_singleton]
+  have hmem : m ∉ ({-m} : Finset (Lattice d)) := by
+    simpa only [Finset.mem_singleton] using hm
+  rw [Finset.sum_insert hmem, Finset.sum_singleton]
   rw [show spreadWitness m u v m = u by simp [spreadWitness_apply_candidate,Ne.symm hm],
       show spreadWitness m u v (-m) = v by simp [spreadWitness_apply_candidate,hm],hu,hv]
   have P := ENNReal.toReal_pos hp ht
@@ -66,11 +68,16 @@ theorem spread_norm_finite_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (
 
   rw [E,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ))]
   have E' : (1-p.toReal/2)*(1/p.toReal) = Targets.reciprocal p-1/2 := by
-    simp only [Targets.reciprocal,ENNReal.toReal_inv]
-    field_simp [P.ne'] <;> ring
+    simp only [Targets.reciprocal, ENNReal.toReal_inv, one_div]
+    calc
+      _ = p.toReal⁻¹ - (p.toReal * p.toReal⁻¹) * (2 : ℝ)⁻¹ := by ring
+      _ = _ := by rw [mul_inv_cancel₀ P.ne', one_mul]
   rw [E']
   unfold spreadNorm
-  first | exact ENNReal.ofReal_rpow_of_pos (by norm_num) _ | exact?
+  have H := ENNReal.ofReal_rpow_of_pos
+    (p := Targets.reciprocal p - 1/2) (by norm_num : 0 < (2 : ℝ))
+  rw [ENNReal.ofReal_ofNat] at H
+  exact H.symm
 
 /-- Infinity norm of the spread is its common nonzero coefficient modulus. -/
 theorem spread_norm_top_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (u v : ℂ)
@@ -80,18 +87,34 @@ theorem spread_norm_top_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (u v
   have E : spreadNorm ⊤ = ENNReal.ofReal ((2:ℝ)^(-(1/2):ℝ)) := by
     unfold spreadNorm Targets.reciprocal
     simp only [ENNReal.inv_top,ENNReal.toReal_zero,zero_sub]
-    first | exact (ENNReal.ofReal_rpow_of_pos (by norm_num) _).symm | exact?
+    have H := ENNReal.ofReal_rpow_of_pos
+      (p := -(1/2 : ℝ)) (by norm_num : 0 < (2 : ℝ))
+    rw [ENNReal.ofReal_ofNat] at H
+    exact H
+  have hmu : spreadWitness m u v m = u := by
+    rw [spreadWitness_apply_candidate, if_pos rfl, if_neg hm.symm, add_zero]
+  have hmv : spreadWitness m u v (-m) = v := by
+    rw [spreadWitness_apply_candidate, if_neg hm, if_pos rfl, zero_add]
+  have hNu : ‖spreadWitness m u v m‖ₑ = ENNReal.ofReal ((2:ℝ)^(-(1/2):ℝ)) := by
+    rw [hmu, ← ofReal_norm_eq_enorm, hu]
+  have hNv : ‖spreadWitness m u v (-m)‖ₑ = ENNReal.ofReal ((2:ℝ)^(-(1/2):ℝ)) := by
+    rw [hmv, ← ofReal_norm_eq_enorm, hv]
   rw [E,lattice_norm_top 1 (by norm_num)]
   apply le_antisymm
   · apply iSup_le
     intro n
+    change ‖spreadWitness m u v n‖ₑ ≤ ENNReal.ofReal ((2:ℝ)^(-(1/2):ℝ))
     by_cases h1 : n=m
-    · subst n; simp [spreadWitness_apply_candidate,Ne.symm hm,← ofReal_norm_eq_enorm,hu]
+    · rw [h1, hNu]
     · by_cases h2 : n = -m
-      · subst n; simp [spreadWitness_apply_candidate,hm,← ofReal_norm_eq_enorm,hv]
-      · simp [spreadWitness_apply_candidate,Ne.symm h1,Ne.symm h2]
-  · have H := le_iSup (fun n => ‖spreadWitness m u v n‖ₑ) m
-    simpa [spreadWitness_apply_candidate,Ne.symm hm,← ofReal_norm_eq_enorm,hu] using H
+      · rw [h2, hNv]
+      · simp only [spreadWitness_apply_candidate, if_neg h1.symm, if_neg h2.symm,
+          zero_add, enorm_zero, zero_le]
+  · have H : ‖spreadWitness m u v m‖ₑ ≤
+        ⨆ n : Lattice d, ‖spreadWitness m u v n‖ₑ :=
+      le_iSup (fun n : Lattice d => ‖spreadWitness m u v n‖ₑ) m
+    rw [hNu] at H
+    exact H
 
 theorem spread_norm_all_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (u v : ℂ)
     (hu : ‖u‖ = (2:ℝ)^(-(1/2):ℝ)) (hv : ‖v‖ = (2:ℝ)^(-(1/2):ℝ))

@@ -43,7 +43,7 @@ theorem H_one_one_axis_witness_candidate (d : ℕ) (hd : 0 < d) :
   all_goals rw [convH_point_left]
   all_goals simp only [endpointLine_add, endpointLine_sub, endpointLine_neg,
     Finsupp.single_apply, (endpointLine_injective d hd).eq_iff]
-  all_goals norm_num [Complex.norm_div, Complex.norm_neg]
+  all_goals norm_num [Complex.norm_div, norm_neg]
 
 /-- The mixed product has the same four moduli, with imaginary coefficients. -/
 theorem HF_one_one_axis_witness_candidate (d : ℕ) (hd : 0 < d) :
@@ -58,7 +58,7 @@ theorem HF_one_one_axis_witness_candidate (d : ℕ) (hd : 0 < d) :
   all_goals rw [convHF_point_left]
   all_goals simp only [endpointLine_add, endpointLine_sub, endpointLine_neg,
     Finsupp.single_apply, (endpointLine_injective d hd).eq_iff]
-  all_goals norm_num [Complex.norm_div, Complex.norm_neg, Complex.norm_I]
+  all_goals norm_num [Complex.norm_div, norm_neg, Complex.norm_I]
 
 /-- Convert an actual unit-pair output lower bound to the optimal constant. -/
 theorem K_one_one_axis_lower_candidate {d : ℕ} (B : Targets.Product d)
@@ -71,11 +71,11 @@ theorem K_one_one_axis_lower_candidate {d : ℕ} (B : Targets.Product d)
   have hf : f ≠ 0 := by
     intro E
     have J := congrArg (fun u : FinSeq d => u (endpointLine d 1)) E
-    simpa [f] using J
+    simp [f] at J
   have hg : g ≠ 0 := by
     intro E
     have J := congrArg (fun u : FinSeq d => u (endpointLine d 2)) E
-    simpa [g] using J
+    simp [g] at J
   have J := K_ge_pair B 1 1 1 1 f g hf hg
   have hfN : seqNorm 1 1 f = 1 := unit_point_norm 1 one_ne_zero _
   have hgN : seqNorm 1 1 g = 1 := unit_point_norm 1 one_ne_zero _
