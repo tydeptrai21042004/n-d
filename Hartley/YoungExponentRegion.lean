@@ -33,7 +33,11 @@ theorem hy_convolution_pointwise_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     seqNorm h r (convH h f g) ≤ ENNReal.ofReal (Real.sqrt 2)*(seqNorm h p f*seqNorm h q g) := by
   obtain ⟨T,M⟩ := young_theta_region_candidate p q r ha hp hq hr
   obtain ⟨H,F,_⟩ := reflection_young_bound_candidate h hh p q r ha f g hf hg
-  rw [reflection_product_candidate,T,← Real.sqrt_eq_rpow] at H
+  rw [reflection_product_candidate,T] at H
+  have hroot : Real.rpow 2 (1/2 : ℝ) = Real.sqrt 2 := by
+    change (2 : ℝ) ^ (1/2 : ℝ) = Real.sqrt 2
+    exact (Real.sqrt_eq_rpow (2 : ℝ)).symm
+  rw [hroot] at H
   rw [reflection_mixed_product_candidate,M] at F
   exact ⟨F,H⟩
 
