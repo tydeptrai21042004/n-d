@@ -55,7 +55,16 @@ theorem cosineMoment_strict_candidate (r : ℝ) (hr : 1 < r) :
     simpa only [show 1+(X t-1)=X t by ring, G, sub_nonneg] using H
   have hGpos : 0 < G (Real.pi/4) := by
     have H := one_add_mul_self_lt_rpow_one_add (s := (1:ℝ)) (by norm_num) (by norm_num) hr
-    simp [G,X,cosineSquare] <;> linarith
+    have Htwo : 1 + r < (2 : ℝ)^r := by
+      simpa only [mul_one, one_add_one_eq_two] using H
+    have HXtwo : X (Real.pi/4) = 2 := by
+      simp [X, cosineSquare]
+    change 0 < (X (Real.pi/4))^r - (1 + r * (X (Real.pi/4) - 1))
+    rw [HXtwo]
+    apply sub_pos.mpr
+    calc
+      1 + r * ((2 : ℝ) - 1) = 1 + r := by ring
+      _ < (2 : ℝ)^r := Htwo
   have J := circle_positive_candidate G hG hG0 (Real.pi/4) (by constructor <;> linarith [Real.pi_pos]) hGpos
   have hI : Integrable (fun t => (X t)^r) circleInterval :=
     circle_integrable_continuous_candidate _ ((Real.continuous_rpow_const (by linarith : 0 ≤ r)).comp hX)
@@ -75,8 +84,20 @@ theorem cosineMoment_strict_candidate (r : ℝ) (hr : 1 < r) :
   have hiX := circle_integrable_continuous_candidate X hX
   have hi1 := circle_integrable_continuous_candidate (fun _ : ℝ => (1:ℝ)) continuous_const
   have Hlin : (∫ t, 1+r*(X t-1) ∂circleInterval)=1 := by
-    rw [integral_add hi1 ((hiX.sub hi1).const_mul _),integral_const_mul,integral_sub hiX hi1,h1,hx]
-    ring
+    have hsub : Integrable (fun t => X t - 1) circleInterval := hiX.sub hi1
+    have hmul : Integrable (fun t => r * (X t - 1)) circleInterval :=
+      hsub.const_mul r
+    have Hsplit : (∫ t, 1 + r * (X t - 1) ∂circleInterval) =
+        (∫ t, (1 : ℝ) ∂circleInterval) +
+          ∫ t, r * (X t - 1) ∂circleInterval :=
+      integral_add hi1 hmul
+    have Hsub : (∫ t, X t - 1 ∂circleInterval) =
+        (∫ t, X t ∂circleInterval) - ∫ t, (1 : ℝ) ∂circleInterval :=
+      integral_sub hiX hi1
+    calc
+      _ = (∫ t, (1 : ℝ) ∂circleInterval) +
+          (∫ t, r * (X t - 1) ∂circleInterval) := Hsplit
+      _ = 1 := by rw [integral_const_mul, Hsub, hx, h1]; ring
   rw [E,integral_const_mul,Hlin] at J
   change 0 < (2:ℝ)^r*cosineMoment (Real.pi/4) r-1 at J
   linarith
