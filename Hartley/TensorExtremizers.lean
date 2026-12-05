@@ -1,4 +1,5 @@
 import Hartley.TensorInduction
+import Hartley.InfinityCompression
 
 open MeasureTheory Filter
 open scoped ENNReal BigOperators Topology
@@ -38,7 +39,7 @@ theorem tensorWitness_freqNorm_top_candidate (d : ℕ) (f : FinSeq 1) :
     apply eLpNormEssSup_le_of_ae_enorm_bound
     apply Eventually.of_forall
     intro x
-    rw [tensorWitness_transform, norm_prod, ← ofReal_norm_eq_enorm]
+    rw [tensorWitness_transform, ← ofReal_norm_eq_enorm, norm_prod]
     have Hprod (s : Finset (Fin d)) : ENNReal.ofReal (∏ j ∈ s, ‖jointHartley 1 f (fun _ => x j)‖) =
         ∏ j ∈ s, ENNReal.ofReal ‖jointHartley 1 f (fun _ => x j)‖ := by
       classical
@@ -47,7 +48,12 @@ theorem tensorWitness_freqNorm_top_candidate (d : ℕ) (f : FinSeq 1) :
       | @insert j s hj ih => rw [Finset.prod_insert hj, Finset.prod_insert hj,
           ENNReal.ofReal_mul (norm_nonneg _), ih]
     rw [Hprod Finset.univ]
-    exact (Finset.prod_le_prod' (fun j _ => charPoly_top_global (charPoly_joint f) (fun _ => x j))).trans_eq (by simp [freqNorm])
+    calc
+      _ ≤ ∏ _j : Fin d, freqNorm 1 ⊤ (jointHartley 1 f) := by
+        apply Finset.prod_le_prod'
+        intro j _
+        exact charPoly_top_global (charPoly_joint f) (fun _ => x j)
+      _ = _ := by simp [freqNorm]
   · have E := freq_top_ge_closed_box (sepHartley 1 (tensorWitness d f)) hc z hz
     rw [tensorWitness_transform, norm_prod] at E
     simp only [z,hconst,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at E
@@ -87,7 +93,9 @@ theorem tensor_ratio_exact_unit_candidate (d : ℕ) (p : ℝ≥0∞) (hp : 1 ≤
       (freqNorm 1 (Targets.conjExp p) (jointHartley 1 f) / seqNorm 1 p f)^d := by
   have hp0 : p ≠ 0 := ne_of_gt (zero_lt_one.trans_le hp)
   have hpt : p ≠ ⊤ := ne_of_lt (hp2.trans_lt (by norm_num))
-  rw [tensorWitness_seqNorm f p hp0 hpt, div_pow]
+  have Hdiv (x y : ℝ≥0∞) : (x / y)^d = x^d / y^d := by
+    simp only [div_eq_mul_inv, mul_pow, ENNReal.inv_pow]
+  rw [tensorWitness_seqNorm f p hp0 hpt, Hdiv]
   rcases eq_or_lt_of_le hp with he | hi
   · subst p
     have H : Targets.conjExp 1 = ⊤ := by norm_num [Targets.conjExp]
