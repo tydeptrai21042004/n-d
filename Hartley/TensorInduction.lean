@@ -86,6 +86,8 @@ theorem product_slice_power_candidate {X Y : Type*} [MeasurableSpace X] [Measura
     rw [← lintegral_const_mul _ hbM]
     apply lintegral_mono
     intro y
+    change (∫⁻ x, (‖F (x,y)‖ₑ : ℝ≥0∞)^q.toReal ∂μ) ≤
+      C^q.toReal * (‖B y‖ₑ : ℝ≥0∞)^r
     rw [← norm_moment_candidate μ (fun x => F (x,y)) q hq hqt]
     calc
       _ ≤ (C * (ENNReal.ofReal (B y))^(1/p.toReal))^q.toReal := ENNReal.rpow_le_rpow (hs y) Q.le
@@ -182,7 +184,8 @@ theorem tensor_upper_induction_candidate (d : ℕ) (p : ℝ≥0∞) (hd : 0 < d)
       exact (Real.continuous_rpow_const P.le).comp (hG k).norm
     have hB0 (y : Frequency d) : 0 ≤ B y := Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
     let F : ℝ × Frequency d → ℂ := fun z => sepHartley 1 f (Fin.cons z.1 z.2)
-    have hcons : Continuous (fun z : ℝ × Frequency d => Fin.cons z.1 z.2) := by
+    have hcons : Continuous (fun z : ℝ × Frequency d =>
+        Fin.cons (α := fun _ : Fin (d+1) => ℝ) z.1 z.2) := by
       apply continuous_pi
       intro j
       refine Fin.cases ?_ (fun i => ?_) j
