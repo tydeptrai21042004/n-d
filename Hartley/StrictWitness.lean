@@ -96,7 +96,9 @@ theorem perturbWitness_freqPower_candidate (s : ℝ) (hs : 0 ≤ s) (hs4 : s ≤
     have HA : |Real.cos (t-Real.pi/4)|^q.toReal = X^(q.toReal/2) := by
       dsimp [X,cosineSquare]
       rw [← sq_abs,← Real.rpow_natCast,← Real.rpow_mul (abs_nonneg _)]
-      congr 1 <;> push_cast <;> ring
+      congr 1
+      push_cast
+      ring
     rw [HA]
     simp only [G,t,X]
     ring

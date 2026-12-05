@@ -15,25 +15,29 @@ theorem cosineMoment_shift_candidate (c r : ℝ) : cosineMoment c r = cosineMome
   have H := hper.intervalIntegral_add_eq (-Real.pi-c) (-Real.pi)
   have E : -Real.pi-c+2*Real.pi=Real.pi-c := by ring
   rw [E,show -Real.pi+2*Real.pi=Real.pi by ring] at H
+  have hab : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
+  have I : (∫ t in -Real.pi..Real.pi, F (t-c)) =
+      ∫ t in -Real.pi..Real.pi, F t :=
+    (intervalIntegral.integral_comp_sub_right F c).trans H
+  have S : (∫ t in Set.Ioc (-Real.pi) Real.pi, F (t-c)) =
+      ∫ t in Set.Ioc (-Real.pi) Real.pi, F t := by
+    simpa only [intervalIntegral.integral_of_le hab] using I
   unfold cosineMoment circleInterval
-  simp only [integral_smul_measure,integral_Icc_eq_integral_Ioc,← intervalIntegral.integral_of_le (by linarith [Real.pi_pos])]
-  change _ • (∫ t in -Real.pi..Real.pi, F (t-c)) = _ • (∫ t in -Real.pi..Real.pi, F t)
-  congr 1
-  calc
-    _ = ∫ t in -Real.pi-c..Real.pi-c, F t := by
-      first | exact intervalIntegral.integral_comp_sub_right F c | exact?
-    _ = _ := H
+  simp only [integral_smul_measure, integral_Icc_eq_integral_Ioc, cosineSquare, sub_zero]
+  exact congrArg (fun v : ℝ => (ENNReal.ofReal ((2 * Real.pi)⁻¹)).toReal • v) S
 
 /-- Exact second moment extracted from the actual unit-spacing Parseval
 candidate, not a separate assumption about the cosine mean. -/
 theorem cosineMoment_one_candidate : cosineMoment (Real.pi/4) 1 = 1/2 := by
   have H := perturbWitness_freqPower_candidate 0 (by norm_num) (by norm_num) 2 (by norm_num) (by norm_num)
   rw [joint_finite_l2_candidate,perturbWitness_zero,unit_point_norm 2 (by norm_num)] at H
-  norm_num only [ENNReal.toReal_ofNat,one_rpow,zero_mul,add_zero,Real.one_rpow,mul_one,div_self (by norm_num : (2:ℝ) ≠ 0)] at H
-  rw [Real.rpow_natCast,Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ))] at H
-  change (1 : ℝ≥0∞) = ENNReal.ofReal (2*cosineMoment (Real.pi/4) 1) at H
+  have H' : (1 : ℝ≥0∞) = ENNReal.ofReal (2*cosineMoment (Real.pi/4) 1) := by
+    norm_num only [ENNReal.toReal_ofNat, ENNReal.one_rpow, zero_mul, add_zero,
+      Real.one_rpow, mul_one, div_self (by norm_num : (2:ℝ) ≠ 0),
+      Real.rpow_ofNat, Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ))] at H
+    simpa only [cosineMoment, Real.rpow_one] using H
   have hm := cosineMoment_pos_candidate 1 (by norm_num)
-  have J := congrArg ENNReal.toReal H
+  have J := congrArg ENNReal.toReal H'
   rw [ENNReal.toReal_one,ENNReal.toReal_ofReal (by positivity)] at J
   linarith
 
@@ -44,7 +48,7 @@ theorem cosineMoment_strict_candidate (r : ℝ) (hr : 1 < r) :
   let X : ℝ → ℝ := fun t => 2*cosineSquare (Real.pi/4) t
   let G : ℝ → ℝ := fun t => (X t)^r - (1+r*(X t-1))
   have hX : Continuous X := continuous_const.mul (cosineSquare_continuous _)
-  have hG : Continuous G := ((Real.continuous_rpow_const hr.le).comp hX).sub (by fun_prop)
+  have hG : Continuous G := ((Real.continuous_rpow_const (by linarith : 0 ≤ r)).comp hX).sub (by fun_prop)
   have hX0 (t : ℝ) : 0 ≤ X t := mul_nonneg (by norm_num) (cosineSquare_bounds _ t).1
   have hG0 (t : ℝ) : 0 ≤ G t := by
     have H := one_add_mul_self_le_rpow_one_add (s := X t-1) (by linarith [hX0 t]) hr.le
@@ -53,7 +57,8 @@ theorem cosineMoment_strict_candidate (r : ℝ) (hr : 1 < r) :
     have H := one_add_mul_self_lt_rpow_one_add (s := (1:ℝ)) (by norm_num) (by norm_num) hr
     simp [G,X,cosineSquare] <;> linarith
   have J := circle_positive_candidate G hG hG0 (Real.pi/4) (by constructor <;> linarith [Real.pi_pos]) hGpos
-  have hI := circle_integrable_continuous_candidate _ ((Real.continuous_rpow_const hr.le).comp hX)
+  have hI : Integrable (fun t => (X t)^r) circleInterval :=
+    circle_integrable_continuous_candidate _ ((Real.continuous_rpow_const (by linarith : 0 ≤ r)).comp hX)
   have hL := circle_integrable_continuous_candidate (fun t => 1+r*(X t-1)) (by fun_prop)
   change 0 < ∫ t, (X t)^r-(1+r*(X t-1)) ∂circleInterval at J
   rw [integral_sub hI hL] at J
@@ -86,7 +91,8 @@ theorem strict_unit_point_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2) 
   simp only [zero_mul,add_zero,Real.one_rpow,mul_one] at H
   have E : (Real.sqrt 2)^q.toReal = (2:ℝ)^(q.toReal/2) := by
     rw [Real.sqrt_eq_rpow,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ))]
-    congr 1 <;> ring
+    congr 1
+    ring
   rw [E] at H
   have J := cosineMoment_strict_candidate (q.toReal/2) (by linarith)
   change 1 < (2:ℝ)^(q.toReal/2) * (∫ t, (cosineSquare (Real.pi/4) t)^(q.toReal/2) ∂circleInterval) at J
