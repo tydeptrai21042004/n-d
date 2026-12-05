@@ -45,7 +45,7 @@ theorem circle_positive_candidate (F : ℝ → ℝ) (hF : Continuous F)
   have hm : 0 < circleInterval U := by
     unfold circleInterval
     rw [Measure.smul_apply, Measure.restrict_apply hU.measurableSet, Set.inter_eq_left.mpr hs, smul_eq_mul]
-    exact mul_pos (ENNReal.ofReal_pos.mpr (by positivity)) hvol
+    exact ENNReal.mul_pos_iff.mpr ⟨ENNReal.ofReal_pos.mpr (by positivity), hvol⟩
   apply (integral_pos_iff_support_of_nonneg (fun x => hn x) (circle_integrable_continuous_candidate F hF)).2
   exact hm.trans_le (measure_mono (fun x hx => ne_of_gt hx.2))
 
@@ -65,37 +65,36 @@ theorem cosineMoment_recurrence_candidate (c r : ℝ) (hr : 1 < r) :
     have hc : HasDerivAt (fun x => Real.cos (x-c)) (-Real.sin (t-c)) t := by simpa using (Real.hasDerivAt_cos (t-c)).comp t ht
     have hs : HasDerivAt (fun x => Real.sin (x-c)) (Real.cos (t-c)) t := by simpa using (Real.hasDerivAt_sin (t-c)).comp t ht
     have hx : HasDerivAt (cosineSquare c) (2*Real.cos (t-c)*(-Real.sin (t-c))) t := by
-      convert hc.pow 2 using 1 <;> simp [cosineSquare] <;> ring
+      convert hc.pow 2 using 1 <;> simp <;> ring
     have hp := (Real.hasDerivAt_rpow_const (x := cosineSquare c t) (p := r) (Or.inr hr.le)).comp t hx
     have H := (hs.mul hc).mul hp
     convert H using 1
-    · rfl
-    · let X := cosineSquare c t
-      have hX : 0 ≤ X := (cosineSquare_bounds c t).1
-      have htrig : Real.sin (t-c)^2 + Real.cos (t-c)^2 = 1 := Real.sin_sq_add_cos_sq _
-      by_cases hz : X = 0
-      · have hc0 : Real.cos (t-c) = 0 := by dsimp [X,cosineSquare] at hz; nlinarith
-        simp [D, X, cosineSquare, hc0, Real.zero_rpow (by linarith : r ≠ 0),
-          Real.zero_rpow (by linarith : r+1 ≠ 0), Real.zero_rpow (by linarith : r-1 ≠ 0)]
-      · have hXp : 0 < X := lt_of_le_of_ne hX (Ne.symm hz)
-        have E1 : X^(r-1)*X = X^r := by
-          calc
-            X^(r-1)*X = X^(r-1)*X^(1:ℝ) := by rw [Real.rpow_one]
-            _ = X^r := by rw [← Real.rpow_add hXp]; congr 1 <;> ring
-        have E2 : X^r*X = X^(r+1) := by
-          calc
-            X^r*X = X^r*X^(1:ℝ) := by rw [Real.rpow_one]
-            _ = X^(r+1) := by rw [← Real.rpow_add hXp]
-        change (2*r+2)*X^(r+1) - (2*r+1)*X^r = _
-        rw [← E2]
-        change _ = (Real.cos (t-c)*Real.cos (t-c) + Real.sin (t-c)*(-Real.sin (t-c)))*X^r +
-          (Real.sin (t-c)*Real.cos (t-c))*((r*X^(r-1))*(2*Real.cos (t-c)*(-Real.sin (t-c))))
-        have E3 : Real.cos (t-c)*Real.cos (t-c) = X := by simp [X,cosineSquare,pow_two]
+    let X := cosineSquare c t
+    have hX : 0 ≤ X := (cosineSquare_bounds c t).1
+    have htrig : Real.sin (t-c)^2 + Real.cos (t-c)^2 = 1 := Real.sin_sq_add_cos_sq _
+    change (2*r+2)*X^(r+1) - (2*r+1)*X^r =
+      (Real.cos (t-c)*Real.cos (t-c) + Real.sin (t-c)*(-Real.sin (t-c)))*X^r +
+        (Real.sin (t-c)*Real.cos (t-c))*((r*X^(r-1))*(2*Real.cos (t-c)*(-Real.sin (t-c))))
+    by_cases hz : X = 0
+    · have hc0 : Real.cos (t-c) = 0 := by dsimp [X,cosineSquare] at hz; nlinarith
+      simp [hz, hc0, Real.zero_rpow (by linarith : r ≠ 0),
+        Real.zero_rpow (by linarith : r+1 ≠ 0)]
+    · have hXp : 0 < X := lt_of_le_of_ne hX (Ne.symm hz)
+      have E1 : X^(r-1)*X = X^r := by
         calc
-          _ = (X-Real.sin (t-c)^2)*X^r - 2*r*Real.sin (t-c)^2*X^r := by
-            have E4 : Real.sin (t-c)^2 + X = 1 := by simpa [X,cosineSquare] using htrig
-            nlinarith [congrArg (fun z : ℝ => z*X^r) E4, congrArg (fun z : ℝ => z*r*X^r) E4]
-          _ = _ := by rw [← E1, ← E3]; ring
+          X^(r-1)*X = X^(r-1)*X^(1:ℝ) := by rw [Real.rpow_one]
+          _ = X^r := by rw [← Real.rpow_add hXp, show r-1+1=r by ring]
+      have E2 : X^r*X = X^(r+1) := by
+        calc
+          X^r*X = X^r*X^(1:ℝ) := by rw [Real.rpow_one]
+          _ = X^(r+1) := by rw [← Real.rpow_add hXp]
+      rw [← E2]
+      have E3 : Real.cos (t-c)*Real.cos (t-c) = X := by simp [X,cosineSquare,pow_two]
+      calc
+        _ = (X-Real.sin (t-c)^2)*X^r - 2*r*Real.sin (t-c)^2*X^r := by
+          have E4 : Real.sin (t-c)^2 + X = 1 := by simpa [X,cosineSquare] using htrig
+          linear_combination ((2*r+1)*X^r) * E4
+        _ = _ := by rw [← E1, ← E3]; ring
   have hend : P Real.pi = P (-Real.pi) := by
     unfold P cosineSquare
     rw [show Real.pi-c = (-Real.pi-c)+2*Real.pi by ring, Real.sin_add_two_pi, Real.cos_add_two_pi]
@@ -140,7 +139,7 @@ theorem cosineMoment_variation_candidate (r : ℝ) (hr : 1 < r) :
       _ = 4*((cosineSquare c t)^r*cosineSquare c t)-3*(cosineSquare c t)^r := by ring
       _ = _ := by rw [H]
   change (∫ t, (cosineSquare c t)^r*(4*cosineSquare c t-3) ∂circleInterval) = _
-  rw [E, integral_sub ((hI _ (by linarith)).const_mul _) ((hI _ hr.le).const_mul _), integral_const_mul, integral_const_mul]
+  rw [E, integral_sub ((hI _ (by linarith)).const_mul _) ((hI r (by linarith : 0 ≤ r)).const_mul _), integral_const_mul, integral_const_mul]
   change 4*cosineMoment c (r+1)-3*cosineMoment c r = _
   have H := cosineMoment_recurrence_candidate c r hr
   field_simp [show r+1 ≠ 0 by linarith]
@@ -177,8 +176,10 @@ theorem perturbation_integrated_candidate (r s : ℝ) (hr : 1 < r) (hs : 0 ≤ s
   have hupper : Continuous (fun t => (X t)^r*(1+s*(4*X t-3))^(2*r)) :=
     hpow.mul ((Real.continuous_rpow_const (by linarith : 0 ≤ 2*r)).comp hlin)
   have hcross : Continuous (fun t => (X t)^r*(4*X t-3)) := by fun_prop
-  have hI := circle_integrable_continuous_candidate _ hpow
-  have hJ := circle_integrable_continuous_candidate _ hcross
+  have hI : Integrable (fun t => (X t)^r) circleInterval :=
+    circle_integrable_continuous_candidate _ hpow
+  have hJ : Integrable (fun t => (X t)^r*(4*X t-3)) circleInterval :=
+    circle_integrable_continuous_candidate _ hcross
   have H := integral_mono (hI.add (hJ.const_mul (2*r*s)))
     (circle_integrable_continuous_candidate _ hupper) (fun t => by
       have H := perturbation_pointwise_candidate r s t hr hs hs4
@@ -186,7 +187,12 @@ theorem perturbation_integrated_candidate (r s : ℝ) (hr : 1 < r) (hs : 0 ≤ s
       calc
         _ = (X t)^r*(1+2*r*s*(4*X t-3)) := by ring
         _ ≤ _ := H)
-  rw [integral_add hI (hJ.const_mul (2*r*s)), integral_const_mul] at H
+  have Hsplit : (∫ t, (X t)^r + 2*r*s*((X t)^r*(4*X t-3)) ∂circleInterval) =
+      (∫ t, (X t)^r ∂circleInterval) +
+        ∫ t, 2*r*s*((X t)^r*(4*X t-3)) ∂circleInterval :=
+    integral_add hI (hJ.const_mul (2*r*s))
+  change (∫ t, (X t)^r + 2*r*s*((X t)^r*(4*X t-3)) ∂circleInterval) ≤ _ at H
+  rw [Hsplit, integral_const_mul] at H
   change cosineMoment (Real.pi/4) r + 2*r*s*(∫ t, (cosineSquare (Real.pi/4) t)^r*(4*cosineSquare (Real.pi/4) t-3) ∂circleInterval) ≤ _ at H
   rw [cosineMoment_variation_candidate r hr] at H
   convert H using 1 <;> ring
@@ -199,7 +205,8 @@ theorem perturbation_denominator_candidate (u a : ℝ) (hu : 0 ≤ u) (hu1 : u �
     (show (2:ℝ) ∈ Set.Ici 0 by norm_num) (sub_nonneg.mpr hu1) hu (by ring : 1-u+u=1)
   have E : (1-u)*1+u*2 = 1+u := by ring
   simp only [smul_eq_mul, E, Real.one_rpow] at H
-  convert H using 1 <;> ring
+  convert H using 1
+  ring
 
 /-- A concrete s small enough that the order-s gain dominates the order-s^p
 cost. This lemma uses all real p>1, not a finite grid of sampled exponents. -/
@@ -220,13 +227,13 @@ theorem perturbation_choose_candidate (p A B : ℝ) (hp : 1 < p) (hA : 0 < A) (h
         rw [show 1/(p-1)*(p-1)=1 by field_simp [show p-1 ≠ 0 by linarith], Real.rpow_one]
   have H : s^p = s * s^(p-1) := by
     calc
-      _ = s^(1+(p-1)) := by congr 1 <;> ring
+      _ = s^(1+(p-1)) := by rw [show 1+(p-1)=p by ring]
       _ = s^(1:ℝ) * s^(p-1) := Real.rpow_add hs _ _
       _ = _ := by rw [Real.rpow_one]
   rw [H]
   calc
     B*(s*s^(p-1)) ≤ B*(s*(A/(2*B))) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow hs.le) hB.le
-    _ = A*s/2 := by field_simp [hB.ne'] <;> ring
+    _ = A*s/2 := by field_simp [hB.ne']
     _ < A*s := by nlinarith [mul_pos hA hs]
 
 /-- Strict improvement at the level of the exact continuous moment and the
@@ -239,7 +246,9 @@ theorem two_harmonic_strict_moment_candidate (p q : ℝ) (hp : 1 < p) (hq : 2 < 
           (1+s*(4*cosineSquare (Real.pi/4) t-3))^q ∂circleInterval := by
   let A := q*(q-2)/(q+2)
   let B := (2:ℝ)^(q-1)-1
-  have hA : 0 < A := by dsimp [A]; positivity
+  have hA : 0 < A := by
+    dsimp [A]
+    exact div_pos (mul_pos (by linarith : 0 < q) (sub_pos.mpr hq)) (by linarith)
   have hB : 0 < B := by
     dsimp [B]
     have H := Real.rpow_lt_rpow (by norm_num : 0 ≤ (1:ℝ)) (by norm_num : (1:ℝ)<2) (by linarith : 0<q-1)

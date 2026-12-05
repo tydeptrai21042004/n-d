@@ -10,10 +10,9 @@ theorem physical_ae_box_v41_candidate (d : ℕ) (h : ℝ) :
     ∀ᵐ y ∂freqMeasure d h, y ∈ box d h := by
   have H : ∀ᵐ y ∂(volume.restrict (box d h)), y ∈ box d h :=
     ae_restrict_mem measurableSet_Icc
+  rw [ae_iff] at H ⊢
   unfold freqMeasure
-  have hw : ENNReal.ofReal (((2 * Real.pi) ^ d)⁻¹) ≠ 0 := by
-    exact ne_of_gt (ENNReal.ofReal_pos.mpr (by positivity))
-  exact (ae_smul_measure_iff hw).2 H
+  rw [Measure.smul_apply, smul_eq_mul, H, mul_zero]
 
 /-- A nonvanishing continuous Hartley symbol has a strictly positive uniform
 spectral gap on the physical box. The statement uses the actual transform. -/
