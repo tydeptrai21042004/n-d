@@ -14,11 +14,14 @@ theorem unit_freq_pi_candidate (d : ℕ) :
   classical
   letI : IsFiniteMeasure circleInterval := ⟨by rw [circleInterval_mass]; exact ENNReal.one_lt_top⟩
   have Hbox : box d 1 = Set.univ.pi (fun _ : Fin d => Set.Icc (-Real.pi) Real.pi) := by
-    ext y; simp [box, Set.mem_Icc, Set.mem_pi, Pi.le_def, forall_and]
+    ext y; simp [box, Set.mem_Icc, Pi.le_def]
   have Hr : (volume : Measure (Frequency d)).restrict (box d 1) =
       Measure.pi (fun _ : Fin d => rawCircle) := by
     rw [Hbox]
     exact Measure.restrict_pi_pi (fun _ : Fin d => (volume : Measure ℝ)) _
+  letI : SigmaFinite rawCircle := by
+    unfold rawCircle
+    infer_instance
   symm
   apply Measure.pi_eq
   intro s hs
@@ -38,7 +41,7 @@ theorem freq_cons_preserving_candidate (d : ℕ) :
   let E := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d+1) => ℝ) 0
   have H := measurePreserving_piFinSuccAbove (fun _ : Fin (d+1) => circleInterval) (0 : Fin (d+1))
   have Hinv : MeasurePreserving E.symm (circleInterval.prod (Measure.pi (fun _ : Fin d => circleInterval))) (Measure.pi (fun _ : Fin (d+1) => circleInterval)) := by
-    first | exact H.symm | exact H.symm E | exact?
+    exact H.symm
   convert Hinv using 1
   funext z j
   refine Fin.cases ?_ (fun i => ?_) j <;> simp [E, MeasurableEquiv.piFinSuccAbove]
@@ -69,9 +72,12 @@ theorem product_slice_power_candidate {X Y : Type*} [MeasurableSpace X] [Measura
   have e₃ : r*(p.toReal/q.toReal) = 1 := by dsimp [r]; field_simp [P.ne',Q.ne']
   have E : (eLpNorm F q (μ.prod ν))^q.toReal ≤
       C^q.toReal * (eLpNorm B (ENNReal.ofReal r) ν)^r := by
-    rw [norm_moment_candidate _ _ _ hq hqt,
-      norm_moment_candidate _ _ _ (ne_of_gt (ENNReal.ofReal_pos.mpr R)) ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal R.le]
+    have HM : (eLpNorm B (ENNReal.ofReal r) ν)^r =
+        ∫⁻ y, (‖B y‖ₑ : ℝ≥0∞)^r ∂ν := by
+      simpa only [ENNReal.toReal_ofReal R.le] using
+        (norm_moment_candidate ν B (ENNReal.ofReal r)
+          (ne_of_gt (ENNReal.ofReal_pos.mpr R)) ENNReal.ofReal_ne_top)
+    rw [norm_moment_candidate (μ.prod ν) F q hq hqt, HM]
     have hfM : Measurable (fun z : X × Y => (‖F z‖ₑ : ℝ≥0∞)^q.toReal) := by
       fun_prop
     have hbM : Measurable (fun y : Y => (‖B y‖ₑ : ℝ≥0∞)^r) := by
@@ -125,7 +131,7 @@ theorem slice_norm_power_candidate {d : ℕ} (f : FinSeq (d+1))
 /-- The one-dimensional transforms coincide without a finite support restriction. -/
 theorem sep_joint_dim_one_candidate (f : Seq 1) : sepHartley 1 f = jointHartley 1 f := by
   funext y
-  simp [sepHartley, jointHartley, phase, Fin.sum_univ_one, Fin.prod_univ_one]
+  simp [sepHartley, jointHartley, phase]
 
 /-- The actual one-dimensional bound, mixed norm comparison, and induction
 on dimension. No assumed tensorization upper bound is used. -/
@@ -176,9 +182,17 @@ theorem tensor_upper_induction_candidate (d : ℕ) (p : ℝ≥0∞) (hd : 0 < d)
       exact (Real.continuous_rpow_const P.le).comp (hG k).norm
     have hB0 (y : Frequency d) : 0 ≤ B y := Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
     let F : ℝ × Frequency d → ℂ := fun z => sepHartley 1 f (Fin.cons z.1 z.2)
-    have hF : Continuous F := by
-      apply (sep_continuous 1 (by norm_num) _ (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero _)).comp
-      fun_prop
+    have hcons : Continuous (fun z : ℝ × Frequency d => Fin.cons z.1 z.2) := by
+      apply continuous_pi
+      intro j
+      refine Fin.cases ?_ (fun i => ?_) j
+      · simpa only [Fin.cons_zero] using
+          (continuous_fst : Continuous (fun z : ℝ × Frequency d => z.1))
+      · simpa only [Fin.cons_succ] using
+          ((continuous_apply i).comp
+            (continuous_snd : Continuous (fun z : ℝ × Frequency d => z.2)))
+    have hF : Continuous F :=
+      (sep_continuous 1 (by norm_num) f (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)).comp hcons
     letI : IsFiniteMeasure circleInterval := ⟨by rw [circleInterval_mass]; exact ENNReal.one_lt_top⟩
     letI : IsFiniteMeasure (freqMeasure d 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
     have hs (y : Frequency d) : eLpNorm (fun t => F (t,y)) q circleInterval ≤ C * (ENNReal.ofReal (B y))^(1/p.toReal) := by
@@ -188,16 +202,31 @@ theorem tensor_upper_induction_candidate (d : ℕ) (p : ℝ≥0∞) (hd : 0 < d)
       rw [E]
       have H := finite_transform_optimal_bound_candidate jointHartley p hp0 (by funext y; simp [jointHartley]) u
       have hm : MeasurePreserving (fun t : ℝ => (fun _ : Fin 1 => t)) circleInterval (freqMeasure 1 1) := by
-        have H := freqMeasure_eval (0 : Fin 1)
-        refine ⟨by fun_prop, ?_⟩
-        rw [← H, Measure.map_map (by fun_prop) (measurable_pi_apply _)]
-        have E : (fun y : Frequency 1 => (fun _ : Fin 1 => y 0)) = id := by
-          funext y j; rw [show j = 0 from Subsingleton.elim _ _]; rfl
-        rw [E, Measure.map_id]
-      have hn := eLpNorm_map_measure (p := q) (μ := circleInterval)
-        (joint_continuous 1 (by norm_num) u (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero u)).aestronglyMeasurable hm.measurable.aemeasurable
-      rw [hm.map_eq] at hn
-      rw [← hn]
+        have hc : Measurable (fun t : ℝ => (fun _ : Fin 1 => t)) :=
+          measurable_pi_lambda _ (fun _ => measurable_id)
+        have heval : Measurable (fun y : Frequency 1 => y 0) := measurable_pi_apply _
+        refine ⟨hc, ?_⟩
+        have H := freqMeasure_eval (d := 0) (0 : Fin 1)
+        have E : ((fun t : ℝ => (fun _ : Fin 1 => t)) ∘
+            (fun y : Frequency 1 => y 0)) = id := by
+          funext y j
+          change y 0 = y j
+          rw [show j = 0 from Subsingleton.elim _ _]
+        calc
+          Measure.map (fun t : ℝ => (fun _ : Fin 1 => t)) circleInterval =
+              Measure.map (fun t : ℝ => (fun _ : Fin 1 => t))
+                (Measure.map (fun y : Frequency 1 => y 0) (freqMeasure 1 1)) :=
+            congrArg (Measure.map (fun t : ℝ => (fun _ : Fin 1 => t))) H.symm
+          _ = Measure.map ((fun t : ℝ => (fun _ : Fin 1 => t)) ∘
+                (fun y : Frequency 1 => y 0)) (freqMeasure 1 1) :=
+            Measure.map_map hc heval
+          _ = freqMeasure 1 1 := by rw [E, Measure.map_id]
+      have hn : eLpNorm (fun t => jointHartley 1 u (fun _ => t)) q circleInterval =
+          freqNorm 1 q (jointHartley 1 u) :=
+        eLpNorm_comp_measurePreserving (p := q)
+          (joint_continuous 1 (by norm_num) u
+            (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero u)).aestronglyMeasurable hm
+      rw [hn]
       rw [sliceFrequencyInput_norm_candidate f y p hp0 hpt,
         ← ENNReal.ofReal_rpow_of_nonneg (hB0 y) (by positivity)] at H
       exact H

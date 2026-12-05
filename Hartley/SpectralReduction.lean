@@ -80,7 +80,6 @@ theorem omega_range_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     have E (j : Fin d) : h*y j/2 = a := by
       dsimp [y]
       field_simp [hh.ne']
-      all_goals ring
     have hs : Real.sin a = Real.sqrt v :=
       Real.sin_arcsin (by linarith) hs1
     have hsquare (j : Fin d) : Real.sin (h*y j/2)^2 = v := by
@@ -90,7 +89,6 @@ theorem omega_range_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     dsimp [v]
     field_simp [hh.ne', hdR.ne']
-    all_goals ring
 
 /-- A precise transfer of the cited one-dimensional interpolation bound.
 The cited estimate is an explicit premise and has not been formalized here. -/

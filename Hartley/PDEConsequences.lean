@@ -42,7 +42,14 @@ theorem wave_frequency_bound_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (ht 
       freqNorm h 2 F + ENNReal.ofReal t * freqNorm h 2 G := by
   have hcos : Continuous (waveCosSymbol (d := d) h c t) := by unfold waveCosSymbol omega; fun_prop
   have hsin : Measurable (waveSinSymbol (d := d) h c t) := by
+    have hω : Continuous (omega (d := d) h) := by
+      unfold omega
+      fun_prop
+    have hz : MeasurableSet {y : Frequency d | omega h y = 0} :=
+      hω.measurable (measurableSet_singleton (0 : ℝ))
     unfold waveSinSymbol
+    apply Measurable.ite hz measurable_const
+    unfold omega
     fun_prop
   have A := hcos.aestronglyMeasurable.mul hF
   have B := hsin.aestronglyMeasurable.mul hG
@@ -51,6 +58,7 @@ theorem wave_frequency_bound_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (ht 
   · apply eLpNorm_mono_ae
     apply Filter.Eventually.of_forall
     intro y
+    change ‖waveCosSymbol h c t y * F y‖ ≤ ‖F y‖
     rw [norm_mul]
     simpa using mul_le_mul_of_nonneg_right (wave_cos_symbol_bound h c t y) (norm_nonneg (F y))
   · have H : eLpNorm (fun y => waveSinSymbol h c t y * G y) 2 (freqMeasure d h) ≤
@@ -58,6 +66,7 @@ theorem wave_frequency_bound_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (ht 
       apply eLpNorm_mono_ae
       apply Filter.Eventually.of_forall
       intro y
+      change ‖waveSinSymbol h c t y * G y‖ ≤ ‖(t : ℂ) * G y‖
       rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht]
       exact mul_le_mul_of_nonneg_right (wave_sin_symbol_bound h c t hc ht y) (norm_nonneg (G y))
     refine H.trans_eq ?_
