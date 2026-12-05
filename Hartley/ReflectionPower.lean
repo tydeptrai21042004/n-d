@@ -17,7 +17,7 @@ theorem two_power_concave_bound_candidate (x y : ℝ≥0∞) (t : ℝ)
   have H' := ENNReal.rpow_le_rpow H ht.le
   rw [← ENNReal.rpow_mul, show (1/t)*t=1 by field_simp [ht.ne'], ENNReal.rpow_one,
     ENNReal.mul_rpow_of_nonneg _ _ ht.le, ← ENNReal.rpow_mul,
-    show (1/t-1)*t=1-t by field_simp [ht.ne'] <;> ring] at H'
+    show (1/t-1)*t=1-t by field_simp [ht.ne']] at H'
   exact H'
 
 /-- For two pairs of equal energy the power-moment distortion has a sharp
@@ -55,7 +55,9 @@ of the forward pair. -/
 theorem unmix_pair_power_candidate (x y : ℂ) (p : ℝ) (hp : 0 < p) :
     (‖b*x+a*y‖ₑ : ℝ≥0∞)^p + (‖b*y+a*x‖ₑ : ℝ≥0∞)^p ≤
       (2:ℝ≥0∞)^|1-p/2| * ((‖x‖ₑ : ℝ≥0∞)^p + (‖y‖ₑ : ℝ≥0∞)^p) := by
-  convert mix_pair_power_candidate x y p hp using 1 <;> ac_rfl
+  rw [add_comm (b*x) (a*y), add_comm (b*y) (a*x),
+    add_comm (‖a*y+b*x‖ₑ ^ p) (‖a*x+b*y‖ₑ ^ p)]
+  exact mix_pair_power_candidate x y p hp
 
 /-- Sum a pairwise moment estimate over any involution, including fixed
 points. No selection of orbit representatives or finiteness assumption. -/
@@ -64,8 +66,11 @@ theorem orbit_moment_bound_candidate {X : Type*} (r : X → X) (hr : Function.In
     (H : ∀ x, A x + A (r x) ≤ c*(B x+B (r x))) :
     (∑' x, A x) ≤ c*(∑' x, B x) := by
   have E := ENNReal.tsum_le_tsum H
-  rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_add,
-    (involutionEquiv r hr).tsum_eq A, (involutionEquiv r hr).tsum_eq B] at E
+  have hA : (∑' x, A (r x)) = ∑' x, A x :=
+    (involutionEquiv r hr).tsum_eq A
+  have hB : (∑' x, B (r x)) = ∑' x, B x :=
+    (involutionEquiv r hr).tsum_eq B
+  rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_add, hA, hB] at E
   have F : (2:ℝ≥0∞)*(∑' x,A x) ≤ 2*(c*(∑' x,B x)) := by
     simpa only [two_mul, mul_add] using E
   exact (ENNReal.mul_le_mul_left (by norm_num : (2:ℝ≥0∞) ≠ 0)
@@ -82,8 +87,11 @@ theorem reflectionBound_nonzero_candidate (p : ℝ≥0∞) : reflectionBound p �
 
 theorem reflectionBound_real_candidate (p : ℝ≥0∞) :
     reflectionBound p = ENNReal.ofReal (Real.rpow 2 |Targets.reciprocal p-1/2|) := by
-  rw [ENNReal.ofReal_rpow_of_nonneg (by norm_num) (abs_nonneg _)]
-  norm_num [reflectionBound]
+  unfold reflectionBound
+  have E := ENNReal.ofReal_rpow_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))
+    (abs_nonneg (Targets.reciprocal p - 1/2))
+  rw [ENNReal.ofReal_ofNat] at E
+  exact E
 
 /-- Lift the pairwise moment bound to the actual weighted lattice norm. -/
 theorem reflection_norm_from_moments_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -93,14 +101,18 @@ theorem reflection_norm_from_moments_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     seqNorm h p g ≤ reflectionBound p * seqNorm h p f := by
   have P := ENNReal.toReal_pos hp ht
   have J := ENNReal.rpow_le_rpow H (show 0 ≤ 1/p.toReal by positivity)
-  have E : |1-p.toReal/2|*(1/p.toReal) = |Targets.reciprocal p-1/2| := by
+  have E : |1 - p.toReal / 2| * (1 / p.toReal) =
+      |Targets.reciprocal p - 1/2| := by
+    have hscalar : (1 - p.toReal / 2) * (1 / p.toReal) =
+        Targets.reciprocal p - 1/2 := by
+      simp only [Targets.reciprocal, ENNReal.toReal_inv, one_div]
+      calc
+        _ = p.toReal⁻¹ - (p.toReal * p.toReal⁻¹) * (2 : ℝ)⁻¹ := by ring
+        _ = _ := by rw [mul_inv_cancel₀ P.ne', one_mul]
     calc
-      _ = |(1-p.toReal/2)*(1/p.toReal)| := by
-        rw [abs_mul,abs_of_nonneg (show 0 ≤ 1/p.toReal by positivity)]
-      _ = _ := by
-        congr 1
-        simp only [Targets.reciprocal, ENNReal.toReal_inv]
-        field_simp [P.ne'] <;> ring
+      _ = |(1 - p.toReal / 2) * (1 / p.toReal)| := by
+        rw [abs_mul, abs_of_nonneg (show 0 ≤ 1/p.toReal by positivity)]
+      _ = _ := congrArg abs hscalar
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,E] at J
   change _ ≤ reflectionBound p * _ at J
   rw [lattice_norm_finite h g p hp ht hh,lattice_norm_finite h f p hp ht hh]
