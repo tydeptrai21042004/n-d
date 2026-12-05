@@ -37,7 +37,7 @@ theorem mixed_norm_power_candidate {X I : Type*} [MeasurableSpace X]
   refine (finite_real_minkowski μ r hr s _ hm).trans_eq ?_
   apply Finset.sum_congr rfl
   intro i hi
-  rw [eLpNorm_norm_rpow _ (hG i) hp, he]
+  rw [eLpNorm_norm_rpow (p := r) (μ := μ) (G i) hp, he]
 
 /-- Independent upper-bound packaging. The missing slice/measure induction is
 an explicit premise, not a hidden assertion. -/

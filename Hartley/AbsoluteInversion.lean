@@ -148,8 +148,9 @@ theorem inverseSep_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
     (fun y : Frequency d => sepHartley 1 f y * sepKernelOne n y) (by
     apply (sep_continuous 1 (by norm_num) _ hf1).mul
     unfold sepKernelOne cas; fun_prop)
-  have H := congrFun (inverseSep_absolute_one_candidate f hf1) n
-  change (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n at H
+  have H : (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n := by
+    simpa only [inverseSep, sepKernelOne, one_mul] using
+      (congrFun (inverseSep_absolute_one_candidate f hf1) n)
   calc
     _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
         (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1)) := by

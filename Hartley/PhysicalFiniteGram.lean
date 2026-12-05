@@ -22,8 +22,9 @@ theorem inverseSep_finsupp_weighted_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (
     apply (sep_continuous 1 (by norm_num) _ (finsupp_seqMem 1 (by norm_num) 1 one_ne_zero f)).mul
     unfold sepKernelOne cas
     fun_prop)
-  have H := congrFun (inverseSep_finsupp_one f) n
-  change (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n at H
+  have H : (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1) = f n := by
+    simpa only [inverseSep, sepKernelOne, one_mul] using
+      (congrFun (inverseSep_finsupp_one f) n)
   calc
     _ = (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
         (∫ y, sepHartley 1 f y * sepKernelOne n y ∂freqMeasure d 1)) := by
