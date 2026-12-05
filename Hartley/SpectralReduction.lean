@@ -48,19 +48,22 @@ theorem wiener_suffices_fourier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : 
 mathematical step from identifying the Hilbert-space operator spectrum. -/
 theorem omega_range_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     omega (d := d) h '' box d h = Set.Icc 0 (4*(d : ℝ)/h^2) := by
-  ext λ
+  apply Set.ext
+  intro z
   constructor
-  · rintro ⟨y,hy,rfl⟩
+  · rintro ⟨y, _, rfl⟩
     exact ⟨omega_nonnegative h y, omega_upper h y⟩
-  · intro hλ
+  · intro hz
+    change 0 ≤ z ∧ z ≤ 4*(d : ℝ)/h^2 at hz
     have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
     have hh2 : 0 < h^2 := by positivity
-    let v : ℝ := λ*h^2/(4*(d : ℝ))
-    have hv0 : 0 ≤ v := div_nonneg (mul_nonneg hλ.1 hh2.le) (by positivity)
+    let v : ℝ := z*h^2/(4*(d : ℝ))
+    have hv0 : 0 ≤ v := div_nonneg (mul_nonneg hz.1 hh2.le) (by positivity)
     have hv1 : v ≤ 1 := by
+      dsimp [v]
       apply (div_le_iff₀ (by positivity : 0 < 4*(d : ℝ))).2
-      have H := (le_div_iff₀ hh2).1 hλ.2
-      simpa using H
+      have H := (le_div_iff₀ hh2).1 hz.2
+      simpa only [one_mul] using H
     have hs0 : 0 ≤ Real.sqrt v := Real.sqrt_nonneg _
     have hs1 : Real.sqrt v ≤ 1 := by simpa using Real.sqrt_le_sqrt hv1
     let a := Real.arcsin (Real.sqrt v)
@@ -74,15 +77,20 @@ theorem omega_range_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
       · intro j; change 2*a/h ≤ Real.pi/h
         exact (div_le_div_iff_of_pos_right hh).2 (by linarith)
     refine ⟨y,hy,?_⟩
-    have E (j : Fin d) : h*y j/2 = a := by dsimp [y]; field_simp [hh.ne']
+    have E (j : Fin d) : h*y j/2 = a := by
+      dsimp [y]
+      field_simp [hh.ne']
+      all_goals ring
+    have hs : Real.sin a = Real.sqrt v :=
+      Real.sin_arcsin (by linarith) hs1
+    have hsquare (j : Fin d) : Real.sin (h*y j/2)^2 = v := by
+      rw [E j, hs, Real.sq_sqrt hv0]
     unfold omega
-    simp_rw [E]
-    rw [show Real.sin a = Real.sqrt v from Real.sin_arcsin (by linarith) hs1,
-      Real.sq_sqrt hv0]
+    simp_rw [hsquare]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     dsimp [v]
     field_simp [hh.ne', hdR.ne']
-    <;> ring
+    all_goals ring
 
 /-- A precise transfer of the cited one-dimensional interpolation bound.
 The cited estimate is an explicit premise and has not been formalized here. -/

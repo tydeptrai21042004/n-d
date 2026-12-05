@@ -14,7 +14,8 @@ theorem inverseSep_finsupp_weighted_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (
     unfold sepKernelOne physicalDilation
     apply Finset.prod_congr rfl
     intro j hj
-    congr 2 <;> ring
+    congr 2
+    all_goals ring
   simp_rw [sep_physical_scale h, E, mul_assoc]
   rw [integral_const_mul]
   have Hscale := integral_physical_dilation h hh
