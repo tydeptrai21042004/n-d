@@ -11,10 +11,14 @@ theorem reflection_mem_all_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     SeqMem h p (tensorPhi f) ∧ SeqMem h p (tensorPhiInv f) := by
   obtain ⟨H1,H2,H3,H4⟩ := reflection_upper_all_candidate h hh p hp f
   have ht := reflectionBound_finite_candidate p
-  have ht' : (reflectionBound p)^d ≠ ⊤ := by
-    induction d with
+  have hpow : ∀ k : ℕ, (reflectionBound p)^k ≠ ⊤ := by
+    intro k
+    induction k with
     | zero => simp
-    | succ d ih => rw [pow_succ]; exact ENNReal.mul_ne_top ih ht
+    | succ k ih =>
+      rw [pow_succ]
+      exact ENNReal.mul_ne_top ih ht
+  have ht' : (reflectionBound p)^d ≠ ⊤ := hpow d
   exact ⟨reflection_mem_of_bound_candidate h p f _ _ ht hf H1,
     reflection_mem_of_bound_candidate h p f _ _ ht hf H2,
     reflection_mem_of_bound_candidate h p f _ _ ht' hf H3,
@@ -73,23 +77,37 @@ theorem reflection_product_candidate (p q r : ℝ≥0∞) :
     reflectionBound p * reflectionBound q * reflectionBound r = ENNReal.ofReal (Real.rpow 2 (Targets.theta p q r)) := by
   unfold reflectionBound Targets.theta
   rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num),
-    ← ENNReal.rpow_add _ _ (by norm_num) (by norm_num),
-    ENNReal.ofReal_rpow_of_nonneg (by norm_num) (by positivity)]
-  norm_num
+    ← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
+  have E := ENNReal.ofReal_rpow_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))
+    (show 0 ≤ |Targets.reciprocal p - 1/2| + |Targets.reciprocal q - 1/2| +
+      |Targets.reciprocal r - 1/2| by positivity)
+  rw [ENNReal.ofReal_ofNat] at E
+  exact E
 
 theorem reflection_mixed_product_candidate (q r : ℝ≥0∞) :
     reflectionBound q * reflectionBound r = ENNReal.ofReal (Real.rpow 2 (|Targets.reciprocal q-1/2|+|Targets.reciprocal r-1/2|)) := by
   unfold reflectionBound
-  rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num),
-    ENNReal.ofReal_rpow_of_nonneg (by norm_num) (by positivity)]
-  norm_num
+  rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
+  have E := ENNReal.ofReal_rpow_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))
+    (show 0 ≤ |Targets.reciprocal q - 1/2| + |Targets.reciprocal r - 1/2| by positivity)
+  rw [ENNReal.ofReal_ofNat] at E
+  exact E
 
 theorem reflection_sep_product_candidate (d : ℕ) (p q r : ℝ≥0∞) :
     (reflectionBound p * reflectionBound q * reflectionBound r)^d =
       ENNReal.ofReal (Real.rpow 2 ((d:ℝ)*Targets.theta p q r)) := by
-  rw [reflection_product_candidate,← ENNReal.ofReal_pow (Real.rpow_nonneg (by norm_num) _)]
-  congr 1
-  rw [← Real.rpow_natCast,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ)),mul_comm]
+  rw [reflection_product_candidate]
+  have hR : 0 ≤ Real.rpow 2 (Targets.theta p q r) :=
+    Real.rpow_nonneg (by norm_num : 0 ≤ (2 : ℝ)) _
+  calc
+    _ = ENNReal.ofReal ((Real.rpow 2 (Targets.theta p q r))^d) :=
+      (ENNReal.ofReal_pow hR d).symm
+    _ = _ := by
+      apply congrArg ENNReal.ofReal
+      change ((2 : ℝ) ^ Targets.theta p q r)^d =
+        (2 : ℝ)^((d : ℝ) * Targets.theta p q r)
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : 0 ≤ (2 : ℝ)),
+        mul_comm (Targets.theta p q r) (d : ℝ)]
 
 /-- Direct inequalities as printed in thm:conv-H(iii). -/
 theorem conv_young_pointwise_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p q r : ℝ≥0∞)
