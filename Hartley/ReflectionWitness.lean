@@ -64,7 +64,7 @@ theorem spread_norm_finite_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (
       _ = 2*((2:ℝ)^(-(1/2):ℝ))^p.toReal := by ring
       _ = (2:ℝ)^(1:ℝ) * (2:ℝ)^(-(1/2)*p.toReal) := by
         rw [Real.rpow_one,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ))]
-      _ = _ := by rw [← Real.rpow_add (by norm_num : 0 < (2:ℝ))]; congr 1 <;> ring
+      _ = _ := by rw [← Real.rpow_add (by norm_num : 0 < (2:ℝ))]; congr 1; ring
 
   rw [E,← Real.rpow_mul (by norm_num : 0 ≤ (2:ℝ))]
   have E' : (1-p.toReal/2)*(1/p.toReal) = Targets.reciprocal p-1/2 := by
@@ -108,8 +108,12 @@ theorem spread_norm_top_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ -m) (u v
     · rw [h1, hNu]
     · by_cases h2 : n = -m
       · rw [h2, hNv]
-      · simp only [spreadWitness_apply_candidate, if_neg h1.symm, if_neg h2.symm,
-          zero_add, enorm_zero, zero_le]
+      · have h1' : m ≠ n := Ne.symm h1
+        have h2' : -m ≠ n := Ne.symm h2
+        have hz : spreadWitness m u v n = 0 := by
+          rw [spreadWitness_apply_candidate, if_neg h1', if_neg h2', zero_add]
+        rw [hz, enorm_zero]
+        exact zero_le _
   · have H : ‖spreadWitness m u v m‖ₑ ≤
         ⨆ n : Lattice d, ‖spreadWitness m u v n‖ₑ :=
       le_iSup (fun n : Lattice d => ‖spreadWitness m u v n‖ₑ) m

@@ -13,7 +13,7 @@ theorem endpointRho_gap_candidate (x : ℝ) (hx : 1 ≤ x) :
   unfold endpointRho
   have A : 0 < 2*x+1 := by linarith
   have B : 0 < 2*x+2 := by linarith
-  field_simp [A.ne',B.ne'] <;> ring
+  field_simp [A.ne',B.ne']; ring
 
 theorem endpointRho_strict_candidate (x : ℝ) (hx : 1 ≤ x) : endpointRho x < 2 := by
   have H := endpointRho_gap_candidate x hx
@@ -34,6 +34,6 @@ theorem endpointRho_error_candidate (x : ℝ) (hx : 1 ≤ x) :
 theorem endpoint_eta_gap_candidate (x : ℝ) (hx : 1 ≤ x) :
     1-2*x/(2*x+1) = 1/(2*x+1) := by
   have A : 0 < 2*x+1 := by linarith
-  field_simp [A.ne'] <;> ring
+  field_simp [A.ne']; ring
 
 end Hartley
