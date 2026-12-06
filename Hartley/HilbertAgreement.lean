@@ -44,7 +44,7 @@ theorem physicalSeries_sep {d : ℕ} (h : ℝ) (f : Seq d) :
 theorem physicalPartial_fourier {d : ℕ} (h : ℝ) (s : Finset (Lattice d)) (f : Seq d) :
     physicalPartial .fourier h s f = fourierPartial h s f := by
   funext y
-  simp [physicalPartial, fourierPartial, unitHilbertKernel, phase_physical_scale, physicalDilation]
+  exact congrFun (physicalPartial_fourier_candidate h s f) y
 
 theorem physicalPartial_continuous {d : ℕ} (k : HilbertKernel) (h : ℝ)
     (s : Finset (Lattice d)) (f : Seq d) : Continuous (physicalPartial k h s f) := by

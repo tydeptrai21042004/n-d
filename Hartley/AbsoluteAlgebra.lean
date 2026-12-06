@@ -35,7 +35,7 @@ theorem convF_nonnegative_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f g : Seq 
     unfold convF
     rw [E, T]
     change (h : ℂ)^d * (r : ℂ) = _
-    push_cast
+    rw [Complex.ofReal_mul, Complex.ofReal_pow]
   rw [H]
   exact ⟨mul_nonneg (pow_nonneg hh.le d) hr, Complex.ofReal_im _⟩
 
@@ -91,7 +91,7 @@ theorem delta_norm_one_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     · subst n
       have E : delta h (0 : Lattice d) 0 = ((((h^d)⁻¹ : ℝ)) : ℂ) := by
         rw [delta, if_pos rfl]
-        push_cast
+        rw [Complex.ofReal_inv, Complex.ofReal_pow]
       rw [E]
       exact ⟨inv_nonneg.mpr (pow_nonneg hh.le d), Complex.ofReal_im _⟩
     · simp [delta,hn]

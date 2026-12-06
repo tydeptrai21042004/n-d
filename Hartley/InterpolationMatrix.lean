@@ -45,7 +45,7 @@ theorem matrix_endpoint_one_candidate {I J : Type*} [Fintype I] [Fintype J]
       intro j hj
       simp only [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hw j)]
       calc
-        _ ≤ w j*M*‖y j‖ := by gcongr; exact h j
+        _ ≤ w j*M*‖y j‖ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (h j) (hw j)) (norm_nonneg _)
         _ = _ := by ring
     _ = M := by rw [← Finset.mul_sum,hY,mul_one]
 
@@ -69,7 +69,7 @@ theorem matrix_endpoint_two_candidate {I J : Type*} [Fintype I] [Fintype J]
       nlinarith [mul_nonneg (hw j) (sq_nonneg (‖matrixApply K x j‖-‖y j‖))]
     _ = ((∑ j, w j*‖matrixApply K x j‖^2)+(∑ j, w j*‖y j‖^2))/2 := by
       simp_rw [mul_add,add_div]
-      rw [Finset.sum_add_distrib,Finset.sum_div,Finset.sum_div,add_div]
+      rw [Finset.sum_add_distrib, Finset.sum_div, Finset.sum_div]
     _ ≤ 1 := by linarith
 
 /-- Explicit complex norming vector for a q-moment. No abstract duality
@@ -97,11 +97,12 @@ theorem normingVector_pair_candidate (q R : ℝ) (hq : 1 < q) (hR : 0 < R) (z : 
     push_cast
     rw [Real.div_rpow h.le hR.le]
     have E : ‖z‖ * ‖z‖^(q-1) = ‖z‖^q := by
-      conv_lhs => rw [← Real.rpow_one ‖z‖,← Real.rpow_add h]
-      congr 1; ring
+      calc
+        ‖z‖ * ‖z‖^(q-1) = ‖z‖^(1 : ℝ) * ‖z‖^(q-1) := by rw [Real.rpow_one]
+        _ = ‖z‖^q := by rw [← Real.rpow_add h, show (1 : ℝ)+(q-1)=q by ring]
     norm_cast
     calc
-      _ = ‖z‖ * ‖z‖^(q-1)/R^(q-1) := by field_simp [h.ne']; ring
+      _ = ‖z‖ * ‖z‖^(q-1)/R^(q-1) := by field_simp [h.ne']
       _ = _ := by rw [E]
 
 /-- Normalized q bound by testing against the explicit norming vector. -/
@@ -128,8 +129,13 @@ theorem matrix_normalized_HY_candidate {I J : Type*} [Fintype I] [Fintype J]
   let y := fun j => normingVector q R (Z j)
   have hy : weightedPower w p y=1 := by
     unfold weightedPower y
-    simp_rw [normingVector_norm_candidate q R hq hR,← Real.rpow_mul (div_nonneg (norm_nonneg _) hR.le),hqp,
-      Real.div_rpow (norm_nonneg _) hR.le, mul_div_assoc,Finset.sum_div]
+    have E (j : J) : w j * ‖normingVector q R (Z j)‖ ^ p =
+        (w j * ‖Z j‖ ^ q) / R ^ q := by
+      rw [normingVector_norm_candidate q R hq hR,
+        ← Real.rpow_mul (div_nonneg (norm_nonneg (Z j)) hR.le), hqp,
+        Real.div_rpow (norm_nonneg (Z j)) hR.le, mul_div_assoc]
+    simp only [E]
+    rw [← Finset.sum_div]
     change S/R^q=1
     rw [hRq,div_self hs]
   have H := finite_bilinear_interpolation_candidate (fun i j => (w j:ℂ)*K i j) (fun _ => 1) w p θ M 1
@@ -138,13 +144,20 @@ theorem matrix_normalized_HY_candidate {I J : Type*} [Fintype I] [Fintype J]
   rw [matrix_pair_candidate] at H
   have E : (∑ j, (w j:ℂ)*matrixApply K x j*y j) = (R:ℂ) := by
     change (∑ j, (w j:ℂ)*Z j*normingVector q R (Z j)) = _
-    simp_rw [mul_assoc,normingVector_pair_candidate q R hq hR,← Complex.ofReal_mul,← Complex.ofReal_sum,mul_div_assoc,Finset.sum_div]
+    have P (j : J) : (w j : ℂ) * Z j * normingVector q R (Z j) =
+        (((w j * ‖Z j‖ ^ q) / R ^ (q-1) : ℝ) : ℂ) := by
+      rw [mul_assoc, normingVector_pair_candidate q R hq hR,
+        ← Complex.ofReal_mul, mul_div_assoc]
+    simp only [P]
+    rw [← Complex.ofReal_sum, ← Finset.sum_div]
     change ((S/R^(q-1):ℝ):ℂ) = _
     congr 1
     rw [← hRq]
     have J : R^q = R^(q-1)*R := by
-      conv_rhs => rw [← Real.rpow_one R,← Real.rpow_add hR]
-      congr 1; ring
+      calc
+        R^q = R^((q-1)+(1 : ℝ)) := by rw [show q-1+1=q by ring]
+        _ = R^(q-1)*R^(1 : ℝ) := Real.rpow_add hR _ _
+        _ = R^(q-1)*R := by rw [Real.rpow_one]
     rw [J]
     field_simp [(Real.rpow_pos_of_pos hR (q-1)).ne']
   rw [E,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,Real.one_rpow,mul_one] at H

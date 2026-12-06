@@ -101,7 +101,7 @@ clauses, for all three kernels. Agreement on l¹ and totality are separate. -/
 def Targets.PhysicalSynthesisCore : Prop :=
   ∀ (d : ℕ) (k : HilbertKernel) (h : ℝ), 0 < h → ∀ (f : Seq d), SeqMem h 2 f →
     ∃ G : PhysicalL2 d h, freqNorm h 2 G = seqNorm h 2 f ∧
-      Tendsto (fun s : Finset (Lattice d) => freqNorm h 2 (physicalPartial k h s f - G))
+      Tendsto (fun s : Finset (Lattice d) => freqNorm h 2 (physicalPartial k h s f - (G : Frequency d → ℂ)))
         atTop (𝓝 0) ∧ physicalInverse k h G = f
 
 theorem physicalSynthesisCore_candidate : Targets.PhysicalSynthesisCore := by

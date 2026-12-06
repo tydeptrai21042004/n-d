@@ -11,14 +11,19 @@ theorem seq_square_summable_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
   have H : seqNorm 1 2 f < ⊤ := hf1.2
   rw [seqNorm_one_count, count_norm_formula f 2 (by norm_num) (by norm_num)
     (count_aeStronglyMeasurable f)] at H
-  norm_num at H
+  norm_num only [ENNReal.toReal_ofNat] at H
   have Hsum : (∑' n, (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ)) < ⊤ := by
     by_contra! E
-    rw [top_unique E, ENNReal.top_rpow_of_pos (by norm_num)] at H
-    exact (lt_irrefl _ H)
-  simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num),
-    Real.rpow_natCast] at Hsum
-  exact (ENNReal.summable_toReal Hsum.ne).congr (fun n => by simp)
+    have J := ENNReal.rpow_le_rpow E (show 0 ≤ (1/2 : ℝ) by norm_num)
+    rw [ENNReal.top_rpow_of_pos (by norm_num : (0 : ℝ) < 1/2)] at J
+    exact (not_le_of_gt H) J
+  have P (n : Lattice d) : (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ) =
+      ENNReal.ofReal (‖f n‖ ^ (2 : ℕ)) := by
+    rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg (f n))
+      (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_two]
+  simp only [P] at Hsum
+  exact (ENNReal.summable_toReal Hsum.ne).congr (fun n =>
+    ENNReal.toReal_ofReal (sq_nonneg ‖f n‖))
 
 noncomputable def weightedCoefficients {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 2 f) : CoefficientL2 d :=
@@ -47,8 +52,14 @@ theorem weightedCoefficients_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f 
   rw [lattice_norm_finite h f 2 (by norm_num) (by norm_num) hh]
   have Hsum : (∑' n, (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ)) =
       ENNReal.ofReal (∑' n, ‖f n‖ ^ (2 : ℕ)) := by
-    simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_natCast]
-    exact (ENNReal.ofReal_tsum_of_nonneg (fun n => sq_nonneg _) (seq_square_summable_candidate h hh f hf)).symm
+    calc
+      _ = ∑' n, ENNReal.ofReal (‖f n‖ ^ (2 : ℕ)) := by
+        apply tsum_congr
+        intro n
+        rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg (f n))
+          (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_two]
+      _ = _ := (ENNReal.ofReal_tsum_of_nonneg (fun n => sq_nonneg ‖f n‖)
+        (seq_square_summable_candidate h hh f hf)).symm
   change ENNReal.ofReal ‖x‖ = _
   norm_num only [ENNReal.toReal_ofNat, Hsum]
   rw [ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hh.le d) (by norm_num),
@@ -67,7 +78,7 @@ noncomputable def weightedSynthesis {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh 
 theorem weightedSynthesis_mem_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)
     (f : Seq d) (hf : SeqMem h 2 f) :
     MemLp (weightedSynthesis k h hh f hf) 2 (freqMeasure d h) :=
-  (weightedSynthesis k h hh f hf).memLp
+  Lp.memLp (weightedSynthesis k h hh f hf)
 
 theorem weightedSynthesis_norm_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)
     (f : Seq d) (hf : SeqMem h 2 f) :
@@ -84,7 +95,13 @@ noncomputable def physicalPartial {d : ℕ} (k : HilbertKernel) (h : ℝ)
 theorem physicalPartial_fourier_candidate {d : ℕ} (h : ℝ) (s : Finset (Lattice d)) (f : Seq d) :
     physicalPartial HilbertKernel.fourier h s f = fourierPartial h s f := by
   funext y
-  simp only [physicalPartial, fourierPartial, unitHilbertKernel, phase_physical_scale, physicalDilation]
+  unfold physicalPartial fourierPartial
+  congr 1
+  apply Finset.sum_congr rfl
+  intro n _
+  change f n * fourierKernel (phase 1 n (physicalDilation h y)) =
+    f n * fourierKernel (phase h n y)
+  rw [← phase_physical_scale h n y]
 
 theorem physicalPartial_ae_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)
     (s : Finset (Lattice d)) (f : Seq d) (hf : SeqMem h 2 f) :
@@ -92,16 +109,17 @@ theorem physicalPartial_ae_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh
       Frequency d → ℂ) =ᵐ[freqMeasure d h] physicalPartial k h s f := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa [physicalPartial] using (Lp.coeFn_zero ℂ 2 (freqMeasure d h))
+  | empty =>
+    rw [Finset.sum_empty]
+    filter_upwards [Lp.coeFn_zero ℂ 2 (freqMeasure d h)] with y hy
+    simpa only [physicalPartial, Finset.sum_empty, mul_zero, Pi.zero_apply] using hy
   | @insert n s hn ih =>
     rw [Finset.sum_insert hn]
     filter_upwards [Lp.coeFn_add (weightedCoefficients h hh f hf n • physicalKernelVector k h hh n)
       (∑ j ∈ s, weightedCoefficients h hh f hf j • physicalKernelVector k h hh j),
       Lp.coeFn_smul (weightedCoefficients h hh f hf n) (physicalKernelVector k h hh n),
       physicalKernelVector_ae k h hh n, ih] with y ha hb hc hd
-    rw [ha]
-    change _ + _ = _
-    rw [hb, hd]
+    rw [ha, Pi.add_apply, hb, hd]
     simp only [Pi.smul_apply, hc, smul_eq_mul, weightedCoefficients_apply, normalizedPhysicalKernel,
       physicalPartial, Finset.sum_insert hn, mul_add]
     have hs : (Real.sqrt (h^d) : ℂ) * (Real.sqrt (h^d) : ℂ) = (h : ℂ)^d := by
@@ -112,19 +130,24 @@ theorem physicalPartial_ae_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh
 theorem weightedSynthesis_partial_limit_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ)
     (hh : 0 < h) (f : Seq d) (hf : SeqMem h 2 f) :
     Tendsto (fun s : Finset (Lattice d) => freqNorm h 2
-      (physicalPartial k h s f - weightedSynthesis k h hh f hf)) atTop (𝓝 0) := by
-  have H := physicalSynthesis_hasSum_candidate k h hh (weightedCoefficients h hh f hf)
-  have E := (tendsto_iff_edist_tendsto_zero).mp (show Tendsto
-    (fun s : Finset (Lattice d) => ∑ n ∈ s, weightedCoefficients h hh f hf n • physicalKernelVector k h hh n)
-    atTop (𝓝 (weightedSynthesis k h hh f hf)) from H)
-  change Tendsto (fun s : Finset (Lattice d) => edist
-    (∑ n ∈ s, weightedCoefficients h hh f hf n • physicalKernelVector k h hh n)
-    (weightedSynthesis k h hh f hf)) atTop (𝓝 0) at E
-  convert E using 1
-  funext s
-  rw [Lp.edist_def, freqNorm]
-  apply eLpNorm_congr_ae
-  filter_upwards [physicalPartial_ae_candidate k h hh s f hf] with y hy
-  simp [Pi.sub_apply, hy]
+      (physicalPartial k h s f - (weightedSynthesis k h hh f hf : Frequency d → ℂ))) atTop (𝓝 0) := by
+  let G := weightedSynthesis k h hh f hf
+  let A (s : Finset (Lattice d)) : PhysicalL2 d h :=
+    ∑ n ∈ s, weightedCoefficients h hh f hf n • physicalKernelVector k h hh n
+  have H : Tendsto A atTop (𝓝 G) :=
+    physicalSynthesis_hasSum_candidate k h hh (weightedCoefficients h hh f hf)
+  have J : Tendsto (fun s => A s - G) atTop (𝓝 (0 : PhysicalL2 d h)) := by
+    simpa only [sub_self] using H.sub (tendsto_const_nhds : Tendsto (fun _ : Finset (Lattice d) => G) atTop (𝓝 G))
+  have E : Tendsto (fun s => ‖A s - G‖ₑ) atTop (𝓝 (0 : ℝ≥0∞)) := by
+    simpa using (continuous_enorm.tendsto (0 : PhysicalL2 d h)).comp J
+  have eqNorm (s : Finset (Lattice d)) : freqNorm h 2
+      (physicalPartial k h s f - (G : Frequency d → ℂ)) = ‖A s - G‖ₑ := by
+    rw [freqNorm, Lp.enorm_def]
+    apply eLpNorm_congr_ae
+    filter_upwards [physicalPartial_ae_candidate k h hh s f hf, Lp.coeFn_sub (A s) G] with y hy hz
+    change A s y = physicalPartial k h s f y at hy
+    rw [hz, Pi.sub_apply, Pi.sub_apply, hy]
+  change Tendsto (fun s => freqNorm h 2 (physicalPartial k h s f - (G : Frequency d → ℂ))) atTop (𝓝 0)
+  simpa only [eqNorm] using E
 
 end Hartley

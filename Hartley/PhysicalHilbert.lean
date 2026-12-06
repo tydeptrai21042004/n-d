@@ -114,7 +114,6 @@ theorem normalizedPhysicalKernel_gram_candidate {d : ℕ} (k : HilbertKernel)
   rw [unitHilbertKernel_gram k m n, Complex.real_smul]
   by_cases H : m = n
   · simp [H]
-    push_cast
     field_simp [hh.ne']
   · simp [H]
 

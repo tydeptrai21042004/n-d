@@ -17,8 +17,13 @@ theorem unweightedCoefficients_mem_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     simpa [Real.rpow_natCast] using H.summable (by norm_num)
   have E : (∑' n, (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ)) =
       ENNReal.ofReal (∑' n, ‖f n‖ ^ (2 : ℕ)) := by
-    simp_rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_natCast]
-    exact (ENNReal.ofReal_tsum_of_nonneg (fun n => sq_nonneg _) S).symm
+    calc
+      _ = ∑' n, ENNReal.ofReal (‖f n‖ ^ (2 : ℕ)) := by
+        apply tsum_congr
+        intro n
+        rw [← ofReal_norm_eq_enorm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg (f n))
+          (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_two]
+      _ = _ := (ENNReal.ofReal_tsum_of_nonneg (fun n => sq_nonneg ‖f n‖) S).symm
   refine ⟨(measurable_of_countable f).aestronglyMeasurable, ?_⟩
   change seqNorm h 2 f < ⊤
   rw [lattice_norm_finite h f 2 (by norm_num) (by norm_num) hh]

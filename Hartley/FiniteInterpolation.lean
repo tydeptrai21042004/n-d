@@ -30,7 +30,7 @@ theorem stripProfile_differentiable_candidate (p : ℝ) (x : ℂ) :
         (‖x‖ : ℂ) ^ ((p : ℂ) * (1-z/2))) := by
       apply Differentiable.const_cpow
       · fun_prop
-      · first | exact Or.inl hnorm | exact fun _ => Or.inl hnorm
+      · exact Or.inl hnorm
     exact H.const_mul _
 
 theorem stripProfile_norm_candidate (p : ℝ) (x z : ℂ) (he : 0 < p*(1-z.re/2)) :
