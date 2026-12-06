@@ -33,7 +33,7 @@ theorem coordProduct_mix_candidate {d : ℕ} (F : Fin d → ℤ → ℂ)
     intro i hi
     simp [Function.update_of_ne (Finset.mem_erase.mp hi).1]
   rw [H,J]
-  simp [flip] <;> ring
+  simp [flip]; ring
 
 /-- A nodup coordinate list acts independently on its indexed factors. -/
 theorem coordProduct_fold_candidate {d : ℕ} (l : List (Fin d)) (hl : l.Nodup)
@@ -156,7 +156,7 @@ theorem tensor_reflection_witness_bound_candidate (B : Seq d → Seq d)
 
 /-- Both tensor sharpness witnesses: one point for p≤2; the inverse image
 of a point for p≥2. -/
-theorem tensor_reflection_sharp_candidate (d : ℕ) (hd : 0 < d) (h : ℝ) (hh : 0 < h)
+theorem tensor_reflection_sharp_candidate (d : ℕ) (_hd : 0 < d) (h : ℝ) (hh : 0 < h)
     (p : ℝ≥0∞) (hp : 1 ≤ p) :
     Targets.PhiNorm (@tensorPhi d) h p = (reflectionBound p)^d ∧
     Targets.PhiNorm (@tensorPhiInv d) h p = (reflectionBound p)^d := by
@@ -174,12 +174,12 @@ theorem tensor_reflection_sharp_candidate (d : ℕ) (hd : 0 < d) (h : ℝ) (hh :
     intro E
     apply spreadWitness_nonzero_candidate m hm a b ha
     change (A : Seq 1) = 0
-    rw [E] <;> rfl
+    rw [E]; rfl
   have hB : B ≠ 0 := by
     intro E
     apply spreadWitness_nonzero_candidate m hm b a hb
     change (B : Seq 1) = 0
-    rw [E] <;> rfl
+    rw [E]; rfl
   have PA : phi (P : Seq 1) = A := phi_point_candidate m
   have PB : phiInv (P : Seq 1) = B := phiInv_point_candidate m
   have AP : phiInv (A : Seq 1) = P := by rw [← PA,phi_inverse]

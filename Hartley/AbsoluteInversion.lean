@@ -9,7 +9,7 @@ namespace Hartley
 /-- The normalized unit-box Gram relation extends from finite synthesis to
 all absolutely summable coefficients by dominated termwise integration. -/
 theorem absolute_gram_synthesis_candidate {d : ℕ} (K L : Lattice d → Frequency d → ℂ)
-    (M : ℝ) (hM : 0 ≤ M) (hc : ∀ m n, Continuous (fun y => K m y * L n y))
+    (M : ℝ) (_hM : 0 ≤ M) (hc : ∀ m n, Continuous (fun y => K m y * L n y))
     (hb : ∀ m n y, ‖K m y * L n y‖ ≤ M)
     (hG : ∀ m n, (∫ y, K m y * L n y ∂freqMeasure d 1) = if m = n then 1 else 0)
     (f : Seq d) (hf : Summable (fun m => ‖f m‖)) (n : Lattice d) :
@@ -20,7 +20,8 @@ theorem absolute_gram_synthesis_candidate {d : ℕ} (K L : Lattice d → Frequen
   have hFi (m : Lattice d) : Integrable (F m) (freqMeasure d 1) := by
     apply Integrable.of_bound (continuous_const.mul (hc m n)).aestronglyMeasurable (‖f m‖*M)
     exact Eventually.of_forall (fun y => by
-      rw [show F m y = f m * (K m y * L n y) from rfl,norm_mul]
+      change ‖f m * (K m y * L n y)‖ ≤ ‖f m‖ * M
+      rw [norm_mul]
       exact mul_le_mul_of_nonneg_left (hb m n y) (norm_nonneg _))
   have hFs : Summable (fun m => ∫ y, ‖F m y‖ ∂freqMeasure d 1) := by
     apply Summable.of_nonneg_of_le (fun m => integral_nonneg (fun _ => norm_nonneg _)) _ (hf.mul_right M)
@@ -29,7 +30,8 @@ theorem absolute_gram_synthesis_candidate {d : ℕ} (K L : Lattice d → Frequen
       _ ≤ ∫ _y : Frequency d, ‖f m‖*M ∂freqMeasure d 1 := by
         apply integral_mono (hFi m).norm (integrable_const _)
         intro y
-        rw [show F m y = f m * (K m y * L n y) from rfl,norm_mul]
+        change ‖f m * (K m y * L n y)‖ ≤ ‖f m‖ * M
+        rw [norm_mul]
         exact mul_le_mul_of_nonneg_left (hb m n y) (norm_nonneg _)
       _ = _ := by simp [integral_const,Measure.real,freqMeasure_mass_one]
   have E : (fun y => (∑' m, f m * K m y) * L n y) = fun y => ∑' m, F m y := by
@@ -50,7 +52,7 @@ theorem inverseFourier_absolute_one_candidate {d : ℕ} (f : Seq d)
   exact absolute_gram_synthesis_candidate
     (fun m y => fourierKernel (phase 1 m y)) (fun n y => fourierKernel (-(phase 1 n y))) 1 (by norm_num)
     (fun m n => (fourierKernel_continuous.comp (phase_continuous 1 m)).mul (fourierKernel_continuous.comp (phase_continuous 1 n).neg))
-    (fun m n y => by simp [norm_mul,fourierKernel_norm]) freq_character_pair_one f
+    (fun m n y => by simp [fourierKernel_norm]) freq_character_pair_one f
     (seqMem_one_summable 1 (by norm_num) f hf) n
 
 theorem inverseHartley_absolute_one_candidate {d : ℕ} (f : Seq d)
@@ -141,7 +143,7 @@ theorem inverseSep_absolute_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq 
   have E (y : Frequency d) : (∏ j, (cas (h*(n j : ℝ)*y j) : ℂ)) = sepKernelOne n (physicalDilation h y) := by
     unfold sepKernelOne physicalDilation
     apply Finset.prod_congr rfl
-    intro j hj; congr 2 <;> ring
+    intro j hj; congr 2; ring
   simp_rw [sep_physical_scale h,E,mul_assoc]
   rw [integral_const_mul]
   have Hscale := integral_physical_dilation h hh
