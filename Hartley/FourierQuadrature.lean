@@ -32,11 +32,18 @@ theorem quadrature_root_ne_one_candidate (n : ℤ) (m : ℕ) (hm : 0 < m)
   have hmR : 0 < (m:ℝ) := by exact_mod_cast hm
   have E' : (n:ℝ) = -(k:ℝ)*m := by
     field_simp [hmR.ne'] at H
-    have J : Real.pi * ((n:ℝ)+(k:ℝ)*m) = 0 := by linarith
-    have J0 := (mul_eq_zero.mp J).resolve_left Real.pi_ne_zero
-    linarith
+    calc
+      (n:ℝ) = -((m:ℝ)*(k:ℝ)) := by linarith [H]
+      _ = -(k:ℝ)*m := by ring
   have hk0 : k ≠ 0 := by intro h; subst k; simp at E'; exact hn (by exact_mod_cast E')
-  have hk1 : (1:ℝ) ≤ |(k:ℝ)| := by exact_mod_cast (show (1:ℤ) ≤ |k| by omega)
+  have hk1 : (1:ℝ) ≤ |(k:ℝ)| := by
+    have hsign : k ≤ -1 ∨ 1 ≤ k := by omega
+    rcases hsign with hneg | hpos
+    · have Hneg : (k:ℝ) ≤ -1 := by exact_mod_cast hneg
+      rw [abs_of_nonpos (by linarith : (k:ℝ) ≤ 0)]
+      linarith
+    · have Hpos : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast hpos
+      rwa [abs_of_nonneg (by linarith : 0 ≤ (k:ℝ))]
   rw [E',abs_mul,abs_neg,abs_of_pos hmR] at hsmall
   nlinarith [mul_le_mul_of_nonneg_right hk1 hmR.le]
 
@@ -74,7 +81,12 @@ theorem grid_character_candidate {d : ℕ} (n : Lattice d) (m : ℕ) (hm : 0 < m
   classical
   unfold gridAverage
   simp_rw [character_product,gridSample]
-  rw [← Fintype.prod_sum]
+  have P : (∑ k : Fin d → Fin m, ∏ j : Fin d,
+      fourierKernel ((n j:ℝ)*(2*Real.pi*(k j).val/m))) =
+      ∏ j : Fin d, ∑ a : Fin m, fourierKernel ((n j:ℝ)*(2*Real.pi*a.val/m)) :=
+    (Fintype.prod_sum (fun (j : Fin d) (a : Fin m) =>
+      fourierKernel ((n j:ℝ)*(2*Real.pi*a.val/m)))).symm
+  rw [P]
   have E (j : Fin d) := quadrature_circle_sum_candidate (n j) m hm (hs j)
   simp_rw [E]
   by_cases hn : n=0
@@ -91,7 +103,7 @@ theorem grid_character_eventual_candidate {d : ℕ} (n : Lattice d) :
   filter_upwards [eventually_ge_atTop B] with m hm
   rw [freq_character_integral,grid_character_candidate n m (by omega)]
   intro j
-  have H : (n j).natAbs ≤ ∑ i : Fin d, (n i).natAbs := Finset.single_le_sum (fun i _ => Nat.zero_le _) (Finset.mem_univ j)
+  have H : (n j).natAbs ≤ ∑ i : Fin d, (n i).natAbs := Finset.single_le_sum (fun i _ => Nat.zero_le ((n i).natAbs)) (Finset.mem_univ j)
   have h : (n j).natAbs < m := by omega
   exact_mod_cast h
 
@@ -129,7 +141,7 @@ theorem gridAverage_error_candidate {d : ℕ} (m : ℕ) (hm : 0 < m)
     _ ≤ ((m:ℝ)^d)⁻¹*(∑ k : Fin d → Fin m, ‖F (gridSample m k)-G (gridSample m k)‖) :=
       mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
     _ ≤ ((m:ℝ)^d)⁻¹*(∑ _k : Fin d → Fin m, ε) := by gcongr; exact h _
-    _ = ε := by simp [Fintype.card_fun]; field_simp [hmR.ne']
+    _ = ε := by simp; field_simp [hmR.ne']
 
 /-- Continuous integral limit from the same scalar polynomial approximation
 used in the earlier compression proof. -/

@@ -122,7 +122,7 @@ theorem finite_pair_holder_v51_candidate {d : ℕ} (s : Finset (Lattice d)) (f g
 /-- A normalized finite three-lines inequality for the actual Hartley
 product. The two boundary exponent triples are explicit and verified by
 existing Young bounds; the output pairing is finite, hence entire. -/
-theorem hartley_normalized_strip_v51_candidate {d : ℕ} (hd : 0 < d)
+theorem hartley_normalized_strip_v51_candidate {d : ℕ} (_hd : 0 < d)
     (s t u : Finset (Lattice d)) (f g v : Seq d)
     (P Q S θ : ℝ) (p₁ q₁ : ℝ≥0∞)
     (hP : 0 < P) (hQ : 0 < Q) (hS : 0 < S) (hθ : θ ∈ Set.Icc (0:ℝ) 1)
@@ -381,8 +381,10 @@ theorem hartley_normalized_low_v51_candidate {d : ℕ} (hd : 0 < d)
     congr 1
     rw [← Wpow]
     have E : W^r.toReal=W^(r.toReal-1)*W := by
-      conv_rhs => rw [← Real.rpow_one W,← Real.rpow_add Wp]
-      congr 1; ring
+      calc
+        W^r.toReal = W^(r.toReal - 1 + 1) := by congr 1; ring
+        _ = W^(r.toReal - 1)*W^ (1:ℝ) := Real.rpow_add Wp _ _
+        _ = W^(r.toReal - 1)*W := by rw [Real.rpow_one]
     rw [E]; field_simp [(Real.rpow_pos_of_pos Wp _).ne']
   change ‖∑ n ∈ u, Z n*v n‖ ≤ _ at H
   rw [pair,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Wp] at H
@@ -509,13 +511,15 @@ theorem interpolatedYoung_pointwise_v51_candidate {d : ℕ} (h : ℝ) (hh : 0 < 
     · subst f; simpa [seqNorm] using A
     by_cases g0 : g=0
     · subst g; simpa [seqNorm] using A
-    have J := interpolatedYoung_v51_candidate d h p q r hd hh ha hp hq
+    have J : Targets.KFull (@convH d) h p q r ≤ C :=
+      interpolatedYoung_v51_candidate d h p q r hd hh ha hp hq
     let f' : {f : Seq d // f ≠ 0 ∧ SeqMem h p f} := ⟨f,f0,hf⟩
     let g' : {g : Seq d // g ≠ 0 ∧ SeqMem h q g} := ⟨g,g0,hg⟩
     have T : seqNorm h r (convH h f g)/(seqNorm h p f*seqNorm h q g) ≤ Targets.KFull (@convH d) h p q r := by
       unfold Targets.KFull
-      exact le_trans (le_iSup (fun u => seqNorm h r (convH h f'.val u.val)/(seqNorm h p f'.val*seqNorm h q u.val)) g')
-        (le_iSup (fun u => ⨆ v : {g : Seq d // g ≠ 0 ∧ SeqMem h q g}, seqNorm h r (convH h u.val v.val)/(seqNorm h p u.val*seqNorm h q v.val)) f')
+      change seqNorm h r (convH h f'.val g'.val) /
+        (seqNorm h p f'.val * seqNorm h q g'.val) ≤ _
+      exact le_iSup_of_le f' (le_iSup_of_le g' le_rfl)
     exact (ENNReal.div_le_iff
       (mul_ne_zero (seqNorm_ne_zero_of_ne_zero h hh p (ne_of_gt (zero_lt_one.trans_le ha.1)) f f0)
         (seqNorm_ne_zero_of_ne_zero h hh q (ne_of_gt (zero_lt_one.trans_le ha.2.1)) g g0))

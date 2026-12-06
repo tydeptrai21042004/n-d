@@ -16,7 +16,10 @@ theorem physicalSynthesis_coefficient_candidate {d : ℕ} (k : HilbertKernel) (h
   simp only [innerSL_apply, inner_smul_right, ho] at H
   have E : (fun m : Lattice d => x m * (if n = m then (1 : ℂ) else 0)) =
       fun m => if m = n then x n else 0 := by
-    funext m; by_cases hm : m = n <;> simp [hm, eq_comm]
+    funext m
+    by_cases hm : m = n
+    · subst m; simp
+    · simp [hm, Ne.symm hm]
   rw [E] at H
   simpa using H.tsum_eq.symm
 
@@ -55,7 +58,9 @@ theorem physicalInverse_sep_candidate {d : ℕ} (h : ℝ) (G : Frequency d → �
   unfold physicalInverse inverseSep
   congr 1
   funext y
-  simp only [unitHilbertKernel, sep_kernel_real, sepKernelOne, physicalDilation, one_mul]
+  change G y * (starRingEnd ℂ) (sepKernelOne n (physicalDilation h y)) = _
+  rw [sep_kernel_real]
+  unfold sepKernelOne physicalDilation
   congr 1
   apply Finset.prod_congr rfl
   intro j hj
@@ -83,7 +88,7 @@ theorem weightedSynthesis_parseval_candidate {d : ℕ} (k : HilbertKernel) (h : 
     _ = inner ℂ (weightedSynthesis k h hh g hg) (weightedSynthesis k h hh f hf) := by
       rw [MeasureTheory.L2.inner_def]
       apply integral_congr_ae
-      exact Filter.Eventually.of_forall fun y => by simp [RCLike.inner_apply, mul_comm]
+      exact Filter.Eventually.of_forall fun y => by simp [RCLike.inner_apply]
     _ = ∑' n, (starRingEnd ℂ) (weightedCoefficients h hh g hg n) *
       weightedCoefficients h hh f hf n := physicalSynthesis_parseval_candidate k h hh _ _
     _ = _ := by
