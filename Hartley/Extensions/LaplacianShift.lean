@@ -65,7 +65,7 @@ theorem laplace_character_pair_candidate (x : ℝ) :
       ((2 * Real.cos x - 2 : ℝ) : ℂ) := by
     apply Complex.ext <;>
       simp [fourierKernel, Complex.exp_re, Complex.exp_im, Complex.mul_re,
-        Complex.mul_im, Real.cos_neg, Real.sin_neg, Complex.cos_ofReal_re] <;> ring
+        Complex.mul_im, Real.cos_neg, Real.sin_neg, Complex.cos_ofReal_re]; ring
   rw [E]
   exact congrArg (fun t : ℝ => (t : ℂ)) (by rw [C]; ring)
 

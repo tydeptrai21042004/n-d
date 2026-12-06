@@ -91,7 +91,7 @@ theorem grid_character_candidate {d : ℕ} (n : Lattice d) (m : ℕ) (hm : 0 < m
   simp_rw [E]
   by_cases hn : n=0
   · subst n
-    simp [Pi.zero_apply,show (m:ℂ) ≠ 0 by exact_mod_cast hm.ne']
+    simp [show (m:ℂ) ≠ 0 by exact_mod_cast hm.ne']
   · obtain ⟨j,hj⟩ : ∃ j, n j≠0 := by by_contra! H; exact hn (funext H)
     rw [if_neg hn,Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj),mul_zero]
 
@@ -105,7 +105,18 @@ theorem grid_character_eventual_candidate {d : ℕ} (n : Lattice d) :
   intro j
   have H : (n j).natAbs ≤ ∑ i : Fin d, (n i).natAbs := Finset.single_le_sum (fun i _ => Nat.zero_le ((n i).natAbs)) (Finset.mem_univ j)
   have h : (n j).natAbs < m := by omega
-  exact_mod_cast h
+  have hI : ((n j).natAbs : ℤ) < (m : ℤ) := by exact_mod_cast h
+  have hAbs : |n j| = ((n j).natAbs : ℤ) := by
+    by_cases hj : 0 ≤ n j
+    · rw [abs_of_nonneg hj, Int.natAbs_of_nonneg hj]
+    · have hj' : 0 ≤ -(n j) := by omega
+      have E : ((n j).natAbs : ℤ) = -(n j) := by
+        simpa only [Int.natAbs_neg] using (Int.natAbs_of_nonneg hj')
+      rw [abs_of_nonpos (by omega : n j ≤ 0), E]
+  have hJ : |n j| < (m : ℤ) := by
+    rw [hAbs]
+    exact hI
+  exact_mod_cast hJ
 
 theorem gridAverage_add_candidate {d : ℕ} (m : ℕ) (F G : Frequency d → ℂ) :
     gridAverage m (fun y => F y+G y) = gridAverage m F+gridAverage m G := by

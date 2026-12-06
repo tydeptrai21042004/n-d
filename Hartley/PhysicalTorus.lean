@@ -6,6 +6,8 @@ open MeasureTheory Filter Set
 open scoped ENNReal BigOperators Topology InnerProductSpace
 namespace Hartley
 
+noncomputable section
+
 attribute [local instance] Real.fact_zero_lt_one
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
@@ -27,14 +29,14 @@ theorem halfMeasure_restrict_candidate (d : ℕ) :
   have E : (volume : Measure ℝ).restrict halfInterval = volume.restrict (Icc (-(1/2 : ℝ)) (1/2)) := by
     apply Measure.restrict_congr_set
     apply ae_eq_of_subset_of_measure_ge Ioc_subset_Icc_self
-    · simp [halfInterval]
+    · simp
     · exact measurableSet_Ioc.nullMeasurableSet
-    · simp [halfInterval]
+    · simp
   simp only [halfMeasure,E]
   rw [← Measure.restrict_pi_pi]
   congr 1
   ext y
-  simp [Set.mem_pi, Set.mem_Icc, Pi.le_def, forall_and]
+  simp [Set.mem_Icc, Pi.le_def]
 
 /-- Scaling by h/(2π) maps the normalized physical box to the unit cube.
 The determinant cancels exactly the physical probability density. -/
@@ -50,8 +52,8 @@ theorem physical_half_map_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     ext y
     change ((∀ j, -(1/2 : ℝ) ≤ c*y j) ∧ (∀ j, c*y j ≤ 1/2)) ↔
       ((∀ j, -Real.pi/h ≤ y j) ∧ (∀ j, y j ≤ Real.pi/h))
-    have e₁ : -(1/2 : ℝ)/c = -Real.pi/h := by dsimp [c]; field_simp [hh.ne', Real.pi_ne_zero]; ring
-    have e₂ : (1/2 : ℝ)/c = Real.pi/h := by dsimp [c]; field_simp [hh.ne', Real.pi_ne_zero]; ring
+    have e₁ : -(1/2 : ℝ)/c = -Real.pi/h := by dsimp [c]; field_simp [hh.ne', Real.pi_ne_zero]
+    have e₂ : (1/2 : ℝ)/c = Real.pi/h := by dsimp [c]; field_simp [hh.ne', Real.pi_ne_zero]
     simp_rw [← e₁, ← e₂, div_le_iff₀ hc, le_div_iff₀ hc, mul_comm c]
   refine ⟨hm, ?_⟩
   rw [halfMeasure_restrict_candidate]
@@ -65,7 +67,7 @@ theorem physical_half_map_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     have J : h^d * ((2*Real.pi)^d)⁻¹ * (c^d)⁻¹ = 1 := by
       dsimp [c]; rw [div_pow]; field_simp [hh.ne', Real.pi_ne_zero]
     rw [J, ENNReal.ofReal_one]
-  simpa [smul_eq_mul, E]
+  simp [smul_eq_mul, E]
 
 /-- Quotient map and its measurable section on (-1/2,1/2]. -/
 noncomputable def quotientHalf {d : ℕ} (x : Frequency d) : UnitAddTorus (Fin d) :=
@@ -80,7 +82,10 @@ theorem quotientHalf_preserving_candidate (d : ℕ) :
       (volume : Measure UnitAddCircle) := by
     have J := UnitAddCircle.measurePreserving_mk (-(1/2 : ℝ))
     have e : -(1/2 : ℝ) + 1 = 1/2 := by norm_num
-    simpa [halfInterval, e, AddCircle.volume_eq_smul_haarAddCircle] using J
+    change MeasurePreserving ((↑) : ℝ → UnitAddCircle) (volume.restrict halfInterval)
+      AddCircle.haarAddCircle
+    rw [e] at J
+    exact J
   exact measurePreserving_pi _ _ (fun _ : Fin d => H)
 
 theorem sectionHalf_measurable_candidate (d : ℕ) : Measurable (sectionHalf (d := d)) := by
@@ -95,9 +100,15 @@ theorem sectionHalf_left_ae_candidate (d : ℕ) :
     unfold halfMeasure
     have E : Measure.pi (fun _ : Fin d => (volume : Measure ℝ).restrict halfInterval) =
       (volume : Measure (Frequency d)).restrict (halfBox d) := by
-      rw [halfBox, Measure.restrict_pi_pi]
+      unfold halfBox
+      symm
+      exact Measure.restrict_pi_pi (fun _ : Fin d => (volume : Measure ℝ)) _
     rw [E]
-    exact (ae_restrict_mem (measurableSet_pi (Set.to_countable univ) (fun _ _ => measurableSet_Ioc))).mono
+    have hm : MeasurableSet (halfBox d) := by
+      unfold halfBox
+      exact (measurableSet_pi (Set.to_countable univ)).2
+        (Or.inl (fun _ _ => measurableSet_Ioc))
+    exact (ae_restrict_mem hm).mono
       (fun x hx => by simpa [halfBox, Set.mem_pi] using hx)
   filter_upwards [H] with x hx
   funext j
@@ -120,7 +131,8 @@ theorem physicalQuotient_preserving_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
 
 theorem physicalSection_left_ae_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     (fun y : Frequency d => physicalSection h (physicalQuotient h y)) =ᵐ[physicalProbability d h] id := by
-  have H := (physical_half_map_candidate d h hh).ae (sectionHalf_left_ae_candidate d)
+  have H := (physical_half_map_candidate d h hh).quasiMeasurePreserving.ae
+    (sectionHalf_left_ae_candidate d)
   filter_upwards [H] with y hy
   funext j
   have e := congrFun hy j
@@ -136,6 +148,8 @@ theorem physicalSection_preserving_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
   have hq := physicalQuotient_preserving_candidate d h hh
   refine ⟨hs, ?_⟩
   rw [← hq.map_eq, Measure.map_map hs hq.measurable]
+  change Measure.map (fun y => physicalSection h (physicalQuotient h y))
+    (physicalProbability d h) = physicalProbability d h
   rw [Measure.map_congr (physicalSection_left_ae_candidate d h hh), Measure.map_id]
 
 /-- The quotient monomial with index -n is exactly the paper's negative-phase kernel. -/
@@ -144,12 +158,14 @@ theorem quotient_fourier_kernel_candidate {d : ℕ} (h : ℝ) (n : Lattice d) (y
       unitHilbertKernel .fourier n (physicalDilation h y) := by
   unfold UnitAddTorus.mFourier physicalQuotient quotientHalf unitHilbertKernel fourierKernel phase
   simp only [ContinuousMap.coe_mk, Pi.neg_apply, _root_.fourier_coe_apply, physicalDilation, one_mul,
-    Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_neg, Int.cast_neg,
+    Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_div, Int.cast_neg,
     Complex.ofReal_intCast, Complex.ofReal_one, div_one, ← Complex.exp_sum]
   congr 1
-  rw [Finset.sum_mul, Finset.mul_sum]
+  rw [← Finset.sum_neg_distrib, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj
   field_simp [show (Real.pi : ℂ) ≠ 0 by exact_mod_cast Real.pi_ne_zero] <;> ring
+
+end
 
 end Hartley

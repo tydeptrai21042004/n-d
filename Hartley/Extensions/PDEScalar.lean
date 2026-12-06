@@ -7,7 +7,7 @@ namespace Hartley
 
 /-- Uniform estimate for the actual difference operator, without assuming
 finite support. The full weighted lp operator estimate is a separate step. -/
-theorem laplacian_uniform_bound_candidate {d : ℕ} (h M : ℝ) (hh : 0 < h) (hM : 0 ≤ M)
+theorem laplacian_uniform_bound_candidate {d : ℕ} (h M : ℝ) (hh : 0 < h) (_hM : 0 ≤ M)
     (f : Seq d) (hf : ∀ n, ‖f n‖ ≤ M) (n : Lattice d) :
     ‖laplacian h f n‖ ≤ (4*(d:ℝ)/h^2)*M := by
   unfold laplacian
@@ -25,7 +25,7 @@ theorem laplacian_uniform_bound_candidate {d : ℕ} (h M : ℝ) (hh : 0 < h) (hM
       mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
     _ ≤ h⁻¹^2 * ∑ _j : Fin d, 4*M :=
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun j _ => H j)) (by positivity)
-    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; field_simp [hh.ne'] <;> ring
+    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; field_simp [hh.ne']
 
 /-- The true heat symbol solves its scalar ODE (real component). -/
 theorem heat_symbol_derivative_candidate {d : ℕ} (h t : ℝ) (y : Frequency d) :
@@ -33,7 +33,8 @@ theorem heat_symbol_derivative_candidate {d : ℕ} (h t : ℝ) (y : Frequency d)
       (-omega h y * (heatSymbol h t y).re) t := by
   have H : HasDerivAt (fun s : ℝ => -s*omega h y) (-omega h y) t := by
     convert ((hasDerivAt_id t).neg.mul_const (omega h y)) using 1 <;> ring
-  simpa [heatSymbol,mul_comm] using H.exp
+  simp only [heatSymbol, Complex.ofReal_re]
+  convert H.exp using 1 <;> ring
 
 /-- Initial values and derivative relations of the actual wave multipliers.
 The zero-frequency branch is included explicitly. -/
@@ -48,7 +49,8 @@ theorem wave_cos_derivative_candidate {d : ℕ} (h c t : ℝ) (y : Frequency d) 
       (-(c*Real.sqrt (omega h y))*Real.sin (c*t*Real.sqrt (omega h y))) t := by
   have H : HasDerivAt (fun s : ℝ => c*s*Real.sqrt (omega h y)) (c*Real.sqrt (omega h y)) t := by
     convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1 <;> ring
-  simpa [waveCosSymbol,mul_comm] using H.cos
+  simp only [waveCosSymbol, Complex.ofReal_re]
+  convert H.cos using 1 <;> ring
 
 theorem wave_sin_derivative_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : Frequency d) :
     HasDerivAt (fun s : ℝ => (waveSinSymbol h c s y).re) (waveCosSymbol h c t y).re t := by
@@ -59,8 +61,8 @@ theorem wave_sin_derivative_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : 
     have H : HasDerivAt (fun s : ℝ => c*s*Real.sqrt (omega h y)) (c*Real.sqrt (omega h y)) t := by
       convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1 <;> ring
     have J := H.sin.div_const (c*Real.sqrt (omega h y))
+    simp only [waveSinSymbol, if_neg E, waveCosSymbol, Complex.ofReal_re]
     convert J using 1
-    · simp [waveSinSymbol,E]
-    · simp [waveCosSymbol]; field_simp [hz]
+    field_simp [hz]
 
 end Hartley

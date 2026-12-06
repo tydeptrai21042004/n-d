@@ -64,7 +64,7 @@ theorem physicalInverse_sep_candidate {d : ℕ} (h : ℝ) (G : Frequency d → �
   congr 1
   apply Finset.prod_congr rfl
   intro j hj
-  congr 2 <;> ring
+  congr 2; ring
 
 theorem weightedSynthesis_inverse_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ)
     (hh : 0 < h) (f : Seq d) (hf : SeqMem h 2 f) :

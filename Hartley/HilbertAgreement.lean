@@ -36,10 +36,10 @@ theorem physicalSeries_sep {d : ℕ} (h : ℝ) (f : Seq d) :
   apply tsum_congr
   intro n
   congr 1
-  simp only [unitHilbertKernel, sepKernelOne, physicalDilation, one_mul]
+  simp only [unitHilbertKernel, sepKernelOne, physicalDilation]
   apply Finset.prod_congr rfl
   intro j hj
-  congr 2 <;> ring
+  congr 2; ring
 
 theorem physicalPartial_fourier {d : ℕ} (h : ℝ) (s : Finset (Lattice d)) (f : Seq d) :
     physicalPartial .fourier h s f = fourierPartial h s f := by

@@ -4,6 +4,8 @@ import Hartley.HYTransfer
 open MeasureTheory Filter Set
 open scoped ENNReal BigOperators Topology InnerProductSpace
 namespace Hartley
+noncomputable section
+
 attribute [local instance] Real.fact_zero_lt_one
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
@@ -18,11 +20,11 @@ theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have hs := physicalSection_preserving_candidate d h hh
   have hq := physicalQuotient_preserving_candidate d h hh
   have hp : MemLp (G : Frequency d → ℂ) 2 (physicalProbability d h) :=
-    G.memLp.smul_measure ENNReal.ofReal_ne_top
+    (Lp.memLp G).smul_measure ENNReal.ofReal_ne_top
   let g : UnitTorusL2 d := (hp.comp_measurePreserving hs).toLp (G ∘ physicalSection h)
   have hg : (g : UnitAddTorus (Fin d) → ℂ) =ᵐ[volume] G ∘ physicalSection h := MemLp.coeFn_toLp _
   have hcomp : (fun y => g (physicalQuotient h y)) =ᵐ[physicalProbability d h] G := by
-    filter_upwards [hq.ae hg, physicalSection_left_ae_candidate d h hh] with y hy hy'
+    filter_upwards [hq.quasiMeasurePreserving.ae hg, physicalSection_left_ae_candidate d h hh] with y hy hy'
     simpa [Function.comp_apply, hy'] using hy
   have hcoeff : ∀ n : Lattice d, (torusBasis d).repr g n = 0 := by
     intro n
@@ -51,7 +53,7 @@ theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have ha : (G : Frequency d → ℂ) =ᵐ[physicalProbability d h] 0 := by
     have H0 : (g : UnitAddTorus (Fin d) → ℂ) =ᵐ[volume] 0 := by
       rw [hz]; exact Lp.coeFn_zero _ _ _
-    exact hcomp.symm.trans (hq.ae H0)
+    exact hcomp.symm.trans (hq.quasiMeasurePreserving.ae H0)
   apply Lp.ext
   exact ((ae_smul_measure_iff hw).mp ha).trans (Lp.coeFn_zero _ _ _).symm
 
@@ -166,5 +168,7 @@ theorem physical_all_density_candidate (d : ℕ) (k : HilbertKernel) (h : ℝ) (
   apply Submodule.span_le.mpr
   rintro _ ⟨n,rfl⟩
   exact physical_fourier_mem_hartley_span_candidate k h hh n
+
+end
 
 end Hartley

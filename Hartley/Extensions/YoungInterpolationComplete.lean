@@ -524,8 +524,13 @@ theorem interpolatedYoung_pointwise_v51_candidate {d : ℕ} (h : ℝ) (hh : 0 < 
       (mul_ne_zero (seqNorm_ne_zero_of_ne_zero h hh p (ne_of_gt (zero_lt_one.trans_le ha.1)) f f0)
         (seqNorm_ne_zero_of_ne_zero h hh q (ne_of_gt (zero_lt_one.trans_le ha.2.1)) g g0))
       (ENNReal.mul_lt_top hf.2 hg.2).ne).1 (T.trans J)
+  change seqNorm h r (convH h f g) ≤
+    min (min 2 (ENNReal.ofReal (Real.rpow 2 (Targets.theta p q r)))) C *
+      (seqNorm h p f * seqNorm h q g)
   rcases le_total (min 2 (ENNReal.ofReal (Real.rpow 2 (Targets.theta p q r)))) C with H|H
-  · simpa only [min_eq_left H] using A
-  · simpa only [min_eq_right H] using B
+  · rw [min_eq_left H]
+    exact A
+  · rw [min_eq_right H]
+    exact B
 
 end Hartley
