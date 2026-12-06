@@ -33,8 +33,7 @@ theorem coordProduct_mix_candidate {d : ℕ} (F : Fin d → ℤ → ℂ)
     intro i hi
     simp [Function.update_of_ne (Finset.mem_erase.mp hi).1]
   rw [H,J]
-  simp only [flip, if_pos rfl, Function.update_self]
-  ring
+  simp [flip] <;> ring
 
 /-- A nodup coordinate list acts independently on its indexed factors. -/
 theorem coordProduct_fold_candidate {d : ℕ} (l : List (Fin d)) (hl : l.Nodup)
@@ -43,7 +42,7 @@ theorem coordProduct_fold_candidate {d : ℕ} (l : List (Fin d)) (hl : l.Nodup)
       coordProduct (fun j k => if j ∈ l then u*F j k+v*F j (-k) else F j k) := by
   classical
   induction l generalizing F with
-  | nil => simp [coordProduct]
+  | nil => simp
   | cons j l ih =>
     have H := List.nodup_cons.mp hl
     rw [List.foldl_cons, coordProduct_mix_candidate, ih H.2]
@@ -52,7 +51,7 @@ theorem coordProduct_fold_candidate {d : ℕ} (l : List (Fin d)) (hl : l.Nodup)
     by_cases E : i = j
     · subst i
       simp [H.1]
-    · simp [E, Function.update_of_ne E]
+    · simp [E]
 
 /-- If the one-dimensional factors have the indicated images, the actual
 multidimensional reflection fold has their tensor image. -/
@@ -171,8 +170,16 @@ theorem tensor_reflection_sharp_candidate (d : ℕ) (hd : 0 < d) (h : ℝ) (hh :
   have hP : P ≠ 0 := by intro E; have K := congrArg (fun f : FinSeq 1 => f m) E; simp [P] at K
   have ha : a ≠ 0 := by intro E; have K := congrArg Complex.re E; norm_num [a] at K
   have hb : b ≠ 0 := by intro E; have K := congrArg Complex.re E; norm_num [b] at K
-  have hA : A ≠ 0 := fun E => spreadWitness_nonzero_candidate m hm a b ha (by rw [show A = 0 from E]; rfl)
-  have hB : B ≠ 0 := fun E => spreadWitness_nonzero_candidate m hm b a hb (by rw [show B = 0 from E]; rfl)
+  have hA : A ≠ 0 := by
+    intro E
+    apply spreadWitness_nonzero_candidate m hm a b ha
+    change (A : Seq 1) = 0
+    rw [E] <;> rfl
+  have hB : B ≠ 0 := by
+    intro E
+    apply spreadWitness_nonzero_candidate m hm b a hb
+    change (B : Seq 1) = 0
+    rw [E] <;> rfl
   have PA : phi (P : Seq 1) = A := phi_point_candidate m
   have PB : phiInv (P : Seq 1) = B := phiInv_point_candidate m
   have AP : phiInv (A : Seq 1) = P := by rw [← PA,phi_inverse]
