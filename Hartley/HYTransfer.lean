@@ -47,7 +47,7 @@ theorem fourier_unit_point_freq_candidate {d : ℕ} (m : Lattice d) (q : ℝ≥0
     simp only [Complex.ofReal_one,one_pow,one_mul]
     rw [tsum_eq_single m]
     · simp
-    · intro n hn; simp [Finsupp.single_apply,Ne.symm hn]
+    · intro n hn; simp [Ne.symm hn]
   have H (y : Frequency d) : ‖F y‖ = 1 := by rw [E,fourierKernel_norm]
   have hc : Continuous F := by
     rw [show F = fun y => fourierKernel (phase 1 m y) from funext E]
@@ -73,7 +73,7 @@ The interior upper bound is the remaining interpolation obligation. -/
 theorem fourier_C_lower_all_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) (hd : 0 < d)
     (p : ℝ≥0∞) (hp : 1 ≤ p) (hp2 : p ≤ 2) : 1 ≤ Targets.C (@fourier d) h p := by
   classical
-  rw [(scaling_candidate d h hd hh p hp hp2).1]
+  rw [(scaling_candidate d h p hd hh hp hp2).1]
   let f : FinSeq d := Finsupp.single 0 1
   have hf : f ≠ 0 := by intro E; have J := congrArg (fun g : FinSeq d => g 0) E; simp [f] at J
   have hq : Targets.conjExp p ≠ 0 := by
@@ -91,7 +91,14 @@ theorem fourier_bound_from_C_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ
     freqNorm h (Targets.conjExp p) (fourier h f) ≤ seqNorm h p f := by
   classical
   by_cases hf : f = 0
-  · subst f; simp [fourier,freqNorm,seqNorm]
+  · subst f
+    change freqNorm h (Targets.conjExp p) (fourier h (0 : Seq d)) ≤
+      seqNorm h p (0 : Seq d)
+    have hz : fourier h (0 : Seq d) = 0 := by
+      funext y
+      simp [fourier]
+    rw [hz]
+    simp [freqNorm, seqNorm]
   · have h0 : (f : Seq d) ≠ 0 := by intro E; apply hf; ext n; exact congrFun E n
     have L := le_iSup (fun g : {g : FinSeq d // g ≠ 0} => freqNorm h (Targets.conjExp p) (fourier h g.val)/seqNorm h p g.val) ⟨f,hf⟩
     have J := L.trans H

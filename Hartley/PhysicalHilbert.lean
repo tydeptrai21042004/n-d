@@ -56,7 +56,7 @@ theorem physical_frequency_mass_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
   simpa [Measure.map_apply (physicalDilation_continuous (d := d) h).measurable
     MeasurableSet.univ, freqMeasure_mass_one] using E
 
-abbrev PhysicalL2 (d : ℕ) (h : ℝ) := Lp ℂ 2 (freqMeasure d h)
+noncomputable abbrev PhysicalL2 (d : ℕ) (h : ℝ) := Lp ℂ 2 (freqMeasure d h)
 abbrev CoefficientL2 (d : ℕ) := lp (fun _ : Lattice d => ℂ) 2
 
 /-- h^{d/2} times the physical kernel: this, not h^d times the kernel,
@@ -100,9 +100,18 @@ theorem normalizedPhysicalKernel_gram_candidate {d : ℕ} (k : HilbertKernel)
     have hs : (Real.sqrt (h^d) : ℂ) * (Real.sqrt (h^d) : ℂ) = (h : ℂ)^d := by
       exact_mod_cast Real.mul_self_sqrt (pow_nonneg hh.le d)
     rw [← hs]; ring
-  rw [E, integral_const_mul, integral_physical_dilation h hh _ (by
-    exact (continuous_conj.comp (unitHilbertKernel_continuous k m)).mul
-      (unitHilbertKernel_continuous k n)), unitHilbertKernel_gram k m n, Complex.real_smul]
+  let G : Frequency d → ℂ := fun y =>
+    (starRingEnd ℂ) (unitHilbertKernel k m y) * unitHilbertKernel k n y
+  have hG : Continuous G :=
+    (continuous_conj.comp (unitHilbertKernel_continuous k m)).mul
+      (unitHilbertKernel_continuous k n)
+  rw [E, integral_const_mul]
+  change (h : ℂ)^d * (∫ y, G (physicalDilation h y) ∂freqMeasure d h) = _
+  rw [integral_physical_dilation h hh G hG]
+  change (h : ℂ)^d * (((h^d)⁻¹ : ℝ) •
+    (∫ y, (starRingEnd ℂ) (unitHilbertKernel k m y) * unitHilbertKernel k n y
+      ∂freqMeasure d 1)) = _
+  rw [unitHilbertKernel_gram k m n, Complex.real_smul]
   by_cases H : m = n
   · simp [H]
     push_cast
@@ -143,8 +152,10 @@ theorem physicalSynthesis_parseval_candidate {d : ℕ} (k : HilbertKernel) (h : 
     (hh : 0 < h) (x z : CoefficientL2 d) :
     inner ℂ (physicalSynthesis k h hh x) (physicalSynthesis k h hh z) =
       ∑' n, (starRingEnd ℂ) (x n) * z n := by
-  rw [(physicalSynthesis k h hh).inner_map_map]
-  rfl
+  rw [(physicalSynthesis k h hh).inner_map_map, lp.inner_eq_tsum]
+  apply tsum_congr
+  intro n
+  simpa only [RCLike.inner_apply, mul_comm]
 
 /-- The density requirement is deliberately explicit: no new completeness axiom. -/
 noncomputable def physicalHilbertBasis {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)
