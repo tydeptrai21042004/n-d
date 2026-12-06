@@ -25,7 +25,7 @@ theorem convF_delta_shift_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   funext n
   unfold convF
   rw [tsum_eq_single m]
-  · simp only [delta,if_pos rfl]
+  · simp only [delta, eq_self, if_true]
     have hc : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
     rw [← mul_assoc,mul_inv_cancel₀ (pow_ne_zero _ hc),one_mul]
   · intro k hk
@@ -38,7 +38,7 @@ theorem fourier_delta_shift_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   classical
   unfold fourier
   rw [tsum_eq_single m]
-  · simp only [delta,if_pos rfl]
+  · simp only [delta, eq_self, if_true]
     have hc : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
     rw [← mul_assoc,mul_inv_cancel₀ (pow_ne_zero _ hc),one_mul]
   · intro k hk
@@ -61,9 +61,13 @@ theorem laplace_character_pair_candidate (x : ℝ) :
     have H := Real.cos_two_mul (x/2)
     rw [show 2*(x/2)=x by ring] at H
     nlinarith [Real.sin_sq_add_cos_sq (x/2)]
-  apply Complex.ext
-  · simp [fourierKernel,Complex.exp_re,Complex.mul_re,Complex.mul_im,Real.cos_neg,C] <;> ring
-  · simp [fourierKernel,Complex.exp_im,Complex.mul_re,Complex.mul_im,Real.sin_neg] <;> ring
+  have E : fourierKernel x + fourierKernel (-x) - 2 =
+      ((2 * Real.cos x - 2 : ℝ) : ℂ) := by
+    apply Complex.ext <;>
+      simp [fourierKernel, Complex.exp_re, Complex.exp_im, Complex.mul_re,
+        Complex.mul_im, Real.cos_neg, Real.sin_neg] <;> ring
+  rw [E]
+  exact congrArg (fun t : ℝ => (t : ℂ)) (by rw [C]; ring)
 
 /-- The basis vector has exactly the single-coordinate physical phase. -/
 theorem basis_phase_candidate {d : ℕ} (h : ℝ) (j : Fin d) (y : Frequency d) :
@@ -107,7 +111,8 @@ theorem fourier_finset_sum_v36_candidate {d : ℕ} {J : Type*} (h : ℝ) (hh : 0
     have H := ih (fun k hk => hu k (Finset.mem_insert_of_mem hk))
     have hjm := hu j (Finset.mem_insert_self j s)
     rw [Finset.sum_insert hj,Finset.sum_insert hj]
-    exact ⟨hjm.add H.1,fourier_add_l1_v36_candidate h hh _ _ hjm H.1 y⟩
+    refine ⟨hjm.add H.1, ?_⟩
+    rw [fourier_add_l1_v36_candidate h hh _ _ hjm H.1 y, H.2]
 
 /-- Exact l1 Fourier symbol of the original discrete Laplacian. The l2
 operator extension, spectrum, and semigroup remain distinct obligations. -/
@@ -148,11 +153,12 @@ theorem laplacianSymbol_v36_candidate : Targets.LaplacianSymbol := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j hj
-    push_cast <;> ring
+    push_cast
+    ring
   rw [S]
   unfold omega
   push_cast
   have hc : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
-  field_simp [hc] <;> ring
+  field_simp [hc]
 
 end Hartley

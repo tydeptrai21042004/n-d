@@ -21,7 +21,7 @@ theorem matrix_pair_candidate {I J : Type*} [Fintype I] [Fintype J]
   ring
 
 theorem matrix_endpoint_one_candidate {I J : Type*} [Fintype I] [Fintype J]
-    (K : I → J → ℂ) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (M : ℝ) (hM : 0 ≤ M)
+    (K : I → J → ℂ) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (M : ℝ) (_hM : 0 ≤ M)
     (hK : ∀ i j, ‖K i j‖ ≤ M) (x : I → ℂ) (y : J → ℂ)
     (hx : weightedPower (fun _ : I => 1) 1 x = 1) (hy : weightedPower w 1 y = 1) :
     ‖bilinearForm (fun i j => (w j : ℂ)*K i j) x y‖ ≤ M := by

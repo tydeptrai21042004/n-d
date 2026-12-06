@@ -20,12 +20,23 @@ theorem affineProfile_zero_v51_candidate (P A B : ℝ) (z : ℂ) :
 theorem affineProfile_diff_v51_candidate (P A B : ℝ) (x : ℂ) :
     Differentiable ℂ (affineProfile P A B x) := by
   by_cases hx : x=0
-  · simp [affineProfile,hx]
-  · simp only [affineProfile,if_neg hx]
-    apply Differentiable.const_mul
-    apply Differentiable.const_cpow
-    · fun_prop
-    · left; exact_mod_cast norm_ne_zero_iff.mpr hx
+  · have E : affineProfile P A B x = (fun _ : ℂ => (0 : ℂ)) := by
+      funext z
+      simp [affineProfile, hx]
+    rw [E]
+    exact differentiable_const _
+  · have hnorm : (‖x‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hx
+    have E : affineProfile P A B x = (fun z : ℂ => x / (‖x‖ : ℂ) *
+        (‖x‖ : ℂ) ^ ((P : ℂ) * ((A : ℂ)*(1-z)+(B : ℂ)*z))) := by
+      funext z
+      exact if_neg hx
+    rw [E]
+    have H : Differentiable ℂ (fun z : ℂ =>
+        (‖x‖ : ℂ) ^ ((P : ℂ) * ((A : ℂ)*(1-z)+(B : ℂ)*z))) := by
+      apply Differentiable.const_cpow
+      · fun_prop
+      · exact Or.inl hnorm
+    exact H.const_mul _
 
 theorem affineProfile_norm_v51_candidate (P A B : ℝ) (x z : ℂ) (hx : x ≠ 0) :
     ‖affineProfile P A B x z‖ = ‖x‖^(P*(A*(1-z.re)+B*z.re)) := by
@@ -33,7 +44,7 @@ theorem affineProfile_norm_v51_candidate (P A B : ℝ) (x z : ℂ) (hx : x ≠ 0
   rw [affineProfile,if_neg hx,norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,
     abs_of_pos hn,div_self hn.ne',one_mul,Complex.norm_cpow_eq_rpow_re_of_pos hn]
   congr 1
-  simp [Complex.mul_re,Complex.sub_re] <;> ring
+  simp [Complex.mul_re,Complex.sub_re]
 
 theorem affineProfile_center_v51_candidate (P A B θ : ℝ)
     (he : P*(A*(1-θ)+B*θ)=1) (x : ℂ) : affineProfile P A B x (θ:ℂ)=x := by
@@ -97,16 +108,16 @@ norms. This works at infinity as well as with finite dual exponents. -/
 theorem finite_pair_holder_v51_candidate {d : ℕ} (s : Finset (Lattice d)) (f g : Seq d)
     (r e : ℝ≥0∞) (he : r⁻¹+e⁻¹=1) :
     ENNReal.ofReal ‖∑ n ∈ s, f n*g n‖ ≤ seqNorm 1 r f * seqNorm 1 e g := by
-  letI : ENNReal.HolderConjugate r e := ⟨he⟩
+  letI : ENNReal.HolderConjugate r e := ⟨by simpa using he⟩
   have H := eLpNorm_smul_le_mul_eLpNorm (p:=r) (q:=e) (r:=(1:ℝ≥0∞))
-    (count_aeStronglyMeasurable f) (count_aeStronglyMeasurable g)
+    (count_aeStronglyMeasurable g) (count_aeStronglyMeasurable f)
   have J : ENNReal.ofReal (∑ n ∈ s, ‖f n*g n‖) ≤ eLpNorm (fun n => f n*g n) 1 Measure.count := by
     rw [count_norm_formula _ 1 one_ne_zero ENNReal.one_ne_top (count_aeStronglyMeasurable _)]
     simp only [ENNReal.toReal_one,one_div,inv_one,ENNReal.rpow_one]
     rw [ofReal_sum_nonnegative _ _ (fun n => norm_nonneg _)]
     simpa only [ofReal_norm_eq_enorm] using (ENNReal.sum_le_tsum s : (∑ n ∈ s, ‖f n*g n‖ₑ) ≤ ∑' n, ‖f n*g n‖ₑ)
   rw [seqNorm_one_count,seqNorm_one_count]
-  exact (ENNReal.ofReal_le_ofReal (norm_sum_le _ _)).trans (J.trans (by simpa [Pi.smul_apply,smul_eq_mul,mul_comm] using H))
+  exact (ENNReal.ofReal_le_ofReal (norm_sum_le _ _)).trans (J.trans (by simpa only [Pi.smul_apply,smul_eq_mul] using H))
 
 /-- A normalized finite three-lines inequality for the actual Hartley
 product. The two boundary exponent triples are explicit and verified by
@@ -145,13 +156,33 @@ theorem hartley_normalized_strip_v51_candidate {d : ℕ} (hd : 0 < d)
       F z x*G z y*(∑ j, if hartleyLoc j x y=n then hartleyCoeff j else 0))*V z n := by
     funext z; unfold L; simp_rw [pair,signedPair,id_eq]
   have hdiff : Differentiable ℂ L := by
-    rw [E]
-    apply Differentiable.sum; intro n hn
-    apply Differentiable.mul
-    · apply Differentiable.sum; intro x hx
-      apply Differentiable.sum; intro y hy
-      exact ((affineProfile_diff_v51_candidate P 1 A (f x)).mul (affineProfile_diff_v51_candidate Q 1 B (g y))).mul_const _
-    · exact affineProfile_diff_v51_candidate S 0 (1/2) (v n)
+    let T (n x y : Lattice d) : ℂ → ℂ := fun z =>
+      F z x * G z y * (∑ j, if hartleyLoc j x y=n then hartleyCoeff j else 0)
+    have hT (n x y : Lattice d) : Differentiable ℂ (T n x y) :=
+      ((affineProfile_diff_v51_candidate P 1 A (f x)).mul
+        (affineProfile_diff_v51_candidate Q 1 B (g y))).mul_const _
+    have hrow (n x : Lattice d) : Differentiable ℂ (∑ y ∈ t, T n x y) := by
+      apply Differentiable.sum
+      intro y _
+      exact hT n x y
+    have hinner (n : Lattice d) : Differentiable ℂ (∑ x ∈ s, ∑ y ∈ t, T n x y) := by
+      apply Differentiable.sum
+      intro x _
+      exact hrow n x
+    let U (n : Lattice d) : ℂ → ℂ :=
+      (∑ x ∈ s, ∑ y ∈ t, T n x y) * (fun z => V z n)
+    have hU (n : Lattice d) : Differentiable ℂ (U n) :=
+      (hinner n).mul (affineProfile_diff_v51_candidate S 0 (1/2) (v n))
+    have hsum : Differentiable ℂ (∑ n ∈ u, U n) := by
+      apply Differentiable.sum
+      intro n _
+      exact hU n
+    have EL : L = ∑ n ∈ u, U n := by
+      rw [E]
+      funext z
+      simp only [U, T, Finset.sum_apply, Pi.mul_apply]
+    rw [EL]
+    exact hsum
   have hBdd : BddAbove ((norm ∘ L) '' verticalClosedStrip 0 1) := by
     refine ⟨∑ n ∈ u, (∑ x ∈ s, ∑ y ∈ t, max 1 (‖f x‖^P)*max 1 (‖g y‖^Q)*
       ‖∑ j, if hartleyLoc j x y=n then hartleyCoeff j else 0‖)*max 1 (‖v n‖^S),?_⟩
@@ -187,13 +218,20 @@ theorem hartley_normalized_strip_v51_candidate {d : ℕ} (hd : 0 < d)
         _ ≤ 2*(1*1)*1 := by gcongr
         _ = ENNReal.ofReal 2 := by norm_num)
     exact (ENNReal.ofReal_le_ofReal_iff (by norm_num)).1 K
+  have half : (2 : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1/2 : ℝ) := by
+    have E := ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 2)
+    rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at E
+    simpa only [one_div] using E.symm
+  have halfsum : (2 : ℝ≥0∞)⁻¹ + 2⁻¹ = 1 := by
+    rw [half, ← ENNReal.ofReal_add (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num : (0 : ℝ) ≤ 1/2)]
+    rw [show (1/2 : ℝ) + 1/2 = 1 by norm_num, ENNReal.ofReal_one]
   have hR : ∀ z ∈ Complex.re ⁻¹' ({1}:Set ℝ), ‖L z‖ ≤ Real.sqrt 2 := by
     intro z hz; change z.re=1 at hz
     have fN : seqNorm 1 p₁ (F z) ≤ 1 := affineProfile_boundary_v51_candidate s f P 1 A hP fs fn z p₁ ha.1 (by simp [hz,A])
     have gN : seqNorm 1 q₁ (G z) ≤ 1 := affineProfile_boundary_v51_candidate t g Q 1 B hQ gs gn z q₁ ha.2.1 (by simp [hz,B])
     have vN : seqNorm 1 2 (V z) ≤ 1 := affineProfile_boundary_v51_candidate u v S 0 (1/2) hS vs vn z 2 (by norm_num) (by norm_num [hz,Targets.reciprocal])
     have H := (hy_convolution_pointwise_candidate 1 (by norm_num) p₁ q₁ 2 ha hp₁ hq₁ le_rfl (F z) (G z) (mem _ _ fN) (mem _ _ gN)).2
-    have J := finite_pair_holder_v51_candidate u (convH 1 (F z) (G z)) (V z) 2 2 (by norm_num)
+    have J := finite_pair_holder_v51_candidate u (convH 1 (F z) (G z)) (V z) 2 2 halfsum
     have K : ENNReal.ofReal ‖L z‖ ≤ ENNReal.ofReal (Real.sqrt 2) := by
       change ENNReal.ofReal ‖∑ n ∈ u, convH 1 (F z) (G z) n*V z n‖ ≤ _
       exact J.trans (by calc
@@ -227,7 +265,9 @@ theorem low_young_strip_parameters_v51_candidate (p q r : ℝ≥0∞)
   let θ := 2*(1-1/r.toReal)
   have Hθ : 0 < θ := by dsimp [θ]; have := (div_lt_one hr).2 R; linarith
   have Hθ' : θ < 1 := by
-    dsimp [θ]; have H := one_div_lt_one_div_of_lt hr R₂; norm_num at H; linarith
+    dsimp [θ]
+    have H : 1 / (2 : ℝ) < 1 / r.toReal := one_div_lt_one_div_of_lt hr R₂
+    linarith
   let A := 1-(1-1/p.toReal)/θ
   let B := 1-(1-1/q.toReal)/θ
   have AP : 1/r.toReal ≤ 1/p.toReal := one_div_le_one_div_of_le hp hpr
@@ -243,7 +283,14 @@ theorem low_young_strip_parameters_v51_candidate (p q r : ℝ≥0∞)
   have a1 : A ≤ 1 := by dsimp [A]; exact sub_le_self _ (div_nonneg (by linarith) Hθ.le)
   have b1 : B ≤ 1 := by dsimp [B]; exact sub_le_self _ (div_nonneg (by linarith) Hθ.le)
   have ab : A+B=3/2 := by
-    dsimp [A,B]; field_simp [Hθ.ne']; dsimp [θ]; linarith
+    have E : (1 - 1/p.toReal) + (1 - 1/q.toReal) = θ/2 := by
+      dsimp [θ]
+      linarith [hrel]
+    dsimp only [A, B]
+    have J : (1 - 1/p.toReal)/θ + (1 - 1/q.toReal)/θ = 1/2 := by
+      rw [← add_div, E]
+      field_simp [Hθ.ne']
+    linarith [J]
   let p₁ : ℝ≥0∞ := (ENNReal.ofReal A)⁻¹
   let q₁ : ℝ≥0∞ := (ENNReal.ofReal B)⁻¹
   have ep : p₁⁻¹ = ENNReal.ofReal A := by simp [p₁]
@@ -254,18 +301,24 @@ theorem low_young_strip_parameters_v51_candidate (p q r : ℝ≥0∞)
   have qL : 1 ≤ q₁ := by
     apply ENNReal.inv_le_inv.mp
     rw [eq]; simpa using ENNReal.ofReal_le_ofReal b1
+  have half : (2 : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1/2 : ℝ) := by
+    have E := ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 2)
+    rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at E
+    simpa only [one_div] using E.symm
   have pU : p₁ ≤ 2 := by
     apply ENNReal.inv_le_inv.mp
-    rw [ep,show (2:ℝ≥0∞)⁻¹=ENNReal.ofReal (1/2) by norm_num]
+    rw [ep,half]
     exact ENNReal.ofReal_le_ofReal a0
   have qU : q₁ ≤ 2 := by
     apply ENNReal.inv_le_inv.mp
-    rw [eq,show (2:ℝ≥0∞)⁻¹=ENNReal.ofReal (1/2) by norm_num]
+    rw [eq,half]
     exact ENNReal.ofReal_le_ofReal b0
   have pR : Targets.reciprocal p₁=A := by simp [Targets.reciprocal,ep,show 0≤A by linarith]
   have qR : Targets.reciprocal q₁=B := by simp [Targets.reciprocal,eq,show 0≤B by linarith]
   refine ⟨θ,p₁,q₁,Hθ,Hθ',rfl,⟨pL,qL,by norm_num,?_⟩,pU,qU,?_,?_,?_⟩
   · rw [ep,eq,← ENNReal.ofReal_add (by linarith : 0≤A) (by linarith : 0≤B),ab]
+    rw [half, ← ENNReal.ofReal_one, ← ENNReal.ofReal_add (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (0 : ℝ) ≤ 1/2)]
+    congr 1
     norm_num
   · rw [pR]; dsimp [A]; field_simp [Hθ.ne',hp.ne']; ring
   · rw [qR]; dsimp [B]; field_simp [Hθ.ne',hq.ne']; ring
@@ -295,7 +348,11 @@ theorem hartley_normalized_low_v51_candidate {d : ℕ} (hd : 0 < d)
   rw [seqNorm_finite_real u Z r (ne_of_gt (zero_lt_one.trans_le ha.2.2.1)) rt zs]
   change ENNReal.ofReal W ≤ _
   by_cases hm : M=0
-  · simp [W,hm,Real.zero_rpow (by positivity : 1/r.toReal≠0)]
+  · have E : W = 0 := by
+      unfold W
+      rw [hm, Real.zero_rpow (ne_of_gt (one_div_pos.mpr hr))]
+    rw [E, ENNReal.ofReal_zero]
+    exact bot_le
   have Wp : 0 < W := Real.rpow_pos_of_pos (lt_of_le_of_ne m0 (Ne.symm hm)) _
   have Wpow : W^r.toReal=M := by
     unfold W
@@ -306,15 +363,20 @@ theorem hartley_normalized_low_v51_candidate {d : ℕ} (hd : 0 < d)
   let v : Seq d := fun n => normingVector r.toReal W (Z n)
   have vs : ∀ n ∉ u, v n=0 := by intro n hn; simp [v,normingVector,zs n hn]
   have vn : ∑ n ∈ u, ‖v n‖^S=1 := by
-    simp only [v,normingVector_norm_candidate r.toReal W R Wp]
-    simp_rw [← Real.rpow_mul (div_nonneg (norm_nonneg _) Wp.le),SR,
-      Real.div_rpow (norm_nonneg _) Wp.le,Finset.sum_div]
+    have E (n : Lattice d) : ‖v n‖^S = ‖Z n‖^r.toReal / W^r.toReal := by
+      change ‖normingVector r.toReal W (Z n)‖^S = _
+      rw [normingVector_norm_candidate r.toReal W R Wp,
+        ← Real.rpow_mul (div_nonneg (norm_nonneg _) Wp.le), SR,
+        Real.div_rpow (norm_nonneg _) Wp.le]
+    simp only [E]
+    rw [← Finset.sum_div]
     change M/(W^r.toReal)=1
     rw [Wpow,div_self hm]
   have H := hartley_normalized_strip_v51_candidate hd s t u f g v p.toReal q.toReal S θ p₁ q₁ hp hq Spos
     ⟨hθ.le,hθ'.le⟩ hA hp₁ hq₁ cp cq cs fs gs vs fn gn vn
   have pair : (∑ n ∈ u, Z n*v n) = (W:ℂ) := by
-    simp only [v,normingVector_pair_candidate r.toReal W R Wp,← Complex.ofReal_sum,Finset.sum_div]
+    simp only [v,normingVector_pair_candidate r.toReal W R Wp,← Complex.ofReal_sum]
+    rw [← Finset.sum_div]
     change ((M/W^(r.toReal-1):ℝ):ℂ)=(W:ℂ)
     congr 1
     rw [← Wpow]
@@ -369,18 +431,26 @@ theorem hartley_finite_low_v51_candidate {d : ℕ} (hd : 0 < d)
   have fS : ∀ n ∉ s, F n=0 := by intro n hn; simp [F,fs n hn]
   have gS : ∀ n ∉ t, G n=0 := by intro n hn; simp [G,gs n hn]
   have fn : ∑ n ∈ s, ‖F n‖^p.toReal=1 := by
-    simp only [F,norm_mul,norm_inv,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Xp,← div_eq_inv_mul]
-    simp_rw [Real.div_rpow (norm_nonneg _) Xp.le,Finset.sum_div]
+    have E (n : Lattice d) : ‖F n‖^p.toReal = ‖f n‖^p.toReal / X^p.toReal := by
+      change ‖(X:ℂ)⁻¹ * f n‖^p.toReal = _
+      rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Xp,
+        ← div_eq_inv_mul, Real.div_rpow (norm_nonneg _) Xp.le]
+    simp only [E]
+    rw [← Finset.sum_div]
     change A/X^p.toReal=1; rw [Xpow,div_self Ap.ne']
   have gn : ∑ n ∈ t, ‖G n‖^q.toReal=1 := by
-    simp only [G,norm_mul,norm_inv,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Yp,← div_eq_inv_mul]
-    simp_rw [Real.div_rpow (norm_nonneg _) Yp.le,Finset.sum_div]
+    have E (n : Lattice d) : ‖G n‖^q.toReal = ‖g n‖^q.toReal / Y^q.toReal := by
+      change ‖(Y:ℂ)⁻¹ * g n‖^q.toReal = _
+      rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Yp,
+        ← div_eq_inv_mul, Real.div_rpow (norm_nonneg _) Yp.le]
+    simp only [E]
+    rw [← Finset.sum_div]
     change B/Y^q.toReal=1; rw [Ypow,div_self Bp.ne']
   have H := hartley_normalized_low_v51_candidate hd p q r ha hr₀ hr₂ s t F G fS gS fn gn
   have eF : (fun n => (X:ℂ)*F n) = (f:Seq d) := by
-    funext n; simp [F,← mul_assoc,show (X:ℂ)≠0 by exact_mod_cast Xp.ne']
+    funext n; simp [F,show (X:ℂ)≠0 by exact_mod_cast Xp.ne']
   have eG : (fun n => (Y:ℂ)*G n) = (g:Seq d) := by
-    funext n; simp [G,← mul_assoc,show (Y:ℂ)≠0 by exact_mod_cast Yp.ne']
+    funext n; simp [G,show (Y:ℂ)≠0 by exact_mod_cast Yp.ne']
   have E := convH_finite_scale_v51_candidate s t F G fS gS (X:ℂ) (Y:ℂ)
   rw [eF,eG] at E
   rw [E,seqNorm_scalar,seqNorm_finite_real s f p (ne_of_gt (zero_lt_one.trans_le ha.1)) pt fs,
@@ -423,6 +493,7 @@ theorem interpolatedYoung_v51_candidate : Targets.InterpolatedYoung := by
   have ht := (ENNReal.mul_lt_top (finsupp_seqMem 1 (by norm_num) p pp f.val).2 (finsupp_seqMem 1 (by norm_num) q qq g.val).2).ne
   exact (ENNReal.div_le_iff hden ht).2 (hartley_finite_low_v51_candidate hd p q r ha hr₀ hr₂ f.val g.val f.property g.property)
 
+set_option maxHeartbeats 2000000 in
 /-- The printed three-way minimum, not just the improved constant in Targets. -/
 theorem interpolatedYoung_pointwise_v51_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (hd : 0 < d) (p q r : ℝ≥0∞) (ha : Targets.YoungAdmissible p q r)
@@ -435,9 +506,9 @@ theorem interpolatedYoung_pointwise_v51_candidate {d : ℕ} (h : ℝ) (hh : 0 < 
   have A := (conv_young_pointwise_candidate h hh p q r ha f g hf hg).1
   have B : seqNorm h r (convH h f g) ≤ C*(seqNorm h p f * seqNorm h q g) := by
     by_cases f0 : f=0
-    · subst f; simp [convH,seqNorm]
+    · subst f; simpa [seqNorm] using A
     by_cases g0 : g=0
-    · subst g; simp [convH,seqNorm]
+    · subst g; simpa [seqNorm] using A
     have J := interpolatedYoung_v51_candidate d h p q r hd hh ha hp hq
     let f' : {f : Seq d // f ≠ 0 ∧ SeqMem h p f} := ⟨f,f0,hf⟩
     let g' : {g : Seq d // g ≠ 0 ∧ SeqMem h q g} := ⟨g,g0,hg⟩

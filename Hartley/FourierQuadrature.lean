@@ -21,7 +21,7 @@ theorem kernel_nat_mul_candidate (x : ℝ) (n : ℕ) :
     rw [Nat.cast_succ,add_mul,one_mul,fourierKernel_add,ih,pow_succ]
 
 /-- Nontrivial roots for every nonzero integer frequency of magnitude < m. -/
-theorem quadrature_root_ne_one_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
+theorem quadrature_root_ne_one_candidate (n : ℤ) (m : ℕ) (hm : 0 < m)
     (hn : n≠0) (hsmall : |(n:ℝ)| < m) :
     fourierKernel (2*Real.pi*(n:ℝ)/m) ≠ 1 := by
   intro E
@@ -40,7 +40,7 @@ theorem quadrature_root_ne_one_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
   rw [E',abs_mul,abs_neg,abs_of_pos hmR] at hsmall
   nlinarith [mul_le_mul_of_nonneg_right hk1 hmR.le]
 
-theorem quadrature_circle_sum_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
+theorem quadrature_circle_sum_candidate (n : ℤ) (m : ℕ) (hm : 0 < m)
     (hsmall : |(n:ℝ)| < m) :
     (∑ k : Fin m, fourierKernel ((n:ℝ)*(2*Real.pi*k.val/m))) = if n=0 then (m:ℂ) else 0 := by
   by_cases hn : n=0
@@ -48,6 +48,7 @@ theorem quadrature_circle_sum_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
   · let r := fourierKernel (2*Real.pi*(n:ℝ)/m)
     have hr : r ≠ 1 := quadrature_root_ne_one_candidate n m hm hn hsmall
     have hpow : r^m=1 := by
+      change fourierKernel (2*Real.pi*(n:ℝ)/m)^m = 1
       rw [← kernel_nat_mul_candidate]
       have H : (m:ℝ)*(2*Real.pi*(n:ℝ)/m) = 0+(n:ℝ)*(2*Real.pi) := by
         field_simp [show (m:ℝ) ≠ 0 by exact_mod_cast hm.ne']; ring
@@ -55,8 +56,11 @@ theorem quadrature_circle_sum_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
       simp [fourierKernel]
     rw [if_neg hn]
     have E (k : Fin m) : fourierKernel ((n:ℝ)*(2*Real.pi*k.val/m))=r^k.val := by
+      change fourierKernel ((n:ℝ)*(2*Real.pi*k.val/m)) =
+        fourierKernel (2*Real.pi*(n:ℝ)/m)^k.val
       rw [← kernel_nat_mul_candidate]
-      congr 1; unfold r; ring
+      congr 1
+      ring
     simp_rw [E]
     rw [Fin.sum_univ_eq_sum_range]
     have H := geom_sum_mul r m
@@ -64,7 +68,7 @@ theorem quadrature_circle_sum_candidate (n : ℤ) (m : ℕ) (hm : 0<m)
     exact (mul_eq_zero.mp H).resolve_right (sub_ne_zero.mpr hr)
 
 /-- Exact character quadrature on the product torus. -/
-theorem grid_character_candidate {d : ℕ} (n : Lattice d) (m : ℕ) (hm : 0<m)
+theorem grid_character_candidate {d : ℕ} (n : Lattice d) (m : ℕ) (hm : 0 < m)
     (hs : ∀ j, |(n j:ℝ)| < m) :
     gridAverage m (fun y => fourierKernel (phase 1 n y)) = if n=0 then 1 else 0 := by
   classical
@@ -115,8 +119,8 @@ theorem grid_poly_eventual_candidate {d : ℕ} {F : Frequency d → ℂ} (hF : C
     filter_upwards [ihG,ihH] with m hm hn
     rw [gridAverage_add_candidate,integral_add (integ _ hG) (integ _ hH),hm,hn]
 
-theorem gridAverage_error_candidate {d : ℕ} (m : ℕ) (hm : 0<m)
-    (F G : Frequency d → ℂ) (ε : ℝ) (hε : 0≤ε) (h : ∀ y, ‖F y-G y‖≤ε) :
+theorem gridAverage_error_candidate {d : ℕ} (m : ℕ) (hm : 0 < m)
+    (F G : Frequency d → ℂ) (ε : ℝ) (_hε : 0 ≤ ε) (h : ∀ y, ‖F y-G y‖≤ε) :
     ‖gridAverage m F-gridAverage m G‖≤ε := by
   have hmR : 0<(m:ℝ) := by exact_mod_cast hm
   unfold gridAverage

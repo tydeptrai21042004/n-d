@@ -101,6 +101,7 @@ theorem physicalPartial_fourier_candidate {d : ℕ} (h : ℝ) (s : Finset (Latti
   intro n _
   change f n * fourierKernel (phase 1 n (physicalDilation h y)) =
     f n * fourierKernel (phase h n y)
+  change f n * fourierKernel (phase 1 n (fun j => h * y j)) = _
   rw [← phase_physical_scale h n y]
 
 theorem physicalPartial_ae_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)
