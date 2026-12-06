@@ -103,7 +103,7 @@ theorem normalizedPhysicalKernel_gram_candidate {d : ℕ} (k : HilbertKernel)
   let G : Frequency d → ℂ := fun y =>
     (starRingEnd ℂ) (unitHilbertKernel k m y) * unitHilbertKernel k n y
   have hG : Continuous G :=
-    (continuous_conj.comp (unitHilbertKernel_continuous k m)).mul
+    (Complex.continuous_conj.comp (unitHilbertKernel_continuous k m)).mul
       (unitHilbertKernel_continuous k n)
   rw [E, integral_const_mul]
   change (h : ℂ)^d * (∫ y, G (physicalDilation h y) ∂freqMeasure d h) = _
@@ -155,7 +155,7 @@ theorem physicalSynthesis_parseval_candidate {d : ℕ} (k : HilbertKernel) (h : 
   rw [(physicalSynthesis k h hh).inner_map_map, lp.inner_eq_tsum]
   apply tsum_congr
   intro n
-  simpa only [RCLike.inner_apply, mul_comm]
+  simp only [RCLike.inner_apply, mul_comm]
 
 /-- The density requirement is deliberately explicit: no new completeness axiom. -/
 noncomputable def physicalHilbertBasis {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h)

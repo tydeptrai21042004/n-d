@@ -15,13 +15,23 @@ noncomputable def stripProfile (p : ℝ) (x z : ℂ) : ℂ :=
 theorem stripProfile_differentiable_candidate (p : ℝ) (x : ℂ) :
     Differentiable ℂ (stripProfile p x) := by
   by_cases hx : x = 0
-  · simp [stripProfile,hx]
+  · have E : stripProfile p x = (fun _ : ℂ => (0 : ℂ)) := by
+      funext z
+      simp [stripProfile, hx]
+    rw [E]
+    exact differentiable_const _
   · have hnorm : (‖x‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hx
-    simp only [stripProfile,if_neg hx]
-    apply Differentiable.const_mul
-    apply Differentiable.const_cpow
-    · fun_prop
-    · exact Or.inl hnorm
+    have E : stripProfile p x = (fun z : ℂ => x / (‖x‖ : ℂ) *
+        (‖x‖ : ℂ) ^ ((p : ℂ) * (1-z/2))) := by
+      funext z
+      exact if_neg hx
+    rw [E]
+    have H : Differentiable ℂ (fun z : ℂ =>
+        (‖x‖ : ℂ) ^ ((p : ℂ) * (1-z/2))) := by
+      apply Differentiable.const_cpow
+      · fun_prop
+      · first | exact Or.inl hnorm | exact fun _ => Or.inl hnorm
+    exact H.const_mul _
 
 theorem stripProfile_norm_candidate (p : ℝ) (x z : ℂ) (he : 0 < p*(1-z.re/2)) :
     ‖stripProfile p x z‖ = ‖x‖ ^ (p*(1-z.re/2)) := by
@@ -31,7 +41,7 @@ theorem stripProfile_norm_candidate (p : ℝ) (x z : ℂ) (he : 0 < p*(1-z.re/2)
     rw [stripProfile,if_neg hx,norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hn,
       div_self hn.ne',one_mul,Complex.norm_cpow_eq_rpow_re_of_pos hn]
     congr 1
-    simp [Complex.mul_re,Complex.div_re] <;> ring
+    simp [Complex.mul_re]
 
 theorem stripProfile_center_candidate (p θ : ℝ) (hθ : p*(1-θ/2)=1) (x : ℂ) :
     stripProfile p x (θ : ℂ) = x := by
@@ -50,7 +60,7 @@ theorem stripProfile_right_candidate (p : ℝ) (hp : 0 < p) (x z : ℂ) (hz : z.
     ‖stripProfile p x z‖ ^ 2 = ‖x‖ ^ p := by
   rw [stripProfile_norm_candidate p x z (by rw [hz]; linarith),← Real.rpow_natCast,
     ← Real.rpow_mul (norm_nonneg x),hz]
-  congr 1 <;> ring
+  congr 1; ring
 
 /-- A coarse strip bound independent of the imaginary coordinate. -/
 theorem stripProfile_bound_candidate (p : ℝ) (hp : 0 < p) (x z : ℂ)
@@ -84,13 +94,24 @@ theorem finite_bilinear_interpolation_candidate {I J : Type*} [Fintype I] [Finty
     ‖bilinearForm A x y‖ ≤ M₀ ^ (1-θ) * M₁ ^ θ := by
   let F : ℂ → ℂ := fun z => bilinearForm A (fun i => stripProfile p (x i) z) (fun j => stripProfile p (y j) z)
   have hdiff : Differentiable ℂ F := by
-    unfold F bilinearForm
-    apply Differentiable.sum
-    intro i hi
-    apply Differentiable.sum
-    intro j hj
-    exact ((stripProfile_differentiable_candidate p (x i)).const_mul (A i j)).mul
-      (stripProfile_differentiable_candidate p (y j))
+    let T : I → J → ℂ → ℂ := fun i j z =>
+      A i j * stripProfile p (x i) z * stripProfile p (y j) z
+    have hT (i : I) (j : J) : Differentiable ℂ (T i j) :=
+      ((stripProfile_differentiable_candidate p (x i)).const_mul (A i j)).mul
+        (stripProfile_differentiable_candidate p (y j))
+    have hrow (i : I) : Differentiable ℂ (∑ j : J, T i j) := by
+      apply Differentiable.sum
+      intro j _
+      exact hT i j
+    have hsum : Differentiable ℂ (∑ i : I, ∑ j : J, T i j) := by
+      apply Differentiable.sum
+      intro i _
+      exact hrow i
+    have E : F = (∑ i : I, ∑ j : J, T i j) := by
+      funext z
+      simp only [F, bilinearForm, Finset.sum_apply, T]
+    rw [E]
+    exact hsum
   have hB : BddAbove ((norm ∘ F) '' verticalClosedStrip 0 1) := by
     refine ⟨∑ i, ∑ j, ‖A i j‖ * max 1 (‖x i‖^p) * max 1 (‖y j‖^p), ?_⟩
     rintro a ⟨z,hz,rfl⟩

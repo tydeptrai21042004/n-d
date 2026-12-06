@@ -76,9 +76,9 @@ theorem exponential_character_integral_v63_candidate (z w : ℂ) (k : ℤ) :
   · simp only [if_pos H, if_pos (E.mpr H)]
   · simp only [if_neg H, if_neg (fun he => H (E.mp he))]
 
+set_option maxHeartbeats 1000000 in
 /-- Exact product of exponentials on the unit physical torus, before the
 Bessel coefficient reindexing. -/
-set_option maxHeartbeats 1000000 in
 theorem exponential_character_product_v63_candidate (z w : ℂ) (y : Frequency 1) :
     exponentialCharacterSeriesV63 z w y =
       Complex.exp (z * fourierKernel (y 0)) * Complex.exp (w * fourierKernel (-y 0)) := by

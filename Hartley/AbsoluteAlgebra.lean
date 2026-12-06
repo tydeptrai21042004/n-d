@@ -15,7 +15,9 @@ theorem realNonnegative_cast_candidate {d : ℕ} (f : Seq d) (hf : RealNonnegati
 
 theorem realNonnegative_norm_candidate {d : ℕ} (f : Seq d) (hf : RealNonnegativeSeq f) (n : Lattice d) :
     ‖f n‖ = (f n).re := by
-  rw [← realNonnegative_cast_candidate f hf n,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hf n).1]
+  calc
+    ‖f n‖ = ‖((f n).re : ℂ)‖ := congrArg norm (realNonnegative_cast_candidate f hf n).symm
+    _ = (f n).re := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hf n).1]
 
 /-- Nonnegative real convolution remains nonnegative, for actual infinite
 sequences. The real series is identified with the complex series. -/
@@ -26,10 +28,16 @@ theorem convF_nonnegative_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f g : Seq 
     funext m
     rw [Complex.ofReal_mul,realNonnegative_cast_candidate f hf,realNonnegative_cast_candidate g hg]
   have T : (∑' m, (((f m).re*(g (n-m)).re : ℝ) : ℂ)) = ((∑' m, (f m).re*(g (n-m)).re : ℝ) : ℂ) := by
-    first | exact Complex.ofReal_tsum.symm | exact?
-  unfold convF
-  rw [E,T,← Complex.ofReal_pow,← Complex.ofReal_mul]
-  exact ⟨by simpa using mul_nonneg (pow_nonneg hh.le d) (tsum_nonneg (fun m => mul_nonneg (hf m).1 (hg (n-m)).1)),by simp⟩
+    exact (Complex.ofReal_tsum (fun m => (f m).re * (g (n-m)).re)).symm
+  let r : ℝ := ∑' m, (f m).re * (g (n-m)).re
+  have hr : 0 ≤ r := tsum_nonneg (fun m => mul_nonneg (hf m).1 (hg (n-m)).1)
+  have H : convF h f g n = ((h^d * r : ℝ) : ℂ) := by
+    unfold convF
+    rw [E, T]
+    change (h : ℂ)^d * (r : ℂ) = _
+    push_cast
+  rw [H]
+  exact ⟨mul_nonneg (pow_nonneg hh.le d) hr, Complex.ofReal_im _⟩
 
 /-- On the positive cone the complex mass is exactly the weighted l1 norm. -/
 theorem positive_mass_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
@@ -40,7 +48,7 @@ theorem positive_mass_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d
     funext n
     rw [realNonnegative_norm_candidate f hn,realNonnegative_cast_candidate f hn]
   have J : (∑' n, (‖f n‖ : ℂ)) = ((∑' n, ‖f n‖ : ℝ) : ℂ) := by
-    first | exact Complex.ofReal_tsum.symm | exact?
+    exact (Complex.ofReal_tsum (fun n => ‖f n‖)).symm
   rw [seqNorm_one_real_sum h hh f hs,ENNReal.toReal_ofReal (mul_nonneg (pow_nonneg hh.le _) (tsum_nonneg (fun n => norm_nonneg _))),Complex.ofReal_mul,Complex.ofReal_pow]
   congr 1
   calc
@@ -58,8 +66,14 @@ theorem convF_positive_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f g : Se
   have K := congrArg Complex.re H
   simp only [Complex.ofReal_re] at K
   have E : (seqNorm h 1 (convF h f g)).toReal = (seqNorm h 1 f * seqNorm h 1 g).toReal := by rw [ENNReal.toReal_mul]; exact K
-  have J := congrArg ENNReal.ofReal E
-  simpa only [ENNReal.ofReal_toReal hm.2.ne, ENNReal.ofReal_toReal (ENNReal.mul_ne_top hf.2.ne hg.2.ne)] using J
+  have hfin : seqNorm h 1 (convF h f g) ≠ ⊤ := hm.2.ne
+  have hfFin : seqNorm h 1 f ≠ ⊤ := hf.2.ne
+  have hgFin : seqNorm h 1 g ≠ ⊤ := hg.2.ne
+  calc
+    seqNorm h 1 (convF h f g) = ENNReal.ofReal (seqNorm h 1 (convF h f g)).toReal :=
+      (ENNReal.ofReal_toReal hfin).symm
+    _ = ENNReal.ofReal (seqNorm h 1 f * seqNorm h 1 g).toReal := congrArg ENNReal.ofReal E
+    _ = seqNorm h 1 f * seqNorm h 1 g := ENNReal.ofReal_toReal (ENNReal.mul_ne_top hfFin hgFin)
 
 /-- The normalized unit is exactly the unit frequency multiplier. -/
 theorem fourier_delta_zero_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
@@ -74,14 +88,24 @@ theorem delta_norm_one_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
   have H : RealNonnegativeSeq (delta h (0 : Lattice d)) := by
     intro n
     by_cases hn : n=0
-    · subst n; rw [delta,if_pos rfl,← Complex.ofReal_pow,← Complex.ofReal_inv]; simp [inv_nonneg.mpr (pow_nonneg hh.le d)]
+    · subst n
+      have E : delta h (0 : Lattice d) 0 = ((((h^d)⁻¹ : ℝ)) : ℂ) := by
+        rw [delta, if_pos rfl]
+        push_cast
+      rw [E]
+      exact ⟨inv_nonneg.mpr (pow_nonneg hh.le d), Complex.ofReal_im _⟩
     · simp [delta,hn]
   have J := positive_mass_norm_candidate h hh (delta h (0 : Lattice d)) (delta_mem_one h hh) H
   rw [← fourier_zero_mass h (delta h (0 : Lattice d)),fourier_delta_zero_candidate h hh] at J
   have E := congrArg Complex.re J
   simp only [Complex.one_re,Complex.ofReal_re] at E
-  have K := congrArg ENNReal.ofReal E.symm
-  simpa only [ENNReal.ofReal_toReal (delta_mem_one (d:=d) h hh).2.ne,ENNReal.ofReal_one] using K
+  have hfin : seqNorm h 1 (delta h (0 : Lattice d)) ≠ ⊤ :=
+    (delta_mem_one (d:=d) h hh).2.ne
+  calc
+    seqNorm h 1 (delta h (0 : Lattice d)) = ENNReal.ofReal (seqNorm h 1 (delta h (0 : Lattice d))).toReal :=
+      (ENNReal.ofReal_toReal hfin).symm
+    _ = ENNReal.ofReal 1 := congrArg ENNReal.ofReal E.symm
+    _ = 1 := ENNReal.ofReal_one
 
 /-- Heat semigroup from the exact transform of each l1 heat kernel. The
 Bessel/membership and transform hypotheses are still open, not hidden. -/
