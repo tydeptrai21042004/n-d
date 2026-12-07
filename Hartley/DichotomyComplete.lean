@@ -148,10 +148,9 @@ theorem beta_four_thirds_power_candidate : (ENNReal.ofReal (Targets.beta (4/3)))
     _ = ENNReal.ofReal 2 := by
       congr 1
       change ((2 : ℝ) ^ (1/4 : ℝ)) ^ (4 : ℕ) = 2
-      calc
-        _ = (2 : ℝ) ^ ((1/4 : ℝ) * (4 : ℝ)) := by
-          rw [Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_natCast]
-        _ = 2 := by norm_num [Real.rpow_one]
+      rw [← Real.rpow_natCast ((2 : ℝ) ^ (1/4 : ℝ)) 4,
+        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num [Real.rpow_one]
     _ = 2 := ENNReal.ofReal_ofNat 2
 
 /-- Explicit fourth-exponent separation chain, in the original constants. -/

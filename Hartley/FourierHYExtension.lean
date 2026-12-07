@@ -85,7 +85,7 @@ theorem fourier_point_equality_unit_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1
     unfold Targets.conjExp
     exact ENNReal.inv_ne_zero.mpr (ne_of_lt (tsub_le_self.trans_lt ENNReal.one_lt_top))
   have E : (Finsupp.single m c : Seq d) = fun n => c * Finsupp.single m (1:ℂ) n := by
-    funext n; by_cases H : n = m <;> simp [Finsupp.single_apply,H,Ne.symm]
+    funext n; by_cases H : n = m <;> simp [H]
   have T : fourier 1 (Finsupp.single m c) = fun y => c * fourier 1 (Finsupp.single m 1) y := by
     funext y
     unfold fourier
@@ -105,7 +105,13 @@ theorem fourier_point_equality_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     freqNorm h (Targets.conjExp p) (fourier h (Finsupp.single m c)) = seqNorm h p (Finsupp.single m c) := by
   classical
   by_cases hc : c = 0
-  · subst c; simp [fourier, freqNorm, seqNorm]
+  · subst c
+    have hz : fourier h (0 : Seq d) = 0 := by
+      funext y
+      simp [fourier]
+    have hf : (Finsupp.single m (0 : ℂ) : Seq d) = 0 := by simp
+    rw [hf, hz]
+    simp [freqNorm, seqNorm]
   let f : FinSeq d := Finsupp.single m c
   have hf : (f : Seq d) ≠ 0 := by
     intro H; have J := congrFun H m; exact hc (by simpa [f] using J)

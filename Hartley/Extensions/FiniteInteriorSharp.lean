@@ -19,7 +19,7 @@ theorem flat_moment_from_square_candidate {X : Type*} [Fintype X]
   rcases hv k with H | H
   · rw [H,Real.zero_rpow hq.ne',Real.zero_rpow (by norm_num : (2:ℝ) ≠ 0),mul_zero]
   · rw [H,← Real.rpow_add hB]
-    congr 1 <;> ring
+    congr 1; ring
 
 section GenericGramDecidability
 
@@ -56,16 +56,21 @@ theorem flat_HY_ratio_candidate {X : Type*} [Fintype X] [Nonempty X]
     have J : q*(1/q)=1 := by field_simp [hq.ne']
     calc
       _ = q*(1/q)-2*(1/q) := by ring
-      _ = _ := by rw [J]; linarith
+      _ = _ := by
+        rw [J]
+        simp only [div_eq_mul_inv, one_mul] at hc ⊢
+        linarith
   rw [ex]
-  have ey : (2/p-1)+1/q=1/p := by linarith
+  have ey : (2/p-1)+1/q=1/p := by
+    simp only [div_eq_mul_inv, one_mul] at hc ⊢
+    linarith
   rw [ey]
 
 end GenericGramDecidability
 
 /-- The exact four-step sign change of the Hartley kernel. -/
 theorem cas_pi_shift_v43_candidate (x : ℝ) : cas (x+Real.pi) = -cas x := by
-  simp [cas,Real.cos_add,Real.sin_add,Real.cos_pi,Real.sin_pi] <;> ring
+  simp [cas,Real.cos_add,Real.sin_add,Real.cos_pi,Real.sin_pi]; ring
 
 theorem cas_nat_pi_shift_v43_candidate (x : ℝ) (n : ℕ) :
     cas (x+(n:ℝ)*Real.pi) = (-1:ℝ)^n * cas x := by
@@ -107,14 +112,34 @@ theorem flat_row_difference_v43_candidate (k : ℕ) :
           Real.cos_pi_div_four,Real.sin_pi_div_four]; ring
       simp [Z]
 
+/-- Two distinct signed point masses have squared modulus equal to the sum
+of their two indicator functions. -/
+private theorem signedTwoPoint_square_v43 {X : Type*} [DecidableEq X]
+    (u v n : X) (hn : u ≠ v) :
+    ‖(if n = u then (1 : ℂ) else if n = v then -1 else 0)‖ ^ (2 : ℝ) =
+      (if n = u then (1 : ℝ) else 0) + (if n = v then 1 else 0) := by
+  by_cases hu : n = u
+  · have hv : n ≠ v := fun E => hn (hu.symm.trans E)
+    simp [hu, hv]
+  · by_cases hv : n = v <;> simp [hu, hv]
+
+private theorem signedTwoPoint_sub_v43 {X : Type*} [DecidableEq X]
+    (u v n : X) (hn : u ≠ v) :
+    (if n = u then (1 : ℂ) else if n = v then -1 else 0) =
+      (if n = u then 1 else 0) - (if n = v then 1 else 0) := by
+  by_cases hu : n = u
+  · have hv : n ≠ v := fun E => hn (hu.symm.trans E)
+    simp [hu, hv]
+  · by_cases hv : n = v <;> simp [hu, hv]
+
 /-- Actual two-point row witness for the joint kernel in every positive dimension. -/
 noncomputable def jointInteriorWitness (l d : ℕ) [NeZero (8*l)] : Grid (8*l) (d+1) → ℂ :=
   fun n => if n=Fin.cons (l : ZMod (8*l)) (fun _ : Fin d => 0) then 1
     else if n=Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => 0) then -1 else 0
 
 theorem jointInterior_indices_ne_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
-    Fin.cons (l : ZMod (8*l)) (fun _ : Fin d => 0) ≠
-    Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => 0) := by
+    Fin.cons (l : ZMod (8*l)) (fun _ : Fin d => (0 : ZMod (8*l))) ≠
+    Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => (0 : ZMod (8*l))) := by
   intro E
   have H := congrArg ZMod.val (congrFun E (0 : Fin (d+1)))
   simp only [Fin.cons_zero,ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : l<8*l),
@@ -130,14 +155,11 @@ theorem jointInterior_input_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
   have hn : u≠v := jointInterior_indices_ne_candidate l d hl
   have H (n : Grid (8*l) (d+1)) : ‖jointInteriorWitness l d n‖^(2:ℝ) =
       (if n=u then 1 else 0)+(if n=v then 1 else 0) := by
-    by_cases hu : n=u
-    · subst n; simp [jointInteriorWitness,u,v,hn]
-    · by_cases hv : n=v
-      · subst n; simp [jointInteriorWitness,u,v,hn.symm]
-      · simp [jointInteriorWitness,u,v,hu,hv]
+    simpa only [jointInteriorWitness, u, v] using signedTwoPoint_square_v43 u v n hn
   constructor
   · intro n; unfold jointInteriorWitness; split_ifs <;> simp
-  · simp_rw [H,Finset.sum_add_distrib]; simp
+  · simp_rw [H, Finset.sum_add_distrib]
+    norm_num [Finset.sum_ite_eq']
 
 theorem jointInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l)
     (k : Grid (8*l) (d+1)) :
@@ -149,9 +171,7 @@ theorem jointInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l)
   have hn : u≠v := jointInterior_indices_ne_candidate l d hl
   have E (n : Grid (8*l) (d+1)) : jointInteriorWitness l d n =
       (if n=u then 1 else 0)-(if n=v then 1 else 0) := by
-    by_cases hu : n=u
-    · subst n; simp [jointInteriorWitness,u,v,hn]
-    · simp [jointInteriorWitness,u,v,hu]; split_ifs <;> ring
+    simpa only [jointInteriorWitness, u, v] using signedTwoPoint_sub_v43 u v n hn
   have T : finiteTransform finiteJointKernel (jointInteriorWitness l d) k =
       (finiteJointKernel u k:ℂ)-(finiteJointKernel v k:ℂ) := by
     unfold finiteTransform
@@ -206,14 +226,12 @@ theorem interiorCoordinate_input_candidate (l : ℕ) [NeZero (8*l)] (hl : 0<l) :
   have hn := interiorCoordinate_ne_candidate l hl
   have H (n : ZMod (8*l)) : ‖interiorCoordinate l n‖^(2:ℝ) =
       (if n=(l:ZMod (8*l)) then 1 else 0)+(if n=((5*l:ℕ):ZMod (8*l)) then 1 else 0) := by
-    by_cases hu : n=(l:ZMod (8*l))
-    · subst n; simp [interiorCoordinate,hn]
-    · by_cases hv : n=((5*l:ℕ):ZMod (8*l))
-      · subst n; simp [interiorCoordinate,hn.symm]
-      · simp [interiorCoordinate,hu,hv]
+    simpa only [interiorCoordinate] using
+      signedTwoPoint_square_v43 (l : ZMod (8*l)) ((5*l:ℕ):ZMod (8*l)) n hn
   constructor
   · intro n; unfold interiorCoordinate; split_ifs <;> simp
-  · simp_rw [H,Finset.sum_add_distrib]; simp
+  · simp_rw [H, Finset.sum_add_distrib]
+    norm_num [Finset.sum_ite_eq']
 
 theorem interiorCoordinate_output_candidate (l : ℕ) [NeZero (8*l)] (hl : 0<l)
     (k : ZMod (8*l)) :
@@ -223,9 +241,8 @@ theorem interiorCoordinate_output_candidate (l : ℕ) [NeZero (8*l)] (hl : 0<l)
   have hn := interiorCoordinate_ne_candidate l hl
   have E (n : ZMod (8*l)) : interiorCoordinate l n =
       (if n=(l:ZMod (8*l)) then 1 else 0)-(if n=((5*l:ℕ):ZMod (8*l)) then 1 else 0) := by
-    by_cases hu : n=(l:ZMod (8*l))
-    · subst n; simp [interiorCoordinate,hn]
-    · simp [interiorCoordinate,hu]; split_ifs <;> ring
+    simpa only [interiorCoordinate] using
+      signedTwoPoint_sub_v43 (l : ZMod (8*l)) ((5*l:ℕ):ZMod (8*l)) n hn
   simp_rw [E,sub_mul,Finset.sum_sub_distrib,ite_mul,one_mul,zero_mul]
   simp only [Finset.sum_ite_eq',Finset.mem_univ,if_true]
   rw [ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : l<8*l),
@@ -270,9 +287,15 @@ theorem sepInterior_input_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0<l) :
     simpa using flat_product_v43_candidate (Finset.univ : Finset (Fin d))
       (fun j => ‖interiorCoordinate l (n j)‖) 1 (fun j _ => H (n j))
   · unfold sepInteriorWitness
-    simp_rw [norm_prod,Real.rpow_two,Finset.prod_pow]
-    rw [← Fintype.prod_sum]
-    simp only [← Real.rpow_two,E,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+    simp_rw [norm_prod, Real.rpow_two, ← Finset.prod_pow]
+    have P : (∑ n : Grid (8*l) d, ∏ j : Fin d, ‖interiorCoordinate l (n j)‖ ^ (2 : ℕ)) =
+        ∏ j : Fin d, ∑ a : ZMod (8*l), ‖interiorCoordinate l a‖ ^ (2 : ℕ) :=
+      (Fintype.prod_sum (fun (_ : Fin d) (a : ZMod (8*l)) =>
+        ‖interiorCoordinate l a‖ ^ (2 : ℕ))).symm
+    rw [P]
+    have E' : (∑ a : ZMod (8*l), ‖interiorCoordinate l a‖ ^ (2 : ℕ)) = 2 := by
+      simpa only [Real.rpow_two] using E
+    simp only [E', Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 theorem sepInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0<l)
     (k : Grid (8*l) d) :
@@ -282,7 +305,13 @@ theorem sepInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0<l)
   unfold finiteTransform finiteSepKernel sepInteriorWitness
   push_cast
   simp_rw [← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum,norm_prod]
+  have P : (∑ n : Grid (8*l) d, ∏ j : Fin d, interiorCoordinate l (n j) *
+      (cas (2*Real.pi/(8*(l:ℝ))*(n j).val*(k j).val):ℂ)) =
+      ∏ j : Fin d, ∑ a : ZMod (8*l), interiorCoordinate l a *
+        (cas (2*Real.pi/(8*(l:ℝ))*a.val*(k j).val):ℂ) :=
+    (Fintype.prod_sum (fun (j : Fin d) (a : ZMod (8*l)) =>
+      interiorCoordinate l a * (cas (2*Real.pi/(8*(l:ℝ))*a.val*(k j).val):ℂ))).symm
+  rw [P, norm_prod]
   have H := flat_product_v43_candidate (Finset.univ : Finset (Fin d))
     (fun j => ‖∑ n : ZMod (8*l), interiorCoordinate l n *
       (cas (2*Real.pi/(8*l:ℕ)*n.val*(k j).val):ℂ)‖) (2*Real.sqrt 2)
