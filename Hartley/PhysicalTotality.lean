@@ -62,7 +62,14 @@ theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     filter_upwards [hcomp, Hq0] with y hy hy0
     exact hy.symm.trans hy0
   apply Lp.ext
-  exact ((ae_smul_measure_iff hw).mp ha).trans (Lp.coeFn_zero _ _ _).symm
+  have ha' : (G : Frequency d → ℂ) =ᵐ[freqMeasure d h] 0 := by
+    unfold physicalProbability at ha
+    first
+    | exact (Measure.ae_ennreal_smul_measure_iff hw).mp ha
+    | exact (Measure.ae_smul_measure_iff hw).mp ha
+    | rw [Filter.EventuallyEq, ae_iff] at ha ⊢
+      simpa only [Measure.smul_apply, smul_eq_mul, mul_eq_zero, hw, false_or] using ha
+  exact ha'.trans (Lp.coeFn_zero _ _ _).symm
 
 /-- A closed span with zero annihilator is the full Hilbert space. Use the
 orthogonal projection onto the closed span explicitly. -/

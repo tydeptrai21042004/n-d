@@ -6,8 +6,8 @@ namespace Hartley
 
 /-- The point at zero has constant kernel one, hence unit ratio. -/
 theorem hartley_zero_unit_ratio_candidate (p : ℝ≥0∞) (hp : 1 < p) (hp2 : p < 2) :
-    freqNorm 1 (Targets.conjExp p) (jointHartley 1 (Finsupp.single 0 1)) /
-      seqNorm 1 p (Finsupp.single 0 1) = 1 := by
+    freqNorm 1 (Targets.conjExp p) (jointHartley 1 (Finsupp.single (0 : Lattice 1) 1)) /
+      seqNorm 1 p (Finsupp.single (0 : Lattice 1) 1) = 1 := by
   obtain ⟨hq,ht,_,_,_⟩ := interior_conjugate_candidate p hp hp2
   let q := Targets.conjExp p
   have E : jointHartley 1 (Finsupp.single (0 : Lattice 1) 1) = (fun _ => (1:ℂ)) := by
@@ -24,7 +24,7 @@ theorem hartley_point_scalar_ratio_candidate (p : ℝ≥0∞) (hp : 1 ≤ p) (m 
     freqNorm 1 (Targets.conjExp p) (jointHartley 1 (Finsupp.single m z)) / seqNorm 1 p (Finsupp.single m z) =
     freqNorm 1 (Targets.conjExp p) (jointHartley 1 (Finsupp.single m 1)) / seqNorm 1 p (Finsupp.single m 1) := by
   have E : (Finsupp.single m z : Seq 1) = fun n => z * Finsupp.single m (1:ℂ) n := by
-    funext n; by_cases h : n=m <;> simp [Finsupp.single_apply,h,Ne.symm]
+    funext n; by_cases h : n=m <;> simp [h]
   have T : jointHartley 1 (Finsupp.single m z) = fun y => z * jointHartley 1 (Finsupp.single m 1) y := by
     funext y
     unfold jointHartley
@@ -55,10 +55,59 @@ theorem hartley_point_nonattainment_candidate (h : ℝ) (hh : 0 < h) (p : ℝ≥
   · subst m; rw [hartley_zero_unit_ratio_candidate p hp hp2]; exact A.trans B
   · rw [hartley_nonzero_unit_ratio_candidate m hm p hp hp2]; exact B
 
+private theorem dichotomyExponent : (4/3 : ℝ≥0∞) = ENNReal.ofReal (4/3 : ℝ) := by
+  simpa only [ENNReal.ofReal_ofNat] using
+    (ENNReal.ofReal_div_of_pos (x := (4 : ℝ)) (by norm_num : (0 : ℝ) < 3)).symm
+
+private theorem dichotomyExponent_ge_one : (1 : ℝ≥0∞) ≤ 4/3 := by
+  calc
+    1 = ENNReal.ofReal 1 := ENNReal.ofReal_one.symm
+    _ ≤ ENNReal.ofReal (4/3 : ℝ) := ENNReal.ofReal_le_ofReal (by norm_num)
+    _ = 4/3 := dichotomyExponent.symm
+
+private theorem dichotomyExponent_le_two : (4/3 : ℝ≥0∞) ≤ 2 := by
+  calc
+    4/3 = ENNReal.ofReal (4/3 : ℝ) := dichotomyExponent
+    _ ≤ ENNReal.ofReal 2 := ENNReal.ofReal_le_ofReal (by norm_num)
+    _ = 2 := ENNReal.ofReal_ofNat 2
+
+private theorem dichotomyConjugate : Targets.conjExp (4/3) = 4 := by
+  unfold Targets.conjExp
+  calc
+    _ = (ENNReal.ofReal (1 - (4/3 : ℝ)⁻¹))⁻¹ := by
+      rw [ENNReal.ofReal_sub _ (by norm_num : (0 : ℝ) ≤ (4/3 : ℝ)⁻¹),
+        ENNReal.ofReal_one, ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 4/3),
+        ← dichotomyExponent]
+    _ = ENNReal.ofReal ((1 - (4/3 : ℝ)⁻¹)⁻¹) :=
+      (ENNReal.ofReal_inv_of_pos (by norm_num : (0 : ℝ) < 1 - (4/3 : ℝ)⁻¹)).symm
+    _ = ENNReal.ofReal 4 := congrArg ENNReal.ofReal (by norm_num)
+    _ = 4 := ENNReal.ofReal_ofNat 4
+
+private theorem dichotomyThreeHalves : (3/2 : ℝ≥0∞) = ENNReal.ofReal (3/2 : ℝ) := by
+  simpa only [ENNReal.ofReal_ofNat] using
+    (ENNReal.ofReal_div_of_pos (x := (3 : ℝ)) (by norm_num : (0 : ℝ) < 2)).symm
+
+private theorem dichotomyExponent_gt_one : (1 : ℝ≥0∞) < 4/3 := by
+  rw [dichotomyExponent, ← ENNReal.ofReal_one]
+  exact (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top).1 (by rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]; norm_num)
+
+private theorem dichotomyExponent_lt_two : (4/3 : ℝ≥0∞) < 2 := by
+  rw [dichotomyExponent, ← ENNReal.ofReal_ofNat 2]
+  exact (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top).1 (by rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]; norm_num)
+
+private theorem dichotomyThreeHalves_ge_one : (1 : ℝ≥0∞) ≤ 3/2 := by
+  rw [dichotomyThreeHalves, ← ENNReal.ofReal_one]
+  exact ENNReal.ofReal_le_ofReal (by norm_num)
+
+private theorem dichotomyTwo_lt_square : (2 : ℝ≥0∞) < (3/2 : ℝ≥0∞)^ (2 : ℕ) := by
+  rw [dichotomyThreeHalves, ← ENNReal.ofReal_pow (by norm_num : 0 ≤ (3/2 : ℝ)),
+    ← ENNReal.ofReal_ofNat 2]
+  exact (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top).1 (by rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]; norm_num)
+
 /-- Exact fourth moment of the single point witness, using the same
 orthogonality calculation as the two-point improvement. -/
 theorem kappa_four_thirds_power_candidate : (Targets.kappaIntegral (4/3))^4 = (3/2 : ℝ≥0∞) := by
-  rw [kappa_point_candidate (4/3) (by norm_num) (by norm_num),show Targets.conjExp (4/3)=4 by norm_num [Targets.conjExp]]
+  rw [kappa_point_candidate (4/3) dichotomyExponent_gt_one dichotomyExponent_lt_two, dichotomyConjugate]
   let F := jointHartley 1 (perturbWitness 0)
   letI : IsFiniteMeasure (freqMeasure 1 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
   obtain ⟨hc,M,hM⟩ := charPoly_continuous_bounded (charPoly_joint (perturbWitness 0))
@@ -67,34 +116,52 @@ theorem kappa_four_thirds_power_candidate : (Targets.kappaIntegral (4/3))^4 = (3
     have E : (fun y : Frequency 1 => ‖F y‖^(4:ℝ)) = fun y => (cas (y 0))^4 := by
       funext y
       rw [show F y = (cas (y 0) : ℂ) by simpa using perturbWitness_transform 0 y,
-        Complex.norm_real,Real.norm_eq_abs,show (4:ℝ)=((4:ℕ):ℝ) by norm_num,Real.rpow_natCast,abs_pow]
+        Complex.norm_real,Real.norm_eq_abs,show (4:ℝ)=((4:ℕ):ℝ) by norm_num,Real.rpow_natCast, ← abs_pow]
       exact abs_of_nonneg (by positivity)
-    rw [E,← integral_map (measurable_pi_apply (0 : Fin 1)).aemeasurable
-      (by apply Continuous.aestronglyMeasurable; unfold cas; fun_prop),freqMeasure_eval (0 : Fin 1)]
-    have I := twoPoint_fourth_integral 0
-    simp only [zero_mul,sub_zero,zero_pow (by decide : (4:ℕ) ≠ 0),add_zero,mul_zero] at I
+    rw [E]
+    have hcG : Continuous (fun t : ℝ => cas t ^ (4 : ℕ)) := by
+      unfold cas
+      fun_prop
+    have Hmap := integral_map (μ := freqMeasure 1 1)
+      (measurable_pi_apply (0 : Fin 1)).aemeasurable hcG.aestronglyMeasurable
+    rw [freqMeasure_eval (0 : Fin 1)] at Hmap
+    refine Hmap.symm.trans ?_
+    have I := twoPoint_fourth_integral (0 : ℝ)
+    simp only [zero_mul, sub_zero, zero_pow (by decide : (4 : ℕ) ≠ 0), add_zero, mul_zero] at I
     rw [integral_complex_ofReal] at I
-    simpa using congrArg Complex.re I
+    have J := congrArg Complex.re I
+    norm_num at J ⊢
+    exact J
   change (eLpNorm F 4 (freqMeasure 1 1))^4 = _
-  rw [bounded_eLpNorm_formula F hc M hM0 hM 4 (by norm_num) (by norm_num),H,← ENNReal.rpow_natCast,← ENNReal.rpow_mul]
-  norm_num [ENNReal.rpow_one]
+  rw [bounded_eLpNorm_formula F hc M hM0 hM 4 (by norm_num) (by norm_num)]
+  norm_num only [ENNReal.toReal_ofNat]
+  rw [H, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  norm_num [ENNReal.rpow_one, dichotomyThreeHalves]
 
 theorem beta_four_thirds_power_candidate : (ENNReal.ofReal (Targets.beta (4/3)))^4 = (2 : ℝ≥0∞) := by
   unfold Targets.beta Targets.reciprocal
   have E : (((4/3 : ℝ≥0∞)⁻¹).toReal - 1/2) = (1/4 : ℝ) := by norm_num
-  rw [E,← ENNReal.ofReal_pow (Real.rpow_nonneg (by norm_num) _),← Real.rpow_natCast,← Real.rpow_mul (by norm_num : 0≤(2:ℝ))]
-  norm_num
+  rw [E]
+  calc
+    _ = ENNReal.ofReal ((Real.rpow 2 (1/4)) ^ (4 : ℕ)) :=
+      (ENNReal.ofReal_pow (Real.rpow_nonneg (by norm_num : 0 ≤ (2 : ℝ)) (1/4)) 4).symm
+    _ = ENNReal.ofReal 2 := by
+      congr 1
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : 0 ≤ (2 : ℝ))]
+      norm_num [Real.rpow_one]
+    _ = 2 := ENNReal.ofReal_ofNat 2
 
 /-- Explicit fourth-exponent separation chain, in the original constants. -/
 theorem fourth_exponent_chain_candidate (d : ℕ) (h : ℝ) (hd : 2 ≤ d) (hh : 0 < h) :
     ((3/2 : ℝ≥0∞) ^ ((d:ℝ)/4)) ≤ Targets.C (@sepHartley d) h (4/3) ∧
     ((2:ℝ≥0∞)^(1/4:ℝ)) < ((3/2 : ℝ≥0∞)^((d:ℝ)/4)) ∧
     Targets.C (@jointHartley d) h (4/3) ≤ (2:ℝ≥0∞)^(1/4:ℝ) := by
-  have H := jointHYAll_candidate.1 d h (4/3) (by omega) hh (by norm_num) (by norm_num)
+  have H := jointHYAll_candidate.1 d h (4/3) (by omega) hh dichotomyExponent_ge_one dichotomyExponent_le_two
   have K : Targets.kappaIntegral (4/3) = (3/2 : ℝ≥0∞)^(1/4:ℝ) := by
     have E := kappa_four_thirds_power_candidate
     rw [← ENNReal.rpow_natCast] at E
     have E' := congrArg (fun x : ℝ≥0∞ => x^(1/4:ℝ)) E
+    dsimp only at E'
     rw [← ENNReal.rpow_mul] at E'
     norm_num [ENNReal.rpow_one] at E'
     exact E'
@@ -102,6 +169,7 @@ theorem fourth_exponent_chain_candidate (d : ℕ) (h : ℝ) (hd : 2 ≤ d) (hh :
     have E := beta_four_thirds_power_candidate
     rw [← ENNReal.rpow_natCast] at E
     have E' := congrArg (fun x : ℝ≥0∞ => x^(1/4:ℝ)) E
+    dsimp only at E'
     rw [← ENNReal.rpow_mul] at E'
     norm_num [ENNReal.rpow_one] at E'
     exact E'
@@ -112,7 +180,7 @@ theorem fourth_exponent_chain_candidate (d : ℕ) (h : ℝ) (hd : 2 ≤ d) (hh :
     rw [← ENNReal.rpow_mul,← ENNReal.rpow_mul]
     norm_num only [show (1/4:ℝ)*4=1 by norm_num,ENNReal.rpow_one,show (d:ℝ)/4*4=d by ring]
     rw [ENNReal.rpow_natCast]
-    exact (by norm_num : (2:ℝ≥0∞)<(3/2:ℝ≥0∞)^2).trans_le (pow_le_pow_right₀ (by norm_num) hd)
+    exact dichotomyTwo_lt_square.trans_le (pow_le_pow_right₀ dichotomyThreeHalves_ge_one hd)
   · rw [H.2.2.2.1,← B]; exact H.2.2.2.2.1
 
 /-- Growth to infinity follows directly from the geometric lower bound. -/

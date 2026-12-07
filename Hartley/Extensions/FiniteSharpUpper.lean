@@ -38,7 +38,7 @@ theorem finite_HY_normalized_from_gram_candidate {X : Type*} [Fintype X] [Nonemp
     have H₁ : 1/p ≤ 1 := (div_le_one (by linarith)).2 hp.le
     have H₂ : 1/2 ≤ 1/p := (div_le_div_iff₀ (by norm_num) (by linarith)).2 (by linarith)
     constructor <;> dsimp [θ] <;> linarith
-  have hc : p*(1-θ/2)=1 := by dsimp [θ]; field_simp [show p ≠ 0 by linarith] <;> ring
+  have hc : p*(1-θ/2)=1 := by dsimp [θ]; field_simp [show p ≠ 0 by linarith]; ring
   have H := matrix_normalized_HY_candidate K w (by intro j; positivity) M hM
     (by intro i j; simpa [K,Complex.norm_real,Real.norm_eq_abs] using hA i j)
     HL2 p q θ hp hq hpq hθ hc f (by simpa [weightedPower] using hf)
@@ -65,7 +65,12 @@ theorem finite_HY_from_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       have H' := Real.rpow_pos_of_pos (norm_pos_iff.mpr hn) p
       linarith
     subst f
-    simp [cyclicMoment,finiteTransform,Real.zero_rpow (show p≠0 by linarith),Real.zero_rpow (show q≠0 by linarith),Real.zero_rpow (show 1/p≠0 by positivity),Real.zero_rpow (show 1/q≠0 by positivity)]
+    have hp0 : p ≠ 0 := by linarith
+    have hq0 : q ≠ 0 := by linarith
+    have hpInv : p⁻¹ ≠ 0 := inv_ne_zero hp0
+    have hqInv : q⁻¹ ≠ 0 := inv_ne_zero hq0
+    simp [cyclicMoment, finiteTransform, Real.zero_rpow hp0, Real.zero_rpow hq0,
+      Real.zero_rpow hqInv, Real.zero_rpow hpInv]
   · let R := S^(1/p)
     have hR : 0 < R := Real.rpow_pos_of_pos (lt_of_le_of_ne hS (Ne.symm hs)) _
     have hRp : R^p=S := by
@@ -73,7 +78,12 @@ theorem finite_HY_from_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       rw [← Real.rpow_mul hS,one_div,inv_mul_cancel₀ (show p≠0 by linarith),Real.rpow_one]
     let x : X → ℂ := fun i => f i/(R:ℂ)
     have hx : ∑ i, ‖x i‖^p=1 := by
-      simp_rw [x,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,Real.div_rpow (norm_nonneg _) hR.le,Finset.sum_div]
+      have EP (i : X) : ‖x i‖^p = ‖f i‖^p / R^p := by
+        dsimp only [x]
+        rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR,
+          Real.div_rpow (norm_nonneg _) hR.le]
+      simp only [EP]
+      rw [← Finset.sum_div]
       change S/R^p=1
       rw [hRp,div_self hs]
     have H := finite_HY_normalized_from_gram_candidate A M hM hA hG p q hp hp2 hq hpq x hx
@@ -82,8 +92,13 @@ theorem finite_HY_from_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       rw [Finset.sum_div]
       apply Finset.sum_congr rfl
       intro i hi; ring
-    simp_rw [cyclicMoment,E,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,
-      Real.div_rpow (norm_nonneg _) hR.le,Finset.sum_div,← mul_div_assoc] at H
+    have EQ (k : X) : ‖finiteTransform A x k‖^q =
+        ‖finiteTransform A f k‖^q / R^q := by
+      rw [E, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR,
+        Real.div_rpow (norm_nonneg _) hR.le]
+    unfold cyclicMoment at H
+    simp only [EQ] at H
+    rw [← Finset.sum_div, ← mul_div_assoc] at H
     have hT : 0 ≤ (Fintype.card X:ℝ)⁻¹ * ∑ k, ‖finiteTransform A f k‖^q := by positivity
     rw [Real.div_rpow hT (Real.rpow_nonneg hR.le _),← Real.rpow_mul hR.le,
       show q*(1/q)=1 by field_simp [show q≠0 by linarith],Real.rpow_one] at H
@@ -141,14 +156,22 @@ theorem finite_HY_one_witness_candidate {X : Type*} [Fintype X] (A : X → X →
   classical
   let f : X → ℂ := fun i => if i=n then 1 else 0
   refine ⟨f,?_,?_⟩
-  · simp [f]
-  · unfold finiteTransform
-    simp [f,Complex.norm_real,Real.norm_eq_abs]
+  · have E (i : X) : ‖f i‖ = if i = n then (1 : ℝ) else 0 := by
+      by_cases hi : i = n <;> simp [f, hi]
+    simp only [E]
+    simp
+  · have E (i : X) : f i * (A i k : ℂ) = if i = n then (A n k : ℂ) else 0 := by
+      by_cases hi : i = n
+      · subst i; simp [f]
+      · simp [f, hi]
+    unfold finiteTransform
+    simp only [E]
+    simp [Complex.norm_real, Real.norm_eq_abs]
 
 /-- Actual sharp p=1 witnesses at all positive multiples of eight. -/
 theorem finite_HY_one_grid_witnesses_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
-    (∃ (f : Grid (8*l) (d+1) → ℂ) k, (∑ i, ‖f i‖)=1 ∧ ‖finiteTransform finiteJointKernel f k‖=Real.sqrt 2) ∧
-    (∃ (f : Grid (8*l) (d+1) → ℂ) k, (∑ i, ‖f i‖)=1 ∧ ‖finiteTransform finiteSepKernel f k‖=(Real.sqrt 2)^(d+1)) := by
+    (∃ (f : Grid (8*l) (d+1) → ℂ) (k : Grid (8*l) (d+1)), (∑ i, ‖f i‖)=1 ∧ ‖finiteTransform finiteJointKernel f k‖=Real.sqrt 2) ∧
+    (∃ (f : Grid (8*l) (d+1) → ℂ) (k : Grid (8*l) (d+1)), (∑ i, ‖f i‖)=1 ∧ ‖finiteTransform finiteSepKernel f k‖=(Real.sqrt 2)^(d+1)) := by
   let a : Fin (2*l) := ⟨0,by omega⟩
   let u : Fin (2*l) × Grid (8*l) d := (a,0)
   let v : Fin (d+1) → Fin (2*l) := fun _ => a

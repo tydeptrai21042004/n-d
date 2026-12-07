@@ -99,9 +99,14 @@ theorem lattice_ae_eq_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : Seq d) (H : f =ᵐ[latticeMeasure d h] g) : f = g := by
   have hw : ENNReal.ofReal (h^d) ≠ 0 := ne_of_gt (ENNReal.ofReal_pos.mpr (pow_pos hh d))
   unfold latticeMeasure at H
-  rw [ae_smul_measure_iff hw] at H
+  have H' : f =ᵐ[Measure.count] g := by
+    first
+    | exact (Measure.ae_ennreal_smul_measure_iff hw).mp H
+    | exact (Measure.ae_smul_measure_iff hw).mp H
+    | rw [Filter.EventuallyEq, ae_iff] at H ⊢
+      simpa only [Measure.smul_apply, smul_eq_mul, mul_eq_zero, hw, false_or] using H
   funext n
-  exact (Measure.ae_count_iff.mp H) n
+  exact (Measure.ae_count_iff.mp H') n
 
 abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
 

@@ -174,7 +174,6 @@ theorem quotient_fourier_kernel_candidate {d : ℕ} (h : ℝ) (n : Lattice d) (y
   first
   | exact Or.inl True.intro
   | ring_nf; simp
-  | ring; exact Or.inl True.intro
 
 end
 
