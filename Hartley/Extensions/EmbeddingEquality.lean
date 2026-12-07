@@ -101,7 +101,7 @@ theorem embedding_physical_factor_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) (p 
     (ENNReal.ofReal (h^d)) ^ (Targets.reciprocal q-Targets.reciprocal p) =
       ENNReal.ofReal (Real.rpow h (-(d:ℝ)*(Targets.reciprocal p-Targets.reciprocal q))) := by
   rw [ENNReal.ofReal_rpow_of_pos (pow_pos hh d), ← Real.rpow_natCast, ← Real.rpow_mul hh.le]
-  congr 2 <;> ring
+  congr 2; ring
 
 /-- Single-site scalar witnesses attain the bound at every positive exponent. -/
 theorem embedding_delta_equality_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -139,7 +139,8 @@ theorem embedding_equality_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     rw [seqNorm_weight h hh q,seqNorm_weight h hh p,← mul_assoc,
       ← ENNReal.rpow_add _ _ hw ENNReal.ofReal_ne_top,sub_add_cancel] at he
     have hpow0 : (ENNReal.ofReal (h^d)) ^ Targets.reciprocal q ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hw) ENNReal.ofReal_ne_top).ne'
-    have hpowt := ENNReal.rpow_ne_top_of_nonneg (show 0 ≤ Targets.reciprocal q from ENNReal.toReal_nonneg) ENNReal.ofReal_ne_top
+    have hpowt : (ENNReal.ofReal (h^d)) ^ Targets.reciprocal q ≠ ⊤ :=
+      ENNReal.rpow_ne_top_of_nonneg (show 0 ≤ Targets.reciprocal q from ENNReal.toReal_nonneg) ENNReal.ofReal_ne_top
     have EQ := (ENNReal.mul_right_inj hpow0 hpowt).mp he
     rw [seqNorm_one_count,seqNorm_one_count] at EQ
     obtain ⟨m,hm⟩ : ∃ m, f m ≠ 0 := by

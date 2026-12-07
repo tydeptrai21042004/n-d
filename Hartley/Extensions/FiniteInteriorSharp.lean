@@ -119,18 +119,24 @@ private theorem signedTwoPoint_square_v43 {X : Type*} [DecidableEq X]
     ‖(if n = u then (1 : ℂ) else if n = v then -1 else 0)‖ ^ (2 : ℝ) =
       (if n = u then (1 : ℝ) else 0) + (if n = v then 1 else 0) := by
   by_cases hu : n = u
-  · have hv : n ≠ v := fun E => hn (hu.symm.trans E)
-    simp [hu, hv]
-  · by_cases hv : n = v <;> simp [hu, hv]
+  · subst n
+    simp [hn]
+  · by_cases hv : n = v
+    · subst n
+      simp [hn.symm]
+    · simp [hu, hv]
 
 private theorem signedTwoPoint_sub_v43 {X : Type*} [DecidableEq X]
     (u v n : X) (hn : u ≠ v) :
     (if n = u then (1 : ℂ) else if n = v then -1 else 0) =
       (if n = u then 1 else 0) - (if n = v then 1 else 0) := by
   by_cases hu : n = u
-  · have hv : n ≠ v := fun E => hn (hu.symm.trans E)
-    simp [hu, hv]
-  · by_cases hv : n = v <;> simp [hu, hv]
+  · subst n
+    simp [hn]
+  · by_cases hv : n = v
+    · subst n
+      simp [hn.symm]
+    · simp [hu, hv]
 
 /-- Actual two-point row witness for the joint kernel in every positive dimension. -/
 noncomputable def jointInteriorWitness (l d : ℕ) [NeZero (8*l)] : Grid (8*l) (d+1) → ℂ :=
@@ -138,8 +144,8 @@ noncomputable def jointInteriorWitness (l d : ℕ) [NeZero (8*l)] : Grid (8*l) (
     else if n=Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => 0) then -1 else 0
 
 theorem jointInterior_indices_ne_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
-    Fin.cons (l : ZMod (8*l)) (fun _ : Fin d => (0 : ZMod (8*l))) ≠
-    Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => (0 : ZMod (8*l))) := by
+    (Fin.cons (l : ZMod (8*l)) (fun _ : Fin d => 0) : Grid (8*l) (d+1)) ≠
+    (Fin.cons ((5*l:ℕ) : ZMod (8*l)) (fun _ : Fin d => 0) : Grid (8*l) (d+1)) := by
   intro E
   have H := congrArg ZMod.val (congrFun E (0 : Fin (d+1)))
   simp only [Fin.cons_zero,ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : l<8*l),
@@ -248,9 +254,9 @@ theorem interiorCoordinate_output_candidate (l : ℕ) [NeZero (8*l)] (hl : 0<l)
   rw [ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : l<8*l),
     ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : 5*l<8*l)]
   have U : 2*Real.pi/(8*l:ℕ)*(l:ℝ)*k.val=Real.pi*k.val/4 := by
-    push_cast; field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne'] <;> ring
+    push_cast; field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne']; ring
   have V : 2*Real.pi/(8*l:ℕ)*((5*l:ℕ):ℝ)*k.val=5*Real.pi*k.val/4 := by
-    push_cast; field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne'] <;> ring
+    push_cast; field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne']; ring
   rw [U,V,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs]
   exact flat_row_difference_v43_candidate k.val
 

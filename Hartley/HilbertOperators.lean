@@ -21,9 +21,10 @@ theorem inverse_kernel_mix_candidate {d : ℕ} (h : ℝ) (G : Frequency d → �
   have ha : (starRingEnd ℂ) a = b := by apply Complex.ext <;> simp [a,b]
   have hb' : (starRingEnd ℂ) b = a := by apply Complex.ext <;> simp [a,b]
   have I (n : Lattice d) : Integrable (fun y => G y * (starRingEnd ℂ) (K n y)) (freqMeasure d h) := by
-    have H := hG.bdd_mul ((continuous_conj.comp (hK n)).aestronglyMeasurable)
-      ⟨M, fun y => by simpa using hb n y⟩
-    simpa only [mul_comm] using H
+    have hc : Continuous (fun y => (starRingEnd ℂ) (K n y)) :=
+      Complex.continuous_conj.comp (hK n)
+    exact hG.bdd_mul hc.aestronglyMeasurable
+      ⟨M, fun y => by simpa only [Complex.norm_conj] using hb n y⟩
   funext n
   unfold kernelInverseIntegral unmix
   have E : (fun y => G y * (starRingEnd ℂ) (mix r (fun m => K m y) n)) =
@@ -47,8 +48,15 @@ theorem inverse_joint_from_fourier_candidate {d : ℕ} (h : ℝ) (G : Frequency 
     (fun n => fourierKernel_continuous.comp (phase_continuous h n)) 1
     (fun n y => by simp [K,fourierKernel_norm]) Neg.neg
   rw [E] at H
-  simpa only [kernelInverseIntegral,Complex.conj_ofReal,K,fourier_kernel_conjugate,
-    inverseFourier,inverseHartley,phiInv] using H
+  have EL : kernelInverseIntegral h G (fun n y => (cas (phase h n y) : ℂ)) =
+      inverseHartley h G := by
+    funext n
+    simp only [kernelInverseIntegral, inverseHartley, Complex.conj_ofReal]
+  have ER : kernelInverseIntegral h G K = inverseFourier h G := by
+    funext n
+    simp only [kernelInverseIntegral, K, inverseFourier, fourier_kernel_conjugate]
+  rw [EL, ER] at H
+  exact H
 
 /-- Intermediate coordinate kernels are continuous; the same uniform bound
 works for every set of transformed coordinates. -/
@@ -109,8 +117,12 @@ theorem inverse_sep_from_fourier_candidate {d : ℕ} (h : ℝ) (G : Frequency d 
   have hu : l.toFinset = Finset.univ := by ext j; simp [l]
   have H := inverseHybrid_fold_candidate l hl h G hG
   rw [hu] at H
-  simpa [inverseHybrid,kernelInverseIntegral,hybrid_full,map_prod,Complex.conj_ofReal,
-    inverseSep,tensorPhiInv,l] using H
+  have EL : inverseHybrid Finset.univ h G = inverseSep h G := by
+    funext n
+    simp only [inverseHybrid, kernelInverseIntegral, hybrid_full, map_prod,
+      Complex.conj_ofReal, inverseSep]
+  rw [EL] at H
+  simpa [tensorPhiInv, l] using H
 
 /-- Square-integrable frequency data are integrable because physical mass
 h^{-d} is finite. No pointwise Fourier convergence is required. -/
@@ -118,7 +130,7 @@ theorem physicalL2_integrable_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (G : PhysicalL2 d h) : Integrable (G : Frequency d → ℂ) (freqMeasure d h) := by
   letI : IsFiniteMeasure (freqMeasure d h) := ⟨by
     rw [physical_frequency_mass_candidate d h hh]; exact ENNReal.ofReal_lt_top⟩
-  exact MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2) G.memLp
+  exact MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2) (Lp.memLp G)
 
 /-- The actual L²-valued joint transform equals F composed with phi. -/
 theorem joint_hilbert_operator_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -179,14 +191,24 @@ theorem hilbertReflection_joint_inverse_candidate {d : ℕ} (h : ℝ) (hh : 0 < 
     (hilbertReflection .joint h hh).symm (weightedCoefficients h hh f hf) =
       weightedCoefficients h hh (phiInv f) (reflection_mem_two h hh f hf).2.1 := by
   apply (hilbertReflection .joint h hh).injective
-  rw [LinearIsometryEquiv.apply_symm_apply,hilbertReflection_joint_apply_candidate,phi_inverse']
+  rw [LinearIsometryEquiv.apply_symm_apply,hilbertReflection_joint_apply_candidate]
+  apply Subtype.ext
+  funext n
+  change weightedCoefficients h hh f hf n =
+    weightedCoefficients h hh (phi (phiInv f)) _ n
+  simp only [weightedCoefficients_apply, phi_inverse']
 
 theorem hilbertReflection_sep_inverse_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f : Seq d) (hf : SeqMem h 2 f) :
     (hilbertReflection .separable h hh).symm (weightedCoefficients h hh f hf) =
       weightedCoefficients h hh (tensorPhiInv f) (reflection_mem_two h hh f hf).2.2.2 := by
   apply (hilbertReflection .separable h hh).injective
-  rw [LinearIsometryEquiv.apply_symm_apply,hilbertReflection_sep_apply_candidate,tensor_inverse']
+  rw [LinearIsometryEquiv.apply_symm_apply,hilbertReflection_sep_apply_candidate]
+  apply Subtype.ext
+  funext n
+  change weightedCoefficients h hh f hf n =
+    weightedCoefficients h hh (tensorPhi (tensorPhiInv f)) _ n
+  simp only [weightedCoefficients_apply, tensor_inverse']
 
 theorem hilbertReflection_adjoint_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h) :
     ContinuousLinearMap.adjoint (hilbertReflection (d := d) k h hh : CoefficientL2 d →L[ℂ] CoefficientL2 d) =

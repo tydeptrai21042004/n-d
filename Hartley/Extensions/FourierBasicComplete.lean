@@ -29,7 +29,13 @@ theorem lattice_product_series_candidate (d : ℕ) (F : Fin d → ℤ → ℂ)
     Summable (fun n : Lattice d => ‖∏ j, F j (n j)‖) ∧
       (∑' n : Lattice d, ∏ j, F j (n j)) = ∏ j, ∑' k, F j k := by
   induction d with
-  | zero => simp [tsum_fintype]
+  | zero =>
+    letI : Subsingleton (Lattice 0) := ⟨fun x y => funext fun j => Fin.elim0 j⟩
+    letI : Finite (Lattice 0) := Finite.of_injective (fun _ : Lattice 0 => ())
+      (fun _ _ _ => Subsingleton.elim _ _)
+    constructor
+    · exact summable_of_finite
+    · simp [tsum_fintype]
   | succ d ih =>
     let G : Lattice d → ℂ := fun n => ∏ j, F j.succ (n j)
     obtain ⟨hG,EG⟩ := ih (fun j => F j.succ) (fun j => hF j.succ)
@@ -39,7 +45,8 @@ theorem lattice_product_series_candidate (d : ℕ) (F : Fin d → ℤ → ℂ)
       rw [Fin.prod_univ_succ] <;> rfl
     constructor
     · apply (latticeConsEquiv d).summable_iff.mp
-      simpa only [Function.comp_apply,E] using hA
+      change Summable (fun x : ℤ × Lattice d => ‖∏ j, F j ((latticeConsEquiv d x) j)‖)
+      simpa only [E, A] using hA
     · calc
         _ = ∑' x : ℤ × Lattice d, A x := by
           rw [← (latticeConsEquiv d).tsum_eq (fun n => ∏ j, F j (n j))]
@@ -74,7 +81,7 @@ theorem infiniteTensor_l1_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     lineLatticeEquiv.summable_iff.mpr (seqMem_one_summable h hh _ (hf j))
   have hT : Summable (fun n => ‖infiniteTensor f n‖) := (lattice_product_series_candidate d F hs).1
   have E (j : Fin d) : (∑' k, ‖F j k‖) = ∑' n : Lattice 1, ‖f j n‖ :=
-    lineLatticeEquiv.tsum_eq _
+    lineLatticeEquiv.tsum_eq (fun n : Lattice 1 => ‖f j n‖)
   have R : seqNorm h 1 (infiniteTensor f) = ENNReal.ofReal (h^d * ∑' n, ‖infiniteTensor f n‖) := seqNorm_one_real_sum h hh _ hT
   refine ⟨⟨(measurable_of_countable _).aestronglyMeasurable, ?_⟩,?_⟩
   · change seqNorm h 1 (infiniteTensor f) < ⊤
@@ -93,7 +100,7 @@ theorem fourier_product_phase_candidate {d : ℕ} (h : ℝ) (n : Lattice d) (y :
     fourierKernel (phase h n y) = ∏ j, fourierKernel (phase h (lineLatticeEquiv (n j)) (fun _ => y j)) := by
   have E : phase h n y = ∑ j, phase h (lineLatticeEquiv (n j)) (fun _ => y j) := by
     unfold phase lineLatticeEquiv
-    simp [Finset.mul_sum,mul_assoc]
+    simp [Finset.mul_sum]
   rw [E]
   classical
   have H (s : Finset (Fin d)) : fourierKernel (∑ j ∈ s, phase h (lineLatticeEquiv (n j)) (fun _ => y j)) =
@@ -117,7 +124,8 @@ theorem infiniteTensor_fourier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   rw [T]
   change (h:ℂ)^d * (∑' n : Lattice d, ∏ j, F j (n j)) = _
   rw [(lattice_product_series_candidate d F hs).2]
-  have E (j : Fin d) : (∑' k, F j k) = ∑' n : Lattice 1, f j n * fourierKernel (phase h n (fun _ => y j)) := lineLatticeEquiv.tsum_eq _
+  have E (j : Fin d) : (∑' k, F j k) = ∑' n : Lattice 1, f j n * fourierKernel (phase h n (fun _ => y j)) :=
+    lineLatticeEquiv.tsum_eq (fun n : Lattice 1 => f j n * fourierKernel (phase h n (fun _ => y j)))
   simp_rw [E,pow_one,Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
 
 /-- Global periodicity under integer shifts, so a maximum on a compact
@@ -140,7 +148,7 @@ theorem fourier_integer_period_candidate {d : ℕ} (f : Seq d) (y : Frequency d)
 theorem fourier_global_max_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 1 f) : ∃ y ∈ box d h, ∀ z, ‖fourier h f z‖ ≤ ‖fourier h f y‖ := by
   have hc := fourier_continuous 1 (by norm_num) f (seqMem_one_summable h hh f hf)
-  have hnon : (box d 1).Nonempty := ⟨0, by constructor <;> intro j <;> simp [box,Real.pi_pos.le]⟩
+  have hnon : (box d 1).Nonempty := ⟨0, by constructor <;> intro j <;> simp [Real.pi_pos.le]⟩
   obtain ⟨y,hy,hmax⟩ := (isCompact_Icc : IsCompact (box d 1)).exists_isMaxOn hnon hc.norm.continuousOn
   let x : Frequency d := fun j => y j/h
   have hx : x ∈ box d h := by
@@ -162,10 +170,15 @@ theorem fourier_orthogonality_physical_candidate {d : ℕ} (h : ℝ) (hh : 0 < h
   have T : (fun y => fourierKernel (-(phase h (n-m) y))) = fun y => fourierKernel (phase 1 (-(n-m)) (physicalDilation h y)) := by
     funext y
     rw [← phase_neg_lattice,phase_physical_scale] <;> rfl
-  rw [T,integral_physical_dilation h hh _ (fourierKernel_continuous.comp (phase_continuous 1 _)),freq_character_integral]
+  have H := integral_physical_dilation h hh
+    (fun y : Frequency d => fourierKernel (phase 1 (-(n-m)) y))
+    (fourierKernel_continuous.comp (phase_continuous 1 (-(n-m))))
+  rw [T, H, freq_character_integral]
   have E : -(n-m)=0 ↔ n=m := by rw [neg_eq_zero,sub_eq_zero]
-  rw [E]
-  by_cases he : n=m <;> simp [he,Complex.real_smul,Complex.ofReal_inv,Complex.ofReal_pow]
+  by_cases he : n=m
+  · rw [if_pos (E.mpr he), if_pos he]
+    simp [Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_pow]
+  · rw [if_neg (fun hz => he (E.mp hz)), if_neg he, smul_zero]
 
 /-- All three printed Fourier-basic clauses, including the global maximum,
 full infinite tensor separation, physical orthogonality and complete basis. -/
