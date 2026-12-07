@@ -168,9 +168,13 @@ theorem quotient_fourier_kernel_candidate {d : ℕ} (h : ℝ) (n : Lattice d) (y
   rw [← Finset.sum_neg_distrib, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj
-  field_simp [show (Real.pi : ℂ) ≠ 0 by exact_mod_cast Real.pi_ne_zero] <;>
-    push_cast <;> norm_num <;> (first | exact Or.inl True.intro |
-      (ring <;> exact Or.inl True.intro))
+  field_simp [show (Real.pi : ℂ) ≠ 0 by exact_mod_cast Real.pi_ne_zero]
+  push_cast
+  norm_num
+  first
+  | exact Or.inl True.intro
+  | ring_nf; simp
+  | ring; exact Or.inl True.intro
 
 end
 

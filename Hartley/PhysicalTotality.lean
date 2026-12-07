@@ -11,6 +11,7 @@ local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
+set_option maxHeartbeats 2000000 in
 /-- Annihilating every physical Fourier character forces a genuine physical
 L² function to vanish. The quotient representation is built, not assumed. -/
 theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -31,7 +32,8 @@ theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     rw [torusBasis_coefficient, UnitAddTorus.mFourierCoeff]
     let A : UnitAddTorus (Fin d) → ℂ := fun z => UnitAddTorus.mFourier (-n) z * g z
     have hA : AEStronglyMeasurable A volume :=
-      (UnitAddTorus.mFourier (-n)).continuous.aestronglyMeasurable.mul g.aestronglyMeasurable
+      (UnitAddTorus.mFourier (-n)).continuous.aestronglyMeasurable.mul
+        (Lp.memLp g).aestronglyMeasurable
     change (∫ z, A z) = 0
     rw [← hq.map_eq, integral_map hq.aemeasurable (by rwa [hq.map_eq])]
     have E : (fun y => A (physicalQuotient h y)) =ᵐ[physicalProbability d h]
@@ -53,7 +55,12 @@ theorem physical_fourier_total_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have ha : (G : Frequency d → ℂ) =ᵐ[physicalProbability d h] 0 := by
     have H0 : (g : UnitAddTorus (Fin d) → ℂ) =ᵐ[volume] 0 := by
       rw [hz]; exact Lp.coeFn_zero _ _ _
-    exact hcomp.symm.trans (hq.quasiMeasurePreserving.ae H0)
+    have Hq0 : (fun y => g (physicalQuotient h y)) =ᵐ[physicalProbability d h]
+        (0 : Frequency d → ℂ) := by
+      filter_upwards [hq.quasiMeasurePreserving.ae H0] with y hy
+      exact hy
+    filter_upwards [hcomp, Hq0] with y hy hy0
+    exact hy.symm.trans hy0
   apply Lp.ext
   exact ((ae_smul_measure_iff hw).mp ha).trans (Lp.coeFn_zero _ _ _).symm
 
@@ -153,12 +160,23 @@ theorem physical_fourier_mem_hartley_span_candidate {d : ℕ} (k : HilbertKernel
     apply Lp.ext
     filter_upwards [hGa, physicalKernelVector_ae .fourier h hh n] with y hy hz
     rw [hy, hz, E, fourier, tsum_eq_single n]
-    · simp only [f,Finsupp.single_eq_same, normalizedPhysicalKernel, unitHilbertKernel, phase_physical_scale]
+    · simp only [f, Finsupp.single_eq_same]
+      change (h : ℂ)^d * (c * fourierKernel (phase h n y)) =
+        (Real.sqrt (h^d) : ℂ) * fourierKernel (phase 1 n (physicalDilation h y))
+      have hphase : phase h n y = phase 1 n (physicalDilation h y) :=
+        phase_physical_scale h n y
+      rw [hphase]
       have hs : (Real.sqrt (h^d) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 (pow_pos hh d)).ne'
       have hsq : (Real.sqrt (h^d) : ℂ)^2 = (h : ℂ)^d := by
         exact_mod_cast Real.sq_sqrt (pow_nonneg hh.le d)
-      rw [← hsq]; dsimp [c]; field_simp [hs]
-    · intro m hm; simp [f,Finsupp.single_apply,hm]
+      rw [← hsq]
+      dsimp only [c]
+      calc
+        _ = (Real.sqrt (h^d) : ℂ) *
+            ((Real.sqrt (h^d) : ℂ) * (Real.sqrt (h^d) : ℂ)⁻¹) *
+              fourierKernel (phase 1 n (physicalDilation h y)) := by ring
+        _ = _ := by rw [mul_inv_cancel₀ hs, mul_one]
+    · intro m hm; simp [f,hm]
   exact J ▸ hG
 
 theorem physical_all_density_candidate (d : ℕ) (k : HilbertKernel) (h : ℝ) (hh : 0 < h) :

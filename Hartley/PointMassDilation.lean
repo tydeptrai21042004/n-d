@@ -39,7 +39,7 @@ theorem charPoly_dilate_integral_candidate {d : ℕ} {P : Frequency d → ℂ}
       · intro H; funext j
         have H' := congrFun H j
         exact (mul_eq_zero.mp (show k*n j = 0 from H')).resolve_left hk
-      · intro H; subst n; simp
+      · intro H; subst n; funext j; change k * 0 = 0; exact mul_zero k
     simp_rw [phase_integerDilate_candidate, integral_const_mul, freq_character_integral, hz]
   | add hG hH ihG ihH =>
     rw [integral_add (ic _ hG) (ic _ hH),integral_add (ib _ hG) (ib _ hH),ihG,ihH]
@@ -52,8 +52,11 @@ theorem uniform_dilate_integral_candidate {d : ℕ} (F : Frequency d → ℂ)
     (∫ y, F (integerDilate k y) ∂freqMeasure d 1) = ∫ y, F y ∂freqMeasure d 1 := by
   letI : IsFiniteMeasure (freqMeasure d 1) := ⟨by rw [freqMeasure_mass_one]; exact ENNReal.one_lt_top⟩
   have iF := Integrable.of_bound (μ := freqMeasure d 1) hc.aestronglyMeasurable M (Eventually.of_forall hb)
-  have iFc := Integrable.of_bound (μ := freqMeasure d 1)
-    (hc.comp (integerDilate_continuous_candidate k)).aestronglyMeasurable M (Eventually.of_forall (fun y => hb (integerDilate k y)))
+  have cFc : Continuous (fun y => F (integerDilate k y)) :=
+    hc.comp (integerDilate_continuous_candidate k)
+  have iFc : Integrable (fun y => F (integerDilate k y)) (freqMeasure d 1) :=
+    Integrable.of_bound cFc.aestronglyMeasurable M
+      (Eventually.of_forall (fun y => hb (integerDilate k y)))
   apply eq_of_dist_eq_zero
   apply le_antisymm _ dist_nonneg
   apply le_of_forall_pos_le_add
@@ -61,8 +64,10 @@ theorem uniform_dilate_integral_candidate {d : ℕ} (F : Frequency d → ℂ)
   obtain ⟨P,hP,hclose⟩ := ha (ε/3) (by positivity)
   obtain ⟨cP,L,hL⟩ := charPoly_continuous_bounded hP
   have iP := Integrable.of_bound (μ := freqMeasure d 1) cP.aestronglyMeasurable L (Eventually.of_forall hL)
-  have iPc := Integrable.of_bound (μ := freqMeasure d 1)
-    (cP.comp (integerDilate_continuous_candidate k)).aestronglyMeasurable L
+  have cPc : Continuous (fun y => P (integerDilate k y)) :=
+    cP.comp (integerDilate_continuous_candidate k)
+  have iPc : Integrable (fun y => P (integerDilate k y)) (freqMeasure d 1) :=
+    Integrable.of_bound cPc.aestronglyMeasurable L
       (Eventually.of_forall (fun y => hL (integerDilate k y)))
   have A : ‖(∫ y, F (integerDilate k y) ∂freqMeasure d 1) - (∫ y, P (integerDilate k y) ∂freqMeasure d 1)‖ ≤ ε/3 := by
     rw [← integral_sub iFc iPc]
@@ -95,8 +100,12 @@ theorem charPoly_dilate_norm_candidate {d : ℕ} {F : Frequency d → ℂ}
   have E (y : Frequency d) : G y = (‖F y‖^q.toReal : ℝ) := by
     unfold G
     congr 1
-    rw [← Complex.sq_norm,← Real.rpow_natCast,← Real.rpow_mul (norm_nonneg _)]
-    congr 1 <;> ring
+    rw [← Complex.sq_norm]
+    change (‖F y‖ ^ (2 : ℕ)) ^ (q.toReal / 2) = ‖F y‖ ^ q.toReal
+    calc
+      _ = ‖F y‖ ^ ((2 : ℝ) * (q.toReal / 2)) :=
+        (Real.rpow_natCast_mul (norm_nonneg (F y)) 2 (q.toReal / 2)).symm
+      _ = _ := by rw [show (2 : ℝ) * (q.toReal / 2) = q.toReal by ring]
   have cG : Continuous G := Complex.continuous_ofReal.comp
     ((Real.continuous_rpow_const (by positivity)).comp (Complex.continuous_normSq.comp hc))
   have hG (y : Frequency d) : ‖G y‖ ≤ M^q.toReal := by
@@ -107,8 +116,11 @@ theorem charPoly_dilate_norm_candidate {d : ℕ} {F : Frequency d → ℂ}
   have H' := congrArg Complex.re H
   simp only [Complex.ofReal_re] at H'
   unfold freqNorm
-  rw [bounded_eLpNorm_formula _ (hc.comp (integerDilate_continuous_candidate k)) M hM0 (fun y => hM _) q hq ht,
-    bounded_eLpNorm_formula F hc M hM0 hM q hq ht,H']
+  have cFc : Continuous (fun y => F (integerDilate k y)) :=
+    hc.comp (integerDilate_continuous_candidate k)
+  rw [bounded_eLpNorm_formula (fun y => F (integerDilate k y)) cFc M hM0
+      (fun y => hM (integerDilate k y)) q hq ht,
+    bounded_eLpNorm_formula F hc M hM0 hM q hq ht, H']
 
 /-- Norm ratio at every nonzero lattice point, not just the witness at +1. -/
 theorem hartley_nonzero_unit_ratio_candidate (m : Lattice 1) (hm : m ≠ 0)
@@ -122,7 +134,7 @@ theorem hartley_nonzero_unit_ratio_candidate (m : Lattice 1) (hm : m ≠ 0)
     funext y
     rw [perturbWitness_zero,joint_unit_transform,joint_unit_transform]
     congr 2
-    simp [phase,witnessPos,integerDilate,Fin.sum_univ_one]
+    simp [phase,witnessPos,integerDilate]
   rw [unit_point_norm p (ne_of_gt (zero_lt_one.trans hp)),div_one,H,
     charPoly_dilate_norm_candidate (charPoly_joint (perturbWitness 0)) (m 0) hk _
       (ne_of_gt ((zero_le (2 : ℝ≥0∞)).trans_lt hq)) ht,← kappa_point_candidate p hp hp2]

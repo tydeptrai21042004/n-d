@@ -40,7 +40,7 @@ theorem cyclic_circle_sum_candidate (m : ℕ) [NeZero m] (u : ℤ) :
         (v:ℝ)*(2*Real.pi*k.val/m) + (((u/(m:ℤ))*(k.val:ℤ):ℤ):ℝ)*(2*Real.pi) := by
       rw [show (u:ℝ) = (v:ℝ)+(m:ℝ)*((u/(m:ℤ):ℤ):ℝ) by exact_mod_cast huv]
       push_cast
-      field_simp [hmR] <;> ring
+      field_simp [hmR]
     rw [H,fourierKernel_period_shift]
   simp_rw [E]
   let e := cyclicValEquiv m
@@ -124,9 +124,9 @@ theorem cyclic_joint_phase_candidate {m d : ℕ} [NeZero m] (n k : Grid m d) :
   intro j hj
   ring
 
+set_option maxHeartbeats 2000000 in
 /-- Full joint Hartley Gram identity. Sum-frequency aliases cancel because
  a²+b²=0; difference frequencies give the diagonal. -/
-set_option maxHeartbeats 2000000 in
 theorem cyclic_joint_gram_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
     (∑ k : Grid m d, (finiteJointKernel n k:ℂ)*(finiteJointKernel l k:ℂ)) =
       if n=l then (m:ℂ)^d else 0 := by
@@ -240,9 +240,10 @@ theorem finite_inverse_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
   simp_rw [← Finset.mul_sum,hG]
   rw [Finset.sum_eq_single j]
   · have hc : (Fintype.card X:ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-    simp only [if_pos rfl]
     calc
-      _ = ((Fintype.card X:ℂ)⁻¹ * (Fintype.card X:ℂ)) * f j := by ring
+      _ = ((Fintype.card X:ℂ)⁻¹ * (Fintype.card X:ℂ)) * f j := by
+        simp only [eq_self, if_true]
+        ring
       _ = f j := by rw [inv_mul_cancel₀ hc, one_mul]
   · intro i hi hij
     simp only [if_neg hij, mul_zero]
