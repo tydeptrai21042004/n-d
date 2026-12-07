@@ -34,7 +34,9 @@ theorem lattice_product_series_candidate (d : ℕ) (F : Fin d → ℤ → ℂ)
     letI : Finite (Lattice 0) := Finite.of_injective (fun _ : Lattice 0 => ())
       (fun _ _ _ => Subsingleton.elim _ _)
     constructor
-    · exact summable_of_finite
+    · apply summable_of_ne_finset_zero (s := {(0 : Lattice 0)})
+      intro n hn
+      exact (hn (Finset.mem_singleton.mpr (Subsingleton.elim n 0))).elim
     · simp [tsum_fintype]
   | succ d ih =>
     let G : Lattice d → ℂ := fun n => ∏ j, F j.succ (n j)
@@ -120,7 +122,7 @@ theorem infiniteTensor_fourier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   unfold fourier
   have T : (fun n : Lattice d => infiniteTensor f n * fourierKernel (phase h n y)) = fun n => ∏ j, F j (n j) := by
     funext n
-    rw [infiniteTensor,fourier_product_phase_candidate,← Finset.prod_mul_distrib] <;> rfl
+    rw [infiniteTensor,fourier_product_phase_candidate,← Finset.prod_mul_distrib]
   rw [T]
   change (h:ℂ)^d * (∑' n : Lattice d, ∏ j, F j (n j)) = _
   rw [(lattice_product_series_candidate d F hs).2]
@@ -169,7 +171,8 @@ theorem fourier_orthogonality_physical_candidate {d : ℕ} (h : ℝ) (hh : 0 < h
       if n=m then (((h:ℂ)^d)⁻¹) else 0 := by
   have T : (fun y => fourierKernel (-(phase h (n-m) y))) = fun y => fourierKernel (phase 1 (-(n-m)) (physicalDilation h y)) := by
     funext y
-    rw [← phase_neg_lattice,phase_physical_scale] <;> rfl
+    rw [← phase_neg_lattice,phase_physical_scale]
+    rfl
   have H := integral_physical_dilation h hh
     (fun y : Frequency d => fourierKernel (phase 1 (-(n-m)) y))
     (fourierKernel_continuous.comp (phase_continuous 1 (-(n-m))))

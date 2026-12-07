@@ -148,14 +148,14 @@ theorem embedding_equality_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       exact hn (funext fun n => H n)
     have H (n : Lattice d) (hne : n ≠ m) : f n = 0 := by
       by_contra hc
-      have Hfin := (seqMem_one_of_weight h hh p f hf).2
+      have Hfin : seqNorm 1 p f < ⊤ := (seqMem_one_of_weight h hh p f hf).2
       rw [seqNorm_one_count] at Hfin
       exact (ne_of_lt (counting_embedding_strict_candidate f p q hp hpq Hfin n m hne hc hm)) EQ
     refine ⟨f m * (h:ℂ)^d,m,mul_ne_zero hm (pow_ne_zero _ (by exact_mod_cast hh.ne')),?_⟩
     funext n
     by_cases hn' : n=m
     · subst n
-      simp [delta,mul_assoc,pow_ne_zero d (show (h:ℂ)≠0 by exact_mod_cast hh.ne')]
+      simp [delta,pow_ne_zero d (show (h:ℂ)≠0 by exact_mod_cast hh.ne')]
     · simp [delta,hn',H n hn']
   · rintro ⟨z,m,hz,rfl⟩
     exact embedding_delta_equality_candidate h hh p q hp hpq.le z m

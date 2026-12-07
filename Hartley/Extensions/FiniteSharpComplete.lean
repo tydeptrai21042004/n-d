@@ -49,7 +49,7 @@ theorem finiteC_interior_grid_v44_candidate (l d : ℕ) [NeZero (8*l)]
     intro H
     have J := (sepInterior_input_candidate l (d+1) hl).2
     rw [H] at J
-    have Z : (∑ n : Grid (8*l) (d+1), ‖(0 : Grid (8*l) (d+1) → ℂ) n‖^(2:ℝ))=0 := by simp [Real.rpow_two]
+    have Z : (∑ n : Grid (8*l) (d+1), ‖(0 : Grid (8*l) (d+1) → ℂ) n‖^(2:ℝ))=0 := by simp
     rw [Z] at J
     exact (pow_pos (by norm_num : (0:ℝ)<2) (d+1)).ne' J.symm
   rw [finite_beta_real_v44_candidate]

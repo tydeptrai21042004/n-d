@@ -190,7 +190,8 @@ theorem jointInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l)
       ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : l<8*l)]
     congr 1
     push_cast
-    field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne'] <;> ring
+    field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne']
+    ring
   have V : finiteJointKernel v k = cas (5*Real.pi*(k 0).val/4) := by
     unfold finiteJointKernel v
     rw [Fin.sum_univ_succ]
@@ -198,7 +199,8 @@ theorem jointInterior_output_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l)
       ZMod.val_natCast,Nat.mod_eq_of_lt (by omega : 5*l<8*l)]
     congr 1
     push_cast
-    field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne'] <;> ring
+    field_simp [show (l:ℝ)≠0 by exact_mod_cast hl.ne']
+    ring
   rw [T,U,V,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,mul_comm (Real.sqrt 2)]
   exact flat_row_difference_v43_candidate (k 0).val
 

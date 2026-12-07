@@ -10,6 +10,7 @@ noncomputable def kernelInverseIntegral {d : ℕ} (h : ℝ)
     (G : Frequency d → ℂ) (K : Lattice d → Frequency d → ℂ) : Seq d :=
   fun n => ∫ y, G y * (starRingEnd ℂ) (K n y) ∂freqMeasure d h
 
+set_option maxHeartbeats 2000000 in
 /-- Conjugating a reflection mixture swaps a and b. This is the precise
 inverse-kernel identity; the integrability assumption is checked below for L². -/
 theorem inverse_kernel_mix_candidate {d : ℕ} (h : ℝ) (G : Frequency d → ℂ)
@@ -23,8 +24,17 @@ theorem inverse_kernel_mix_candidate {d : ℕ} (h : ℝ) (G : Frequency d → �
   have I (n : Lattice d) : Integrable (fun y => G y * (starRingEnd ℂ) (K n y)) (freqMeasure d h) := by
     have hc : Continuous (fun y => (starRingEnd ℂ) (K n y)) :=
       Complex.continuous_conj.comp (hK n)
-    exact hG.bdd_mul hc.aestronglyMeasurable
+    have hbK : ∃ C : ℝ, ∀ y : Frequency d, ‖(starRingEnd ℂ) (K n y)‖ ≤ C :=
       ⟨M, fun y => by simpa only [Complex.norm_conj] using hb n y⟩
+    have hKm : AEStronglyMeasurable (fun y : Frequency d => (starRingEnd ℂ) (K n y))
+        (freqMeasure d h) := hc.aestronglyMeasurable
+    have J : Integrable (fun y : Frequency d => (starRingEnd ℂ) (K n y) * G y)
+        (freqMeasure d h) := hG.bdd_mul (f := fun y : Frequency d => (starRingEnd ℂ) (K n y)) hKm hbK
+    have E : (fun y : Frequency d => G y * (starRingEnd ℂ) (K n y)) =
+        (fun y : Frequency d => (starRingEnd ℂ) (K n y) * G y) :=
+      funext fun y => mul_comm _ _
+    rw [E]
+    exact J
   funext n
   unfold kernelInverseIntegral unmix
   have E : (fun y => G y * (starRingEnd ℂ) (mix r (fun m => K m y) n)) =
