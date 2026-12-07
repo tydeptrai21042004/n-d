@@ -87,9 +87,9 @@ theorem quadrature_matrix_gram_eventual_candidate {d : ℕ} (s : Finset (Lattice
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  have hw : ((((m : ℝ)^d)⁻¹ : ℝ) : ℂ) = ((m : ℂ)^d)⁻¹ := by
-    simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
-  rw [hw, fourier_kernel_conjugate, mul_assoc, ← fourierKernel_add,
+  -- Normalize both cast forms, including a cast already pushed inside a power.
+  simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
+  rw [fourier_kernel_conjugate, mul_assoc, ← fourierKernel_add,
     ← phase_neg_lattice, ← phase_add_lattice, ← sub_eq_add_neg]
 
 /-- Fourier moment convergence for arbitrary positive finite exponents. -/
@@ -171,7 +171,18 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
     filter_upwards [quadrature_matrix_gram_eventual_candidate s,eventually_ge_atTop 1] with m hm hm1
     let K := quadratureMatrix s m
     let w : (Fin d → Fin m) → ℝ := fun _ => ((m:ℝ)^d)⁻¹
-    have HL2 (u : {n // n ∈ s} → ℂ) := (matrix_gram_l2_candidate K w hm u).le
+    have HL2 (u : {n // n ∈ s} → ℂ) :
+        weightedPower w 2 (matrixApply K u) ≤ weightedPower (fun _ => 1) 2 u := by
+      apply le_of_eq
+      apply matrix_gram_l2_candidate K w
+      intro i l
+      -- Split the diagonal before simplifying: the two Gram statements
+      -- may use different decidability instances for subtype equality.
+      by_cases hil : i = l
+      · simpa only [K, w, Complex.ofReal_inv, Complex.ofReal_pow,
+          Complex.ofReal_natCast, if_pos hil] using hm i l
+      · simpa only [K, w, Complex.ofReal_inv, Complex.ofReal_pow,
+          Complex.ofReal_natCast, if_neg hil] using hm i l
     have B := matrix_normalized_HY_candidate K w (by intro j; positivity) 1 zero_le_one
       (by intro i j; simp [K,quadratureMatrix,fourierKernel_norm]) HL2 p.toReal q.toReal θ
       P (by linarith) hPQ ht hcenter x hx
