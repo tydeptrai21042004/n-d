@@ -21,6 +21,10 @@ theorem flat_moment_from_square_candidate {X : Type*} [Fintype X]
   · rw [H,← Real.rpow_add hB]
     congr 1 <;> ring
 
+section GenericGramDecidability
+
+attribute [local instance] Classical.propDecidable
+
 /-- Sharp interior ratio from a flat input, flat output and Parseval.
 The input has s unit-modulus coefficients and the output height is M*s.
 No assumption of the desired norm inequality is needed. -/
@@ -56,6 +60,8 @@ theorem flat_HY_ratio_candidate {X : Type*} [Fintype X] [Nonempty X]
   rw [ex]
   have ey : (2/p-1)+1/q=1/p := by linarith
   rw [ey]
+
+end GenericGramDecidability
 
 /-- The exact four-step sign change of the Hartley kernel. -/
 theorem cas_pi_shift_v43_candidate (x : ℝ) : cas (x+Real.pi) = -cas x := by
@@ -179,7 +185,7 @@ theorem jointInterior_ratio_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l)
   obtain ⟨H,E⟩ := jointInterior_input_candidate l d hl
   exact flat_HY_ratio_candidate finiteJointKernel _ _ 2 p q (by positivity) (by norm_num)
     hp hq hc H E (jointInterior_output_candidate l d hl)
-    (fun i j => by simpa [Fintype.card_pi,ZMod.card] using cyclic_joint_gram_candidate i j)
+    (fun i j => by by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_joint_gram_candidate i j)
 
 /-- One-coordinate signed input, used for the separable tensor witness. -/
 noncomputable def interiorCoordinate (l : ℕ) [NeZero (8*l)] (n : ZMod (8*l)) : ℂ :=
@@ -291,7 +297,7 @@ theorem sepInterior_ratio_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0<l)
   obtain ⟨H,E⟩ := sepInterior_input_candidate l d hl
   exact flat_HY_ratio_candidate finiteSepKernel _ _ ((2:ℝ)^d) p q (by positivity) (by positivity)
     hp hq hc H E (sepInterior_output_candidate l d hl)
-    (fun i j => by simpa [Fintype.card_pi,ZMod.card] using cyclic_sep_gram_candidate i j)
+    (fun i j => by by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_sep_gram_candidate i j)
 
 /-- Convert an attained real-moment bound to the original extended-real supremum. -/
 theorem finiteC_attained_interior_candidate {X : Type*} [Fintype X] [Nonempty X]

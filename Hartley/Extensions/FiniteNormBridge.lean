@@ -170,6 +170,10 @@ theorem finiteC_one_grid_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
   exact ⟨finiteC_one_of_max_candidate _ _ (by positivity) finiteJoint_abs_bound H,
     finiteC_one_of_max_candidate _ _ (by positivity) finiteSep_abs_bound S⟩
 
+section GenericGramDecidability
+
+attribute [local instance] Classical.propDecidable
+
 /-- Parseval proves the original finiteC at p=2, for every nonempty grid. -/
 theorem finiteC_two_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
     [MeasurableSpace X] [MeasurableSingletonClass X] (A : X → X → ℝ)
@@ -209,6 +213,8 @@ theorem finiteC_two_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
         eLpNorm (finiteTransform A u.val) 2 ((Fintype.card X : ℝ≥0∞)⁻¹ • Measure.count) /
           eLpNorm u.val 2 Measure.count) w
 
+end GenericGramDecidability
+
 theorem finiteC_two_grid_candidate (m d : ℕ) [NeZero m] :
     letI : MeasurableSpace (Grid m d) := ⊤
     Targets.finiteC (finiteJointKernel (m := m) (d := d)) 2 = 1 ∧
@@ -216,7 +222,7 @@ theorem finiteC_two_grid_candidate (m d : ℕ) [NeZero m] :
   haveI : Nonempty (Grid m d) := ⟨0⟩
   haveI : MeasurableSingletonClass (Grid m d) := ⟨fun _ => trivial⟩
   constructor <;> apply finiteC_two_of_gram_candidate
-  · intro i j; simpa [Fintype.card_pi,ZMod.card] using cyclic_joint_gram_candidate i j
-  · intro i j; simpa [Fintype.card_pi,ZMod.card] using cyclic_sep_gram_candidate i j
+  · intro i j; by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_joint_gram_candidate i j
+  · intro i j; by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_sep_gram_candidate i j
 
 end Hartley

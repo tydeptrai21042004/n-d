@@ -39,7 +39,9 @@ theorem kappa_bounds_all_candidate (p : ℝ≥0∞) (hp : 1 ≤ p) (hp2 : p ≤ 
   rcases eq_or_lt_of_le hp with h | h
   · subst p
     rw [kappa_one_candidate, C_joint_one_unit 0]
-    exact ⟨by exact ENNReal.ofReal_le_ofReal (by nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ)), Real.sqrt_nonneg 2]), le_rfl⟩
+    have H : (1 : ℝ) ≤ Real.sqrt 2 := by
+      nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ)), Real.sqrt_nonneg 2]
+    exact ⟨by simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal H, le_rfl⟩
   rcases eq_or_lt_of_le hp2 with he | hi
   · subst p
     rw [kappa_two_candidate, (C_two_all_candidate 1 1 (by norm_num) (by norm_num)).2.1]

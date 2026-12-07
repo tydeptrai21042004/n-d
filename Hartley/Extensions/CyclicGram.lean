@@ -11,7 +11,7 @@ noncomputable def cyclicValEquiv (m : ℕ) [NeZero m] : ZMod m ≃ Fin m :=
   Equiv.ofBijective (fun k => ⟨k.val, ZMod.val_lt k⟩) (by
     constructor
     · intro x y E
-      have H := congrArg Fin.val E
+      have H : x.val = y.val := congrArg Fin.val E
       calc
         x = (x.val : ZMod m) := (ZMod.natCast_zmod_val x).symm
         _ = (y.val : ZMod m) := by rw [H]
@@ -33,7 +33,7 @@ theorem cyclic_circle_sum_candidate (m : ℕ) [NeZero m] (u : ℤ) :
   have hv0 : 0 ≤ v := Int.emod_nonneg _ hmI.ne'
   have hv1 : v < (m:ℤ) := Int.emod_lt_of_pos _ hmI
   have huv : u = v + (m:ℤ)*(u / (m:ℤ)) := by
-    exact (Int.emod_add_ediv u (m:ℤ)).symm
+    exact (Int.emod_add_mul_ediv u (m:ℤ)).symm
   have E (k : ZMod m) : fourierKernel ((u:ℝ)*(2*Real.pi*k.val/m)) =
       fourierKernel ((v:ℝ)*(2*Real.pi*k.val/m)) := by
     have H : (u:ℝ)*(2*Real.pi*k.val/m) =
@@ -50,8 +50,11 @@ theorem cyclic_circle_sum_candidate (m : ℕ) [NeZero m] (u : ℤ) :
   rw [R,quadrature_circle_sum_candidate v m hm]
   · have H : v = 0 ↔ (m:ℤ) ∣ u := by
       dsimp [v]
-      first | exact Int.emod_eq_zero_iff_dvd | exact?
-    rw [H]
+      exact EuclideanDomain.mod_eq_zero
+    by_cases h : v = 0
+    · simp only [if_pos h, if_pos (H.mp h)]
+    · have hn : ¬ (m:ℤ) ∣ u := fun hd => h (H.mpr hd)
+      simp only [if_neg h, if_neg hn]
   · rw [abs_of_nonneg (by exact_mod_cast hv0)]
     exact_mod_cast hv1
 
@@ -70,7 +73,12 @@ theorem cyclic_character_sum_candidate {m d : ℕ} [NeZero m] (u : Lattice d) :
   classical
   unfold cyclicCharacter
   simp_rw [character_product,cyclicFrequency]
-  rw [← Fintype.prod_sum]
+  have P : (∑ k : Grid m d, ∏ j : Fin d,
+      fourierKernel ((u j:ℝ)*(2*Real.pi*(k j).val/m))) =
+      ∏ j : Fin d, ∑ a : ZMod m, fourierKernel ((u j:ℝ)*(2*Real.pi*a.val/m)) :=
+    (Fintype.prod_sum (fun (j : Fin d) (a : ZMod m) =>
+      fourierKernel ((u j:ℝ)*(2*Real.pi*a.val/m)))).symm
+  rw [P]
   simp_rw [cyclic_circle_sum_candidate]
   by_cases H : ∀ j, (m:ℤ) ∣ u j
   · simp [H]
@@ -94,7 +102,13 @@ theorem cyclic_lift_sub_divisible_candidate {m d : ℕ} [NeZero m] (n l : Grid m
 theorem cyclic_character_sub_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
     (∑ k : Grid m d, cyclicCharacter (cyclicLift n - cyclicLift l) k) =
       if n=l then (m:ℂ)^d else 0 := by
-  rw [cyclic_character_sum_candidate,cyclic_lift_sub_divisible_candidate]
+  rw [cyclic_character_sum_candidate]
+  have H := cyclic_lift_sub_divisible_candidate n l
+  by_cases h : n = l
+  · simp only [if_pos h, if_pos (H.mpr h)]
+  · have hn : ¬ (∀ j, (m:ℤ) ∣ (cyclicLift n - cyclicLift l) j) :=
+      fun hd => h (H.mp hd)
+    simp only [if_neg h, if_neg hn]
 
 theorem cyclic_character_neg_sum_candidate {m d : ℕ} [NeZero m] (u : Lattice d) :
     (∑ k : Grid m d, cyclicCharacter (-u) k) = ∑ k : Grid m d, cyclicCharacter u k := by
@@ -112,6 +126,7 @@ theorem cyclic_joint_phase_candidate {m d : ℕ} [NeZero m] (n k : Grid m d) :
 
 /-- Full joint Hartley Gram identity. Sum-frequency aliases cancel because
  a²+b²=0; difference frequencies give the diagonal. -/
+set_option maxHeartbeats 2000000 in
 theorem cyclic_joint_gram_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
     (∑ k : Grid m d, (finiteJointKernel n k:ℂ)*(finiteJointKernel l k:ℂ)) =
       if n=l then (m:ℂ)^d else 0 := by
@@ -121,15 +136,40 @@ theorem cyclic_joint_gram_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
   have E (k : Grid m d) : (finiteJointKernel n k:ℂ)*(finiteJointKernel l k:ℂ) =
       a*a*cyclicCharacter (u+v) k + a*b*cyclicCharacter (u-v) k +
       b*a*cyclicCharacter (v-u) k + b*b*cyclicCharacter (-(u+v)) k := by
-    rw [cyclic_joint_phase_candidate,cyclic_joint_phase_candidate,cas_fourier_kernel,cas_fourier_kernel]
-    simp only [cyclicCharacter,sub_eq_add_neg,phase_add_lattice,phase_neg_lattice,fourierKernel_add,u,v]
+    rw [cyclic_joint_phase_candidate n k, cyclic_joint_phase_candidate l k]
+    change (cas (phase 1 u (cyclicFrequency k)):ℂ) *
+      (cas (phase 1 v (cyclicFrequency k)):ℂ) = _
+    have hplus : cyclicCharacter (u+v) k =
+        fourierKernel (phase 1 u (cyclicFrequency k)) *
+          fourierKernel (phase 1 v (cyclicFrequency k)) := by
+      unfold cyclicCharacter
+      rw [phase_add_lattice, fourierKernel_add]
+    have hsub : cyclicCharacter (u-v) k =
+        fourierKernel (phase 1 u (cyclicFrequency k)) *
+          fourierKernel (-phase 1 v (cyclicFrequency k)) := by
+      unfold cyclicCharacter
+      rw [sub_eq_add_neg, phase_add_lattice, phase_neg_lattice, fourierKernel_add]
+    have hsub' : cyclicCharacter (v-u) k =
+        fourierKernel (phase 1 v (cyclicFrequency k)) *
+          fourierKernel (-phase 1 u (cyclicFrequency k)) := by
+      unfold cyclicCharacter
+      rw [sub_eq_add_neg, phase_add_lattice, phase_neg_lattice, fourierKernel_add]
+    have hneg : cyclicCharacter (-(u+v)) k =
+        fourierKernel (-phase 1 u (cyclicFrequency k)) *
+          fourierKernel (-phase 1 v (cyclicFrequency k)) := by
+      unfold cyclicCharacter
+      rw [neg_add, phase_add_lattice, phase_neg_lattice, phase_neg_lattice, fourierKernel_add]
+    simp only [cas_fourier_kernel, hplus, hsub, hsub', hneg]
     ring
   simp_rw [E,Finset.sum_add_distrib,← Finset.mul_sum]
   rw [cyclic_character_neg_sum_candidate]
   have A : (∑ k : Grid m d, cyclicCharacter (u-v) k) = if n=l then (m:ℂ)^d else 0 :=
     cyclic_character_sub_candidate n l
   have B : (∑ k : Grid m d, cyclicCharacter (v-u) k) = if n=l then (m:ℂ)^d else 0 := by
-    simpa [eq_comm] using cyclic_character_sub_candidate l n
+    by_cases h : n = l
+    · subst l
+      exact cyclic_character_sub_candidate n n
+    · simpa only [if_neg h, if_neg (Ne.symm h)] using cyclic_character_sub_candidate l n
   rw [A,B]
   have H : a*a+b*b = 0 := coeff_sq_sum
   have J : a*b=1/2 := coeff_prod
@@ -149,7 +189,13 @@ theorem cyclic_one_gram_candidate (m : ℕ) [NeZero m] (n l : ZMod m) :
       right_inv := fun k => by funext j; fin_cases j; rfl }
   have H := cyclic_joint_gram_candidate (e n) (e l)
   rw [← e.sum_comp] at H
-  simpa [e,finiteJointKernel,Fin.sum_univ_one,mul_assoc,Equiv.apply_eq_iff_eq] using H
+  by_cases h : n = l
+  · subst l
+    simpa [e,finiteJointKernel,Fin.sum_univ_one,mul_assoc] using H
+  · have he : e n ≠ e l := fun E => h (e.injective E)
+    rw [if_neg he] at H
+    rw [if_neg h]
+    simpa [e,finiteJointKernel,Fin.sum_univ_one,mul_assoc] using H
 
 /-- Product-grid orthogonality of the actual separable kernel. -/
 theorem cyclic_sep_gram_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
@@ -159,13 +205,27 @@ theorem cyclic_sep_gram_candidate {m d : ℕ} [NeZero m] (n l : Grid m d) :
   unfold finiteSepKernel
   push_cast
   simp_rw [← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum]
+  have P : (∑ k : Grid m d, ∏ j : Fin d,
+      (cas (2*Real.pi/m*(n j).val*(k j).val):ℂ) *
+      (cas (2*Real.pi/m*(l j).val*(k j).val):ℂ)) =
+      ∏ j : Fin d, ∑ a : ZMod m,
+        (cas (2*Real.pi/m*(n j).val*a.val):ℂ) *
+        (cas (2*Real.pi/m*(l j).val*a.val):ℂ) :=
+    (Fintype.prod_sum (fun (j : Fin d) (a : ZMod m) =>
+      (cas (2*Real.pi/m*(n j).val*a.val):ℂ) *
+      (cas (2*Real.pi/m*(l j).val*a.val):ℂ))).symm
+  rw [P]
   simp_rw [cyclic_one_gram_candidate]
   by_cases H : n=l
   · subst l; simp
   · obtain ⟨j,hj⟩ : ∃ j, n j ≠ l j := by
       by_contra! J; exact H (funext J)
     rw [if_neg H,Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj)]
+
+section GenericGram
+
+-- The conditional appears in the theorem type, before its proof starts.
+attribute [local instance] Classical.propDecidable
 
 /-- Exact inverse from the unnormalized Gram matrix, on arbitrary finite arrays. -/
 theorem finite_inverse_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
@@ -179,8 +239,13 @@ theorem finite_inverse_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum,hG]
   rw [Finset.sum_eq_single j]
-  · simp [show (Fintype.card X:ℂ) ≠ 0 by exact_mod_cast Fintype.card_ne_zero] <;> ring
-  · intro i hi hij; simp [hij]
+  · have hc : (Fintype.card X:ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+    simp only [if_pos rfl]
+    calc
+      _ = ((Fintype.card X:ℂ)⁻¹ * (Fintype.card X:ℂ)) * f j := by ring
+      _ = f j := by rw [inv_mul_cancel₀ hc, one_mul]
+  · intro i hi hij
+    simp only [if_neg hij, mul_zero]
   · simp
 
 /-- The manuscript's actual finite inversion target. -/
@@ -190,10 +255,14 @@ theorem finiteInversion_v40_candidate : Targets.FiniteInversion := by
   constructor
   · apply finite_inverse_of_gram_candidate
     intro i j
-    simpa [Fintype.card_pi,ZMod.card] using cyclic_joint_gram_candidate i j
+    by_cases h : i = j
+    · simpa [Fintype.card_pi, ZMod.card, h] using cyclic_joint_gram_candidate i j
+    · simpa only [if_neg h] using cyclic_joint_gram_candidate i j
   · apply finite_inverse_of_gram_candidate
     intro i j
-    simpa [Fintype.card_pi,ZMod.card] using cyclic_sep_gram_candidate i j
+    by_cases h : i = j
+    · simpa [Fintype.card_pi, ZMod.card, h] using cyclic_sep_gram_candidate i j
+    · simpa only [if_neg h] using cyclic_sep_gram_candidate i j
 
 /-- Parseval on the actual finite grid, in normalized squared moments. -/
 theorem finite_parseval_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
@@ -207,9 +276,16 @@ theorem finite_parseval_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       (starRingEnd ℂ) (A j k:ℂ)) = if i=j then 1 else 0 := by
     simp only [Complex.conj_ofReal,Complex.ofReal_inv,Complex.ofReal_natCast,mul_assoc]
     rw [← Finset.mul_sum,hG]
-    split_ifs <;> simp [hc]
-  have H := matrix_gram_l2_candidate (fun i k => (A i k:ℂ))
-      (fun _ : X => (Fintype.card X:ℝ)⁻¹) hg f
+    by_cases h : i = j
+    · simp only [if_pos h, inv_mul_cancel₀ hc]
+    · simp only [if_neg h, mul_zero]
+  have H : weightedPower (fun _ : X => (Fintype.card X:ℝ)⁻¹)
+      2 (matrixApply (fun i k => (A i k:ℂ)) f) = weightedPower (fun _ => 1) 2 f := by
+    apply matrix_gram_l2_candidate
+    intro i j
+    by_cases h : i = j
+    · simpa only [if_pos h] using hg i j
+    · simpa only [if_neg h] using hg i j
   simp only [weightedPower,Real.rpow_two,one_mul,← Finset.mul_sum] at H
   have E : matrixApply (fun i k => (A i k:ℂ)) f = finiteTransform A f := by
     funext k
@@ -219,5 +295,7 @@ theorem finite_parseval_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
     ring
   rw [E] at H
   exact H
+
+end GenericGram
 
 end Hartley

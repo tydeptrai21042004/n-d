@@ -9,6 +9,10 @@ namespace Hartley
 noncomputable def cyclicMoment {X : Type*} [Fintype X] (q : ℝ) (v : X → ℂ) : ℝ :=
   (Fintype.card X : ℝ)⁻¹ * ∑ k, ‖v k‖ ^ q
 
+section GenericGramDecidability
+
+attribute [local instance] Classical.propDecidable
+
 /-- Interpolation on the real Hartley matrix, using its proved Gram candidate.
 No Hausdorff--Young bound is a premise. The generic Gram hypothesis is
  discharged below by the cyclic character identities. -/
@@ -85,6 +89,8 @@ theorem finite_HY_from_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       show q*(1/q)=1 by field_simp [show q≠0 by linarith],Real.rpow_one] at H
     exact (div_le_iff₀ hR).mp H
 
+end GenericGramDecidability
+
 /-- Actual joint-phase finite-grid upper estimate (real moments). -/
 theorem finiteJoint_HY_upper_v41_candidate (m d : ℕ) [NeZero m]
     (p q : ℝ) (hp : 1 < p) (hp2 : p ≤ 2) (hq : 1 < q) (hpq : (q-1)*p=q)
@@ -93,7 +99,7 @@ theorem finiteJoint_HY_upper_v41_candidate (m d : ℕ) [NeZero m]
       2^(1/p-1/2:ℝ) * (∑ i, ‖f i‖^p)^(1/p) := by
   haveI : Nonempty (Grid m d) := ⟨0⟩
   have H := finite_HY_from_gram_candidate finiteJointKernel (Real.sqrt 2) (Real.sqrt_nonneg _)
-    finiteJoint_abs_bound (fun i j => by simpa [Fintype.card_pi,ZMod.card] using cyclic_joint_gram_candidate i j)
+    finiteJoint_abs_bound (fun i j => by by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_joint_gram_candidate i j)
     p q hp hp2 hq hpq f
   rw [Real.sqrt_eq_rpow,← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 2),show (1/2:ℝ)*(2/p-1)=1/p-1/2 by ring] at H
   exact H
@@ -106,7 +112,7 @@ theorem finiteSep_HY_upper_v41_candidate (m d : ℕ) [NeZero m]
       (2^(1/p-1/2:ℝ))^d * (∑ i, ‖f i‖^p)^(1/p) := by
   haveI : Nonempty (Grid m d) := ⟨0⟩
   have H := finite_HY_from_gram_candidate finiteSepKernel ((Real.sqrt 2)^d) (by positivity)
-    finiteSep_abs_bound (fun i j => by simpa [Fintype.card_pi,ZMod.card] using cyclic_sep_gram_candidate i j)
+    finiteSep_abs_bound (fun i j => by by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_sep_gram_candidate i j)
     p q hp hp2 hq hpq f
   have E : ((Real.sqrt 2)^d)^(2/p-1) = (2^(1/p-1/2:ℝ))^d := by
     rw [← Real.rpow_natCast (Real.sqrt 2) d,← Real.rpow_mul (Real.sqrt_nonneg _),mul_comm (d:ℝ),

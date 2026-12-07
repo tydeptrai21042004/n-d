@@ -88,7 +88,7 @@ theorem quadrature_matrix_gram_eventual_candidate {d : ℕ} (s : Finset (Lattice
   apply Finset.sum_congr rfl
   intro k hk
   -- Normalize both cast forms, including a cast already pushed inside a power.
-  simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
+  simp only [Complex.ofReal_natCast]
   rw [fourier_kernel_conjugate, mul_assoc, ← fourierKernel_add,
     ← phase_neg_lattice, ← phase_add_lattice, ← sub_eq_add_neg]
 
