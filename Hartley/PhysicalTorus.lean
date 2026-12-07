@@ -84,8 +84,12 @@ theorem quotientHalf_preserving_candidate (d : ℕ) :
     have e : -(1/2 : ℝ) + 1 = 1/2 := by norm_num
     change MeasurePreserving ((↑) : ℝ → UnitAddCircle) (volume.restrict halfInterval)
       AddCircle.haarAddCircle
-    rw [e] at J
-    exact J
+    -- Mathlib's quotient lemma uses the standard circle volume, not the
+    -- locally installed probability measure. At period one they coincide.
+    have hv := AddCircle.volume_eq_smul_haarAddCircle (T := (1 : ℝ))
+    simp only [ENNReal.ofReal_one, one_smul] at hv
+    rw [e, hv] at J
+    simpa only [halfInterval] using J
   exact measurePreserving_pi _ _ (fun _ : Fin d => H)
 
 theorem sectionHalf_measurable_candidate (d : ℕ) : Measurable (sectionHalf (d := d)) := by
@@ -164,7 +168,8 @@ theorem quotient_fourier_kernel_candidate {d : ℕ} (h : ℝ) (n : Lattice d) (y
   rw [← Finset.sum_neg_distrib, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj
-  field_simp [show (Real.pi : ℂ) ≠ 0 by exact_mod_cast Real.pi_ne_zero] <;> ring
+  field_simp [show (Real.pi : ℂ) ≠ 0 by exact_mod_cast Real.pi_ne_zero] <;>
+    push_cast <;> norm_num <;> ring
 
 end
 

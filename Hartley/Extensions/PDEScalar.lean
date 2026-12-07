@@ -32,9 +32,9 @@ theorem heat_symbol_derivative_candidate {d : ℕ} (h t : ℝ) (y : Frequency d)
     HasDerivAt (fun s : ℝ => (heatSymbol h s y).re)
       (-omega h y * (heatSymbol h t y).re) t := by
   have H : HasDerivAt (fun s : ℝ => -s*omega h y) (-omega h y) t := by
-    convert ((hasDerivAt_id t).neg.mul_const (omega h y)) using 1 <;> ring
+    convert ((hasDerivAt_id t).neg.mul_const (omega h y)) using 1; ring
   simp only [heatSymbol, Complex.ofReal_re]
-  convert H.exp using 1 <;> ring
+  convert H.exp using 1; ring
 
 /-- Initial values and derivative relations of the actual wave multipliers.
 The zero-frequency branch is included explicitly. -/
@@ -48,9 +48,9 @@ theorem wave_cos_derivative_candidate {d : ℕ} (h c t : ℝ) (y : Frequency d) 
     HasDerivAt (fun s : ℝ => (waveCosSymbol h c s y).re)
       (-(c*Real.sqrt (omega h y))*Real.sin (c*t*Real.sqrt (omega h y))) t := by
   have H : HasDerivAt (fun s : ℝ => c*s*Real.sqrt (omega h y)) (c*Real.sqrt (omega h y)) t := by
-    convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1 <;> ring
+    convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1; ring
   simp only [waveCosSymbol, Complex.ofReal_re]
-  convert H.cos using 1 <;> ring
+  convert H.cos using 1; ring
 
 theorem wave_sin_derivative_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : Frequency d) :
     HasDerivAt (fun s : ℝ => (waveSinSymbol h c s y).re) (waveCosSymbol h c t y).re t := by
@@ -59,7 +59,7 @@ theorem wave_sin_derivative_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : 
   · have ho : 0 < omega h y := lt_of_le_of_ne (omega_nonnegative h y) (Ne.symm E)
     have hz : c*Real.sqrt (omega h y) ≠ 0 := (mul_pos hc (Real.sqrt_pos.2 ho)).ne'
     have H : HasDerivAt (fun s : ℝ => c*s*Real.sqrt (omega h y)) (c*Real.sqrt (omega h y)) t := by
-      convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1 <;> ring
+      convert (((hasDerivAt_id t).const_mul c).mul_const (Real.sqrt (omega h y))) using 1; ring
     have J := H.sin.div_const (c*Real.sqrt (omega h y))
     simp only [waveSinSymbol, if_neg E, waveCosSymbol, Complex.ofReal_re]
     convert J using 1

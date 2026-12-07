@@ -4,6 +4,11 @@ open MeasureTheory Filter
 open scoped BigOperators ENNReal Topology
 namespace Hartley
 
+section Gram
+
+-- Decidability is needed while elaborating the Gram hypothesis itself.
+attribute [local instance] Classical.propDecidable
+
 /-- Exact finite-dimensional Gram identity implies a weighted square-moment
 isometry. The matrix need not be square. -/
 theorem matrix_gram_l2_candidate {I J : Type*} [Fintype I] [Fintype J]
@@ -17,12 +22,19 @@ theorem matrix_gram_l2_candidate {I J : Type*} [Fintype I] [Fintype J]
       _ = ∑ j, ∑ i, ∑ l, ((w j:ℂ)*K i j*(starRingEnd ℂ) (K l j))*(x i*(starRingEnd ℂ) (x l)) := by
         apply Finset.sum_congr rfl
         intro j hj
-        simp only [matrixApply,map_sum,map_mul,Finset.mul_sum,Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro i hi
-        apply Finset.sum_congr rfl
-        intro l hl
-        ring
+        simp only [matrixApply, map_sum, map_mul]
+        calc
+          _ = (∑ i, (w j : ℂ) * (K i j * x i)) *
+              (∑ l, (starRingEnd ℂ) (K l j) * (starRingEnd ℂ) (x l)) := by
+            rw [← Finset.mul_sum]
+          _ = _ := by
+            rw [Finset.sum_mul]
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro l hl
+            ring
       _ = ∑ i, ∑ l, (∑ j, (w j:ℂ)*K i j*(starRingEnd ℂ) (K l j))*(x i*(starRingEnd ℂ) (x l)) := by
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
@@ -35,10 +47,17 @@ theorem matrix_gram_l2_candidate {I J : Type*} [Fintype I] [Fintype J]
         intro i hi
         rw [Finset.sum_eq_single i]
         · simp
-        · intro l hl hne; simp [Ne.symm hne]
+        · intro l hl hne
+          rw [if_neg (Ne.symm hne), zero_mul]
         · simp
-  simp_rw [mul_assoc,Complex.mul_conj,← Complex.sq_norm,← Complex.ofReal_mul,← Complex.ofReal_sum] at H
-  simpa [weightedPower,Real.rpow_two] using congrArg Complex.re H
+  have Hreal : (((∑ j, w j * ‖matrixApply K x j‖ ^ 2 : ℝ)) : ℂ) =
+      (((∑ i, ‖x i‖ ^ 2 : ℝ)) : ℂ) := by
+    simpa only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow,
+      mul_assoc, Complex.mul_conj, ← Complex.sq_norm] using H
+  simpa only [weightedPower, Real.rpow_two, one_mul, Complex.ofReal_re] using
+    congrArg Complex.re Hreal
+
+end Gram
 
 noncomputable def quadratureMatrix {d : ℕ} (s : Finset (Lattice d)) (m : ℕ)
     (n : {n // n ∈ s}) (k : Fin d → Fin m) : ℂ := fourierKernel (phase 1 n.val (gridSample m k))
@@ -53,8 +72,12 @@ theorem quadrature_matrix_gram_eventual_candidate {d : ℕ} (s : Finset (Lattice
   have H (i l : {n // n ∈ s}) : ∀ᶠ m : ℕ in atTop,
       gridAverage m (fun y => fourierKernel (phase 1 (i.val-l.val) y)) = if i=l then 1 else 0 := by
     filter_upwards [grid_character_eventual_candidate (i.val-l.val)] with m hm
-    rw [hm,freq_character_integral,sub_eq_zero]
-    simp [Subtype.ext_iff]
+    rw [hm, freq_character_integral]
+    by_cases h : i = l
+    · subst l
+      simp
+    · have hv : i.val ≠ l.val := fun e => h (Subtype.ext e)
+      simp [h, sub_ne_zero.mpr hv]
   have E : ∀ᶠ m : ℕ in atTop, ∀ i l : {n // n ∈ s},
       gridAverage m (fun y => fourierKernel (phase 1 (i.val-l.val) y)) = if i=l then 1 else 0 := by
     exact Filter.eventually_all.2 (fun i => Filter.eventually_all.2 (H i))
@@ -64,10 +87,10 @@ theorem quadrature_matrix_gram_eventual_candidate {d : ℕ} (s : Finset (Lattice
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  simp_rw [fourier_kernel_conjugate,← mul_assoc, mul_assoc (((m:ℝ)^d)⁻¹:ℂ),← fourierKernel_add,
-    ← phase_neg_lattice,← phase_add_lattice,← sub_eq_add_neg]
-  push_cast
-  rfl
+  have hw : ((((m : ℝ)^d)⁻¹ : ℝ) : ℂ) = ((m : ℂ)^d)⁻¹ := by
+    simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
+  rw [hw, fourier_kernel_conjugate, mul_assoc, ← fourierKernel_add,
+    ← phase_neg_lattice, ← phase_add_lattice, ← sub_eq_add_neg]
 
 /-- Fourier moment convergence for arbitrary positive finite exponents. -/
 theorem grid_fourier_power_limit_candidate {d : ℕ} (f : FinSeq d) (q : ℝ) (hq : 0<q) :
@@ -82,9 +105,13 @@ theorem grid_fourier_power_limit_candidate {d : ℕ} (f : FinSeq d) (q : ℝ) (h
     rw [← Complex.sq_norm,← Real.rpow_natCast,← Real.rpow_mul (norm_nonneg z)]
     congr 1; ring
   simp_rw [E,integral_complex_ofReal] at H
-  have J := Complex.continuous_re.continuousAt.tendsto.comp H
-  simpa [Function.comp_def,gridAverage,← Complex.ofReal_sum,← Complex.ofReal_pow,
-    ← Complex.ofReal_inv,← Complex.ofReal_mul] using J
+  have C (m : ℕ) : gridAverage m (fun y => ((‖fourier 1 f y‖^q : ℝ) : ℂ)) =
+      ((((m : ℝ)^d)⁻¹ * ∑ k : Fin d → Fin m, ‖fourier 1 f (gridSample m k)‖^q : ℝ) : ℂ) := by
+    simp only [gridAverage, Complex.ofReal_mul, Complex.ofReal_sum,
+      Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
+  simp_rw [C] at H
+  simpa only [Function.comp_def, Complex.ofReal_re] using
+    (Complex.continuous_re.continuousAt.tendsto.comp H)
 
 /-- Actual Fourier upper bound on c00. Normalize by the input p norm,
 apply the sampled matrix theorem, then pass to the continuous measure.
@@ -97,10 +124,18 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
   have hp0 : p≠0 := ne_of_gt (zero_lt_one.trans hp)
   have hpt : p≠⊤ := ne_of_lt (hp2.trans (by norm_num))
   have hpR : p.toReal<2 := by
-    have H : p.toReal < (2:ℝ≥0∞).toReal := by exact?
+    have H : p.toReal < (2:ℝ≥0∞).toReal :=
+      ENNReal.toReal_strict_mono (by norm_num) hp2
     simpa using H
   by_cases hf : f=0
-  · subst f; simp [fourier,freqNorm,seqNorm]
+  · subst f
+    have hz : fourier (d := d) 1 (0 : Seq d) = 0 := by
+      funext y
+      simp [fourier]
+    change freqNorm 1 (Targets.conjExp p) (fourier 1 (0 : Seq d)) ≤
+      seqNorm 1 p (0 : Seq d)
+    rw [hz, freqNorm, eLpNorm_zero]
+    exact zero_le _
   let s := f.support
   let S := ∑ n ∈ s, ‖f n‖^p.toReal
   have hS : 0<S := finsupp_moment_pos f hf _
@@ -112,10 +147,15 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
   let x : {n // n ∈ s} → ℂ := fun n => f n.val/(R:ℂ)
   have hx : weightedPower (fun _ : {n // n ∈ s} => 1) p.toReal x = 1 := by
     unfold weightedPower x
-    simp_rw [one_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,
-      Real.div_rpow (norm_nonneg _) hR.le,Finset.sum_div]
-    rw [Finset.sum_attach, hRp]
-    exact div_self hS.ne'
+    have E (n : {n // n ∈ s}) :
+        1 * ‖f n.val / (R : ℂ)‖^p.toReal = ‖f n.val‖^p.toReal / R^p.toReal := by
+      rw [one_mul, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR,
+        Real.div_rpow (norm_nonneg _) hR.le]
+    simp only [E]
+    rw [← Finset.sum_div]
+    have A : (∑ n : {n // n ∈ s}, ‖f n.val‖^p.toReal) = S := by
+      simpa [s, S] using (Finset.sum_attach s (fun n => ‖f n‖^p.toReal))
+    rw [A, hRp, div_self hS.ne']
   let θ := 2*(1-1/p.toReal)
   have ht : θ ∈ Set.Icc (0:ℝ) 1 := by
     have h₁ : 1/p.toReal≤1 := (div_le_one (by linarith)).2 (by linarith)
@@ -143,13 +183,30 @@ theorem fourier_finite_interior_candidate {d : ℕ} (p : ℝ≥0∞) (hp : 1<p) 
     have EM (k : Fin d → Fin m) : matrixApply K x k = fourier 1 f (gridSample m k)/(R:ℂ) := by
       unfold matrixApply K quadratureMatrix x
       rw [fourier_finsupp_partial]
-      simp only [fourierPartial,Complex.ofReal_one,one_pow,one_mul,Finset.sum_div]
-      rw [← Finset.sum_attach]
-      apply Finset.sum_congr rfl
-      intro i hi; ring
-    simp_rw [weightedPower,EM,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,
-      Real.div_rpow (norm_nonneg _) hR.le,mul_div_assoc,Finset.sum_div,← Finset.mul_sum] at BM
-    simpa using (div_le_iff₀ (Real.rpow_pos_of_pos hR q.toReal)).mp (by simpa [w] using BM : ((m:ℝ)^d)⁻¹ * (∑ k : Fin d → Fin m, ‖fourier 1 f (gridSample m k)‖^q.toReal) / R^q.toReal ≤ 1)
+      simp only [fourierPartial, Complex.ofReal_one, one_pow, one_mul]
+      calc
+        _ = ∑ n : {n // n ∈ s}, (f n.val * fourierKernel (phase 1 n.val (gridSample m k))) / (R : ℂ) := by
+          apply Finset.sum_congr rfl
+          intro n hn
+          ring
+        _ = _ := by
+          rw [← Finset.sum_div]
+          have A : (∑ n : {n // n ∈ s}, f n.val * fourierKernel (phase 1 n.val (gridSample m k))) =
+              ∑ n ∈ f.support, f n * fourierKernel (phase 1 n (gridSample m k)) := by
+            simpa [s] using (Finset.sum_attach s (fun n => f n * fourierKernel (phase 1 n (gridSample m k))))
+          rw [A]
+    have EP (k : Fin d → Fin m) : w k * ‖matrixApply K x k‖^q.toReal =
+        (w k * ‖fourier 1 f (gridSample m k)‖^q.toReal) / R^q.toReal := by
+      rw [EM, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR,
+        Real.div_rpow (norm_nonneg _) hR.le, mul_div_assoc]
+    unfold weightedPower at BM
+    simp only [EP] at BM
+    rw [← Finset.sum_div] at BM
+    have Bscaled := (div_le_iff₀ (Real.rpow_pos_of_pos hR q.toReal)).mp BM
+    change (∑ k : Fin d → Fin m, ((m : ℝ)^d)⁻¹ * ‖fourier 1 f (gridSample m k)‖^q.toReal) ≤
+      1 * R^q.toReal at Bscaled
+    rw [← Finset.mul_sum, one_mul] at Bscaled
+    exact Bscaled
   have L := grid_fourier_power_limit_candidate f q.toReal (by linarith)
   have B := le_of_tendsto L H
   obtain ⟨hc,M,hM⟩ := charPoly_continuous_bounded (charPoly_fourier_candidate f)
