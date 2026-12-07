@@ -12,7 +12,9 @@ noncomputable def unweightedCoefficients {d : ℕ} (h : ℝ) (x : CoefficientL2 
 theorem unweightedCoefficients_mem_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (x : CoefficientL2 d) : SeqMem h 2 (unweightedCoefficients h x) := by
   let f := unweightedCoefficients h x
-  have H : Memℓp f (2 : ℝ≥0∞) := x.memℓp.const_mul _
+  have H : Memℓp f (2 : ℝ≥0∞) := by
+    have hx : Memℓp (fun n : Lattice d => x n) (2 : ℝ≥0∞) := x.property
+    exact hx.const_mul ((Real.sqrt (h^d) : ℂ)⁻¹)
   have S : Summable (fun n => ‖f n‖ ^ (2 : ℕ)) := by
     simpa [Real.rpow_natCast] using H.summable (by norm_num)
   have E : (∑' n, (‖f n‖ₑ : ℝ≥0∞) ^ (2 : ℝ)) =
@@ -129,8 +131,8 @@ theorem completePhysicalUnitary_apply_candidate {d : ℕ} (k : HilbertKernel) (h
 theorem completePhysicalUnitary_adjoint_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ)
     (hh : 0 < h) :
     ContinuousLinearMap.adjoint (completePhysicalUnitary (d := d) k h hh : CoefficientL2 d →L[ℂ] PhysicalL2 d h) =
-      ((completePhysicalUnitary k h hh).symm : PhysicalL2 d h →L[ℂ] CoefficientL2 d) :=
-  (completePhysicalUnitary k h hh).adjoint_eq_symm
+      ((completePhysicalUnitary (d := d) k h hh).symm : PhysicalL2 d h →L[ℂ] CoefficientL2 d) :=
+  (completePhysicalUnitary (d := d) k h hh).adjoint_eq_symm
 
 theorem completePhysicalBasis_apply_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ)
     (hh : 0 < h) (n : Lattice d) :
@@ -152,7 +154,7 @@ def Targets.PhysicalPlancherelAll : Prop :=
       (∫ y, weightedSynthesis k h hh f hf y *
         (starRingEnd ℂ) (weightedSynthesis k h hh g hg y) ∂freqMeasure d h) =
           (h : ℂ)^d * ∑' n, f n * (starRingEnd ℂ) (g n)) ∧
-    (∀ f : Seq d, ∀ h1 : SeqMem h 1 f, ∀ h2 : SeqMem h 2 f,
+    (∀ f : Seq d, ∀ _h1 : SeqMem h 1 f, ∀ h2 : SeqMem h 2 f,
       (weightedSynthesis k h hh f h2 : Frequency d → ℂ) =ᵐ[freqMeasure d h]
         physicalSeries k h f) ∧
     (∀ G : PhysicalL2 d h, ∃ hf : SeqMem h 2 (physicalInverse k h G),

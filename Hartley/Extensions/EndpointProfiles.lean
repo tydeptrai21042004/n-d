@@ -18,7 +18,7 @@ theorem characterPolynomial_fourier_preimage_candidate {d : ℕ} {P : Frequency 
     simp only [Complex.ofReal_one,one_pow,one_mul]
     rw [tsum_eq_single n]
     · simp
-    · intro j hj; simp [Finsupp.single_apply,Ne.symm hj]
+    · intro j hj; simp [Ne.symm hj]
   | add hP hQ ihP ihQ =>
     obtain ⟨f,hf⟩ := ihP
     obtain ⟨g,hg⟩ := ihQ
@@ -50,11 +50,11 @@ theorem shifted_cos_fourier_candidate (x : ℝ) :
       (fourierKernel (-Real.pi/4)*fourierKernel x +
         fourierKernel (Real.pi/4)*fourierKernel (-x))/2 := by
   rw [← fourierKernel_add,← fourierKernel_add]
-  have E : Real.pi/4 + -x = -(-Real.pi/4+x) := by ring
-  rw [E]
-  apply Complex.ext <;>
-    simp [fourierKernel,Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im,
-      Real.cos_neg,Real.sin_neg,Complex.div_re,Complex.div_im,Real.cos_sub] <;> ring
+  have A : -Real.pi/4 + x = x - Real.pi/4 := by ring
+  have B : Real.pi/4 + -x = -(x - Real.pi/4) := by ring
+  rw [A, B, Complex.ofReal_cos]
+  simp only [Complex.cos, fourierKernel, Complex.ofReal_neg, neg_neg]
+  rw [add_comm]
 
 theorem endpointProfile_polynomial_candidate {d : ℕ} (j : Fin d) (N : ℕ) :
     CharacterPolynomial d (endpointProfile j N) := by
@@ -76,7 +76,13 @@ theorem endpointProfile_polynomial_candidate {d : ℕ} (j : Fin d) (N : ℕ) :
     rw [Complex.ofReal_add,Complex.ofReal_one,shifted_cos_fourier_candidate]
     ring
   rw [E] at H
-  simpa [endpointProfile,Complex.ofReal_pow] using charPoly_pow H N
+  have Epow : endpointProfile j N =
+      (fun y : Frequency d => (((1 + Real.cos (y j - Real.pi/4) : ℝ) : ℂ) ^ N)) := by
+    funext y
+    unfold endpointProfile
+    exact Complex.ofReal_pow _ _
+  rw [Epow]
+  exact charPoly_pow H N
 
 /-- The concentrating witnesses required in both sharp endpoint arguments
 exist in c00, and are nonzero. The exact moments and optimal constants

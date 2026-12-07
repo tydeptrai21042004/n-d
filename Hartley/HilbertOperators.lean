@@ -190,8 +190,8 @@ theorem hilbertReflection_sep_inverse_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
 
 theorem hilbertReflection_adjoint_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ) (hh : 0 < h) :
     ContinuousLinearMap.adjoint (hilbertReflection (d := d) k h hh : CoefficientL2 d →L[ℂ] CoefficientL2 d) =
-      ((hilbertReflection k h hh).symm : CoefficientL2 d →L[ℂ] CoefficientL2 d) :=
-  (hilbertReflection k h hh).adjoint_eq_symm
+      ((hilbertReflection (d := d) k h hh).symm : CoefficientL2 d →L[ℂ] CoefficientL2 d) :=
+  (hilbertReflection (d := d) k h hh).adjoint_eq_symm
 
 /-- The extra algebraic form of the inverse in the printed theorem. -/
 theorem phiInv_explicit_candidate {d : ℕ} (f : Seq d) (n : Lattice d) :
@@ -214,7 +214,7 @@ def Targets.HilbertOperatorRepresentation : Prop := ∀ (d : ℕ) (h : ℝ) (hh 
       (hilbertReflection .joint h hh).symm (weightedCoefficients h hh f hf) = weightedCoefficients h hh (phiInv f) (reflection_mem_two h hh f hf).2.1 ∧
       (hilbertReflection .separable h hh).symm (weightedCoefficients h hh f hf) = weightedCoefficients h hh (tensorPhiInv f) (reflection_mem_two h hh f hf).2.2.2) ∧
     (∀ k : HilbertKernel, ContinuousLinearMap.adjoint (hilbertReflection (d := d) k h hh : CoefficientL2 d →L[ℂ] CoefficientL2 d) =
-      ((hilbertReflection k h hh).symm : CoefficientL2 d →L[ℂ] CoefficientL2 d))
+      ((hilbertReflection (d := d) k h hh).symm : CoefficientL2 d →L[ℂ] CoefficientL2 d))
 
 theorem hilbertOperatorRepresentation_candidate : Targets.HilbertOperatorRepresentation := by
   intro d h hh

@@ -85,8 +85,9 @@ for every manuscript exponent, without the divisibility restriction. -/
 theorem finite_grid_inverseC_eq_candidate (m d : ℕ) [NeZero m]
     (p : ℝ≥0∞) (hp : 1 ≤ p) :
     letI : MeasurableSpace (Grid m d) := ⊤
-    Targets.finiteInverseC (finiteJointKernel (m := m) (d := d)) p = Targets.finiteC finiteJointKernel p ∧
-    Targets.finiteInverseC (finiteSepKernel (m := m) (d := d)) p = Targets.finiteC finiteSepKernel p := by
+    Targets.finiteInverseC (finiteJointKernel (m := m) (d := d)) p = Targets.finiteC (finiteJointKernel (m := m) (d := d)) p ∧
+    Targets.finiteInverseC (finiteSepKernel (m := m) (d := d)) p = Targets.finiteC (finiteSepKernel (m := m) (d := d)) p := by
+  letI : MeasurableSpace (Grid m d) := ⊤
   haveI : Nonempty (Grid m d) := ⟨0⟩
   exact ⟨finite_inverseC_eq_forward_candidate _ finiteJoint_symmetric_candidate p hp,
     finite_inverseC_eq_forward_candidate _ finiteSep_symmetric_candidate p hp⟩
@@ -116,8 +117,10 @@ theorem finite_probability_real_candidate {X : Type*} [Fintype X] [Nonempty X]
   rw [finite_probability_norm_candidate p f,finite_count_real_candidate f p hp ht,hw]
   unfold cyclicMoment Targets.reciprocal
   simp only [ENNReal.toReal_inv,one_div]
-  rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
-    ← ENNReal.ofReal_mul (by positivity),← Real.mul_rpow (by positivity) hsum]
+  have hwi : 0 ≤ (Fintype.card X : ℝ)⁻¹ := inv_nonneg.mpr hcard.le
+  have hr : 0 ≤ p.toReal⁻¹ := by positivity
+  rw [ENNReal.ofReal_rpow_of_nonneg hwi hr,
+    ← ENNReal.ofReal_mul (Real.rpow_nonneg hwi _), ← Real.mul_rpow hwi hsum]
 
 /-- The actual finite norm at p=1 is the sum of coefficient moduli. -/
 theorem finite_count_one_candidate {X : Type*} [Fintype X] [MeasurableSpace X]
@@ -164,8 +167,9 @@ theorem finiteC_one_grid_candidate (l d : ℕ) [NeZero (8*l)] (hl : 0 < l) :
     letI : MeasurableSpace (Grid (8*l) (d+1)) := ⊤
     Targets.finiteC (finiteJointKernel (m := 8*l) (d := d+1)) 1 = ENNReal.ofReal (Real.sqrt 2) ∧
     Targets.finiteC (finiteSepKernel (m := 8*l) (d := d+1)) 1 = ENNReal.ofReal ((Real.sqrt 2)^(d+1)) := by
+  letI : MeasurableSpace (Grid (8*l) (d+1)) := ⊤
   haveI : Nonempty (Grid (8*l) (d+1)) := ⟨0⟩
-  haveI : MeasurableSingletonClass (Grid (8*l) (d+1)) := ⟨fun _ => trivial⟩
+  letI : MeasurableSingletonClass (Grid (8*l) (d+1)) := ⟨fun _ => by trivial⟩
   obtain ⟨H,S⟩ := finite_HY_one_grid_witnesses_candidate l d hl
   exact ⟨finiteC_one_of_max_candidate _ _ (by positivity) finiteJoint_abs_bound H,
     finiteC_one_of_max_candidate _ _ (by positivity) finiteSep_abs_bound S⟩
@@ -196,7 +200,8 @@ theorem finiteC_two_of_gram_candidate {X : Type*} [Fintype X] [Nonempty X]
       obtain ⟨i,hi⟩ : ∃ i, f.val i ≠ 0 := by
         by_contra! Z; exact f.property (funext Z)
       exact (sq_pos_of_pos (norm_pos_iff.mpr hi)).trans_le
-        (Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i))
+        (Finset.single_le_sum (f := fun j : X => ‖f.val j‖ ^ (2 : ℕ))
+          (fun j _ => sq_nonneg ‖f.val j‖) (Finset.mem_univ i))
     exact ENNReal.div_self (ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos hS _)).ne' ENNReal.ofReal_ne_top
   let v : X → ℂ := fun _ => 1
   have hv : v ≠ 0 := by
@@ -219,8 +224,9 @@ theorem finiteC_two_grid_candidate (m d : ℕ) [NeZero m] :
     letI : MeasurableSpace (Grid m d) := ⊤
     Targets.finiteC (finiteJointKernel (m := m) (d := d)) 2 = 1 ∧
     Targets.finiteC (finiteSepKernel (m := m) (d := d)) 2 = 1 := by
+  letI : MeasurableSpace (Grid m d) := ⊤
   haveI : Nonempty (Grid m d) := ⟨0⟩
-  haveI : MeasurableSingletonClass (Grid m d) := ⟨fun _ => trivial⟩
+  letI : MeasurableSingletonClass (Grid m d) := ⟨fun _ => by trivial⟩
   constructor <;> apply finiteC_two_of_gram_candidate
   · intro i j; by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_joint_gram_candidate i j
   · intro i j; by_cases h : i = j <;> simpa [Fintype.card_pi, ZMod.card, h] using cyclic_sep_gram_candidate i j

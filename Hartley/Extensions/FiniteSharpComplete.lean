@@ -26,8 +26,9 @@ theorem finiteC_interior_grid_v44_candidate (l d : ℕ) [NeZero (8*l)]
     Targets.finiteC (finiteJointKernel (m := 8*l) (d := d+1)) p = ENNReal.ofReal (Targets.beta p) ∧
     Targets.finiteC (finiteSepKernel (m := 8*l) (d := d+1)) p = ENNReal.ofReal ((Targets.beta p)^(d+1)) := by
   classical
+  letI : MeasurableSpace (Grid (8*l) (d+1)) := ⊤
   haveI : Nonempty (Grid (8*l) (d+1)) := ⟨0⟩
-  haveI : MeasurableSingletonClass (Grid (8*l) (d+1)) := ⟨fun _ => trivial⟩
+  letI : MeasurableSingletonClass (Grid (8*l) (d+1)) := ⟨fun _ => by trivial⟩
   let q := Targets.conjExp p
   obtain ⟨hq,hqt,P,Q,E⟩ := interior_conjugate_candidate p hp hp2
   have P2 : p.toReal ≤ 2 := by
