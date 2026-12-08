@@ -44,7 +44,8 @@ theorem lattice_product_series_candidate (d : ℕ) (F : Fin d → ℤ → ℂ)
     let A : ℤ × Lattice d → ℂ := fun x => F 0 x.1 * G x.2
     have hA := product_norm_summable (F 0) G (hF 0) hG
     have E (x : ℤ × Lattice d) : (∏ j, F j ((latticeConsEquiv d x) j)) = A x := by
-      rw [Fin.prod_univ_succ] <;> rfl
+      rw [Fin.prod_univ_succ]
+      rfl
     constructor
     · apply (latticeConsEquiv d).summable_iff.mp
       change Summable (fun x : ℤ × Lattice d => ‖∏ j, F j ((latticeConsEquiv d x) j)‖)

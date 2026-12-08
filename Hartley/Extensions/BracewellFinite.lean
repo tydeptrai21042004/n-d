@@ -22,7 +22,7 @@ theorem odd_mem_one_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf :
   have E : oddSeq f = (1/2:ℂ) • (f-reflect f) := by
     funext n; simp [oddSeq,reflect,smul_eq_mul]; ring
   rw [E]
-  first | exact (hf.sub hr).const_smul _ | exact (hf.sub hr).smul _
+  exact (hf.sub hr).const_smul _
 
 theorem joint_odd_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf : SeqMem h 1 f)
     (y : Frequency d) : jointHartley h (oddSeq f) y = (jointHartley h f y-jointHartley h f (-y))/2 := by
@@ -33,7 +33,11 @@ theorem joint_odd_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf : S
   have E : (fun n : Lattice d => ((f n-f (-n))/2)*(cas (phase h n y):ℂ)) =
       fun n => (1/2:ℂ)*(f n*(cas (phase h n y):ℂ)-f (-n)*(cas (phase h n y):ℂ)) := by
     funext n; ring
-  rw [E,tsum_mul_left, (joint_absolute h f hs y).of_norm.tsum_sub (joint_absolute h (reflect f) hr y).of_norm]
+  have h₁ : Summable (fun n : Lattice d => f n * (cas (phase h n y) : ℂ)) :=
+    (joint_absolute h f hs y).of_norm
+  have h₂ : Summable (fun n : Lattice d => f (-n) * (cas (phase h n y) : ℂ)) := by
+    simpa only [reflect] using (joint_absolute h (reflect f) hr y).of_norm
+  rw [E, tsum_mul_left, h₁.tsum_sub h₂]
   ring
 
 theorem odd_zero_iff_candidate {d : ℕ} (f : Seq d) : oddSeq f = 0 ↔ reflect f = f := by
@@ -63,7 +67,7 @@ theorem finite_convolution_no_zero_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : FinSeq d) (hf : f ≠ 0) (hg : g ≠ 0) : convF h f g ≠ 0 := by
   classical
   obtain ⟨B,hB⟩ := eventual_injection d (f.support ∪ g.support)
-  let E := encode (B:ℤ)
+  let E : Lattice d → ℤ := encode (d := d) (B : ℤ)
   have hE := hB B le_rfl
   have hfS : f.support.Nonempty := by
     by_contra H; apply hf; ext n
@@ -155,7 +159,10 @@ theorem bracewell_finite_even_iff_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f 
     have Z (y : Frequency d) : jointHartley h (oddFinite f) y * jointHartley h (oddFinite g) y = 0 := by
       have J := bracewell_odd_defect_candidate h hh f g hf hg y
       rw [H y,sub_self,← oddFinite_apply_candidate f,← oddFinite_apply_candidate g] at J
-      linear_combination -(1/2:ℂ)*J
+      have K : (-2 : ℂ) * (jointHartley h (oddFinite f) y *
+          jointHartley h (oddFinite g) y) = 0 := by
+        simpa only [mul_assoc] using J.symm
+      exact (mul_eq_zero.mp K).resolve_left (by norm_num)
     rcases finite_hartley_product_zero_candidate h hh (oddFinite f) (oddFinite g) Z with J | J
     · left; apply (odd_zero_iff_candidate f).mp
       rw [← oddFinite_apply_candidate,J]; rfl
@@ -193,8 +200,9 @@ theorem joint_delta_pair_kernel_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : 
     jointHartley h (delta h m) y = (cas (phase h m y) : ℂ) := by
   unfold jointHartley
   rw [tsum_eq_single m]
-  · simp only [delta,if_pos rfl,← mul_assoc]
-    rw [mul_inv_cancel₀ (pow_ne_zero d (by exact_mod_cast hh.ne')),one_mul]
+  · simp only [delta, eq_self, if_true, ← mul_assoc]
+    have hz : (h : ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
+    rw [mul_inv_cancel₀ hz, one_mul]
   · intro n hn; simp [delta,hn]
 
 theorem bracewell_delta_counterexample_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :

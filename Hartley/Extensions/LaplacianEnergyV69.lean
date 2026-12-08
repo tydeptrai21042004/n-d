@@ -84,7 +84,7 @@ theorem laplacian_energy_v69_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
         rw [mul_assoc, Finset.sum_mul]
         congr 1
         apply Finset.sum_congr rfl; intro j hj; ring
-  rw [E,tsum_mul_left,tsum_finset_sum (fun j _ => hu j)]
+  rw [E, tsum_mul_left, tsum_finite_sign_exchange_candidate Finset.univ u (fun j _ => hu j)]
   simp_rw [u,edge_energy_v69_candidate f _ S]
   push_cast
   have hz : (h:ℂ) ≠ 0 := by exact_mod_cast hh.ne'

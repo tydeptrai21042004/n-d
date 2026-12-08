@@ -14,7 +14,7 @@ theorem hartley_delta_formula_v62_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   unfold convH
   rw [tsum_eq_single m]
   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
-    simp only [delta,if_pos rfl]
+    simp only [delta, eq_self, if_true]
     have h1 : n-m=j ↔ n=m+j := by
       constructor <;> intro H
       · calc
@@ -48,7 +48,7 @@ theorem mixed_delta_formula_v62_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   unfold convHF
   rw [tsum_eq_single m]
   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
-    simp only [delta,if_pos rfl]
+    simp only [delta, eq_self, if_true]
     have h1 : n-m=j ↔ n=m+j := by
       constructor <;> intro H
       · calc

@@ -42,7 +42,8 @@ theorem signed_kernel_expansion_candidate {d : ℕ} (θ : Frequency d) :
   have E (j : Fin d) : (cas (θ j) : ℂ) = ∑ e : Bool,
       signCoeff e * fourierKernel (-(signReal e * θ j)) := by
     rw [cas_fourier_kernel]
-    simp [Fintype.sum_bool,signCoeff,signReal] <;> ring
+    simp [signCoeff,signReal]
+    ring
   simp_rw [E]
   rw [Fintype.prod_sum]
   apply Finset.sum_congr rfl
@@ -108,16 +109,13 @@ theorem paired_kernel_expansion_candidate {d : ℕ} (θ : Frequency (d+1)) :
   have J (t : ℝ) : fourierKernel (-t) + fourierKernel t = (2*Real.cos t : ℝ) := by
     apply Complex.ext <;>
       simp [fourierKernel, Complex.exp_re, Complex.exp_im, Real.cos_neg, Real.sin_neg,
-        Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> ring
+        Complex.cos_ofReal_re]
+    all_goals ring
   simp_rw [J] at H
   -- Transport the equality to ℝ before rearranging the scalar factors.
   have K : (∏ j, cas (θ j)) = ((Real.sqrt 2)⁻¹)^(d+1) *
       ∑ e : Fin d → Bool, 2 * Real.cos (signAngle (Fin.cons true e) θ) := by
-    first
-    | exact_mod_cast H
-    | simp only [← Complex.ofReal_inv, ← Complex.ofReal_pow, ← Complex.ofReal_sum,
-        ← Complex.ofReal_prod, ← Complex.ofReal_mul] at H
-      simpa only [Complex.ofReal_re] using congrArg Complex.re H
+    exact_mod_cast H
   rw [← Finset.mul_sum] at K
   calc
     _ = ((Real.sqrt 2)⁻¹)^(d+1) *
@@ -271,7 +269,7 @@ theorem joint_sep_distinct_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
   refine ⟨Finsupp.single n 1,y,?_⟩
   have H : h*(Real.pi/(2*h)) = Real.pi/2 := by field_simp [hh.ne']
   have P : phase h n y = Real.pi := by
-    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H] <;> ring
+    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H]
   have Q : (∏ j : Fin (d+2), (cas (h*(n j : ℝ)*y j) : ℂ)) = 1 := by
     have C : cas (h * (Real.pi / (2 * h))) = 1 := by
       rw [H]; simp [cas, Real.cos_pi_div_two, Real.sin_pi_div_two]
@@ -286,7 +284,7 @@ theorem joint_sep_distinct_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     have hz : (h:ℂ)^(d+2) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
     have J := mul_left_cancel₀ hz he
     norm_num at J
-  all_goals intro m hm; simp [Finsupp.single_apply,hm]
+  all_goals intro m hm; simp [hm]
 
 theorem convertHartley_not_identity_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     ∃ f : FinSeq (d+2), convertHartley f ≠ (f : Seq (d+2)) := by

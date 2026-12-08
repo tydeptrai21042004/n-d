@@ -51,7 +51,7 @@ theorem sepEndpointOutput_eq_candidate :
   simp only [endpointLine_sub,endpointLine_add,endpointLine_neg,
     Finsupp.single_apply,(endpointLine_injective 1 (by decide)).eq_iff,
     sepEndpointOutput,Finsupp.smul_apply,smul_eq_mul,endpointWitness_axis 1 (by decide)]
-  split_ifs <;> first | omega | norm_num | ring
+  split_ifs <;> first | omega | norm_num
 
 /-- The actual sharp lower bound 2^d, independent of any proposed upper bound. -/
 theorem sep_one_one_lower_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :

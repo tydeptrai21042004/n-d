@@ -1,0 +1,177 @@
+--- a/Hartley/Extensions/BracewellFinite.lean
++++ b/Hartley/Extensions/BracewellFinite.lean
+@@ -22,7 +22,7 @@
+   have E : oddSeq f = (1/2:ℂ) • (f-reflect f) := by
+     funext n; simp [oddSeq,reflect,smul_eq_mul]; ring
+   rw [E]
+-  first | exact (hf.sub hr).const_smul _ | exact (hf.sub hr).smul _
++  exact (hf.sub hr).const_smul _
+ 
+ theorem joint_odd_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf : SeqMem h 1 f)
+     (y : Frequency d) : jointHartley h (oddSeq f) y = (jointHartley h f y-jointHartley h f (-y))/2 := by
+@@ -33,7 +33,11 @@
+   have E : (fun n : Lattice d => ((f n-f (-n))/2)*(cas (phase h n y):ℂ)) =
+       fun n => (1/2:ℂ)*(f n*(cas (phase h n y):ℂ)-f (-n)*(cas (phase h n y):ℂ)) := by
+     funext n; ring
+-  rw [E,tsum_mul_left, (joint_absolute h f hs y).of_norm.tsum_sub (joint_absolute h (reflect f) hr y).of_norm]
++  have h₁ : Summable (fun n : Lattice d => f n * (cas (phase h n y) : ℂ)) :=
++    (joint_absolute h f hs y).of_norm
++  have h₂ : Summable (fun n : Lattice d => f (-n) * (cas (phase h n y) : ℂ)) := by
++    simpa only [reflect] using (joint_absolute h (reflect f) hr y).of_norm
++  rw [E, tsum_mul_left, h₁.tsum_sub h₂]
+   ring
+ 
+ theorem odd_zero_iff_candidate {d : ℕ} (f : Seq d) : oddSeq f = 0 ↔ reflect f = f := by
+@@ -63,7 +67,7 @@
+     (f g : FinSeq d) (hf : f ≠ 0) (hg : g ≠ 0) : convF h f g ≠ 0 := by
+   classical
+   obtain ⟨B,hB⟩ := eventual_injection d (f.support ∪ g.support)
+-  let E := encode (B:ℤ)
++  let E : Lattice d → ℤ := encode (d := d) (B : ℤ)
+   have hE := hB B le_rfl
+   have hfS : f.support.Nonempty := by
+     by_contra H; apply hf; ext n
+@@ -155,7 +159,10 @@
+     have Z (y : Frequency d) : jointHartley h (oddFinite f) y * jointHartley h (oddFinite g) y = 0 := by
+       have J := bracewell_odd_defect_candidate h hh f g hf hg y
+       rw [H y,sub_self,← oddFinite_apply_candidate f,← oddFinite_apply_candidate g] at J
+-      linear_combination -(1/2:ℂ)*J
++      have K : (-2 : ℂ) * (jointHartley h (oddFinite f) y *
++          jointHartley h (oddFinite g) y) = 0 := by
++        simpa only [mul_assoc] using J.symm
++      exact (mul_eq_zero.mp K).resolve_left (by norm_num)
+     rcases finite_hartley_product_zero_candidate h hh (oddFinite f) (oddFinite g) Z with J | J
+     · left; apply (odd_zero_iff_candidate f).mp
+       rw [← oddFinite_apply_candidate,J]; rfl
+@@ -193,8 +200,9 @@
+     jointHartley h (delta h m) y = (cas (phase h m y) : ℂ) := by
+   unfold jointHartley
+   rw [tsum_eq_single m]
+-  · simp only [delta,if_pos rfl,← mul_assoc]
+-    rw [mul_inv_cancel₀ (pow_ne_zero d (by exact_mod_cast hh.ne')),one_mul]
++  · simp only [delta, eq_self, if_true, ← mul_assoc]
++    have hz : (h : ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
++    rw [mul_inv_cancel₀ hz, one_mul]
+   · intro n hn; simp [delta,hn]
+ 
+ theorem bracewell_delta_counterexample_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
+--- a/Hartley/Extensions/FourierBasicComplete.lean
++++ b/Hartley/Extensions/FourierBasicComplete.lean
+@@ -44,7 +44,8 @@
+     let A : ℤ × Lattice d → ℂ := fun x => F 0 x.1 * G x.2
+     have hA := product_norm_summable (F 0) G (hF 0) hG
+     have E (x : ℤ × Lattice d) : (∏ j, F j ((latticeConsEquiv d x) j)) = A x := by
+-      rw [Fin.prod_univ_succ] <;> rfl
++      rw [Fin.prod_univ_succ]
++      rfl
+     constructor
+     · apply (latticeConsEquiv d).summable_iff.mp
+       change Summable (fun x : ℤ × Lattice d => ‖∏ j, F j ((latticeConsEquiv d x) j)‖)
+--- a/Hartley/Extensions/SeparableEndpoint.lean
++++ b/Hartley/Extensions/SeparableEndpoint.lean
+@@ -51,7 +51,7 @@
+   simp only [endpointLine_sub,endpointLine_add,endpointLine_neg,
+     Finsupp.single_apply,(endpointLine_injective 1 (by decide)).eq_iff,
+     sepEndpointOutput,Finsupp.smul_apply,smul_eq_mul,endpointWitness_axis 1 (by decide)]
+-  split_ifs <;> first | omega | norm_num | ring
++  split_ifs <;> first | omega | norm_num
+ 
+ /-- The actual sharp lower bound 2^d, independent of any proposed upper bound. -/
+ theorem sep_one_one_lower_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
+--- a/Hartley/Extensions/ConversionComplete.lean
++++ b/Hartley/Extensions/ConversionComplete.lean
+@@ -42,7 +42,8 @@
+   have E (j : Fin d) : (cas (θ j) : ℂ) = ∑ e : Bool,
+       signCoeff e * fourierKernel (-(signReal e * θ j)) := by
+     rw [cas_fourier_kernel]
+-    simp [Fintype.sum_bool,signCoeff,signReal] <;> ring
++    simp [signCoeff,signReal]
++    ring
+   simp_rw [E]
+   rw [Fintype.prod_sum]
+   apply Finset.sum_congr rfl
+@@ -108,16 +109,13 @@
+   have J (t : ℝ) : fourierKernel (-t) + fourierKernel t = (2*Real.cos t : ℝ) := by
+     apply Complex.ext <;>
+       simp [fourierKernel, Complex.exp_re, Complex.exp_im, Real.cos_neg, Real.sin_neg,
+-        Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> ring
++        Complex.cos_ofReal_re]
++    all_goals ring
+   simp_rw [J] at H
+   -- Transport the equality to ℝ before rearranging the scalar factors.
+   have K : (∏ j, cas (θ j)) = ((Real.sqrt 2)⁻¹)^(d+1) *
+       ∑ e : Fin d → Bool, 2 * Real.cos (signAngle (Fin.cons true e) θ) := by
+-    first
+-    | exact_mod_cast H
+-    | simp only [← Complex.ofReal_inv, ← Complex.ofReal_pow, ← Complex.ofReal_sum,
+-        ← Complex.ofReal_prod, ← Complex.ofReal_mul] at H
+-      simpa only [Complex.ofReal_re] using congrArg Complex.re H
++    exact_mod_cast H
+   rw [← Finset.mul_sum] at K
+   calc
+     _ = ((Real.sqrt 2)⁻¹)^(d+1) *
+@@ -271,7 +269,7 @@
+   refine ⟨Finsupp.single n 1,y,?_⟩
+   have H : h*(Real.pi/(2*h)) = Real.pi/2 := by field_simp [hh.ne']
+   have P : phase h n y = Real.pi := by
+-    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H] <;> ring
++    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H]
+   have Q : (∏ j : Fin (d+2), (cas (h*(n j : ℝ)*y j) : ℂ)) = 1 := by
+     have C : cas (h * (Real.pi / (2 * h))) = 1 := by
+       rw [H]; simp [cas, Real.cos_pi_div_two, Real.sin_pi_div_two]
+@@ -286,7 +284,7 @@
+     have hz : (h:ℂ)^(d+2) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
+     have J := mul_left_cancel₀ hz he
+     norm_num at J
+-  all_goals intro m hm; simp [Finsupp.single_apply,hm]
++  all_goals intro m hm; simp [hm]
+ 
+ theorem convertHartley_not_identity_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
+     ∃ f : FinSeq (d+2), convertHartley f ≠ (f : Seq (d+2)) := by
+--- a/Hartley/Extensions/LaplacianHilbert.lean
++++ b/Hartley/Extensions/LaplacianHilbert.lean
+@@ -18,11 +18,11 @@
+     apply summable_of_ne_finset_zero (s := {v j})
+     intro m hm
+     simp [delta,show m ≠ v j by simpa using hm]
+-  rw [tsum_finset_sum (fun j _ => H j),Finset.mul_sum]
++  rw [tsum_finite_sign_exchange_candidate _ _ (fun j _ => H j), Finset.mul_sum]
+   apply Finset.sum_congr rfl
+   intro j hj
+   rw [tsum_eq_single (v j)]
+-  · simp only [delta,if_pos rfl]
++  · simp only [delta, eq_self, if_true]
+     have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
+     field_simp [hz] <;> ring
+   · intro m hm; simp [delta,hm]
+--- a/Hartley/Extensions/LaplacianEnergyV69.lean
++++ b/Hartley/Extensions/LaplacianEnergyV69.lean
+@@ -84,7 +84,7 @@
+         rw [mul_assoc, Finset.sum_mul]
+         congr 1
+         apply Finset.sum_congr rfl; intro j hj; ring
+-  rw [E,tsum_mul_left,tsum_finset_sum (fun j _ => hu j)]
++  rw [E, tsum_mul_left, tsum_finite_sign_exchange_candidate Finset.univ u (fun j _ => hu j)]
+   simp_rw [u,edge_energy_v69_candidate f _ S]
+   push_cast
+   have hz : (h:ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+--- a/Hartley/Extensions/CollisionV62.lean
++++ b/Hartley/Extensions/CollisionV62.lean
+@@ -14,7 +14,7 @@
+   unfold convH
+   rw [tsum_eq_single m]
+   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
+-    simp only [delta,if_pos rfl]
++    simp only [delta, eq_self, if_true]
+     have h1 : n-m=j ↔ n=m+j := by
+       constructor <;> intro H
+       · calc
+@@ -48,7 +48,7 @@
+   unfold convHF
+   rw [tsum_eq_single m]
+   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
+-    simp only [delta,if_pos rfl]
++    simp only [delta, eq_self, if_true]
+     have h1 : n-m=j ↔ n=m+j := by
+       constructor <;> intro H
+       · calc

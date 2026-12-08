@@ -18,11 +18,11 @@ theorem convF_finite_delta_sum_v50_candidate {d : ℕ} {J : Type*} (h : ℝ) (hh
     apply summable_of_ne_finset_zero (s := {v j})
     intro m hm
     simp [delta,show m ≠ v j by simpa using hm]
-  rw [tsum_finset_sum (fun j _ => H j),Finset.mul_sum]
+  rw [tsum_finite_sign_exchange_candidate _ _ (fun j _ => H j), Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
   rw [tsum_eq_single (v j)]
-  · simp only [delta,if_pos rfl]
+  · simp only [delta, eq_self, if_true]
     have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
     field_simp [hz] <;> ring
   · intro m hm; simp [delta,hm]
