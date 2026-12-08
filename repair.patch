@@ -1,102 +1,49 @@
+--- a/Hartley/Extensions/FourierBanach.lean
++++ b/Hartley/Extensions/FourierBanach.lean
+@@ -23,8 +23,11 @@
+     (x : FourierL1Carrier d) : SeqMem h 1 (physicalL1Sequence h x) := by
+   apply summable_seqMem_one h hh
+   have H : Summable (fun n => ‖x n‖) := by
+-    first | simpa using (memℓp_gen.mp x.property) | exact?
+-  simpa [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
++    have hp : 0 < (1 : ℝ≥0∞).toReal := by norm_num
++    have hx : Memℓp (fun n : Lattice d => x n) (1 : ℝ≥0∞) := lp.memℓp x
++    simpa only [ENNReal.toReal_one, Real.rpow_one] using
++      (Memℓp.summable hp hx)
++  simpa only [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
+ 
+ theorem physicalL1_left_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
+     (hf : SeqMem h 1 f) : physicalL1Sequence h (physicalL1Coefficients h hh f hf) = f := by
 --- a/Hartley/Extensions/BracewellHilbert.lean
 +++ b/Hartley/Extensions/BracewellHilbert.lean
-@@ -39,26 +39,7 @@
-   have hm : Measurable (Neg.neg : Frequency d → Frequency d) := measurable_neg
-   have hb : MeasurableSet (box d h) := isClosed_Icc.measurableSet
-   have hv : Measure.map (Neg.neg : Frequency d → Frequency d) volume = volume := by
--    first
--    | exact (Measure.measurePreserving_neg (volume : Measure (Frequency d))).map_eq
--    | -- Direct determinant calculation, as in physicalDilation_map_volume.
--      classical
--      let M : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal (fun _ => -1)
--      have hd : M.det = (-1 : ℝ)^d := by simp [M, Matrix.det_diagonal]
--      have hn : M.det ≠ 0 := by rw [hd]; exact pow_ne_zero _ (by norm_num)
--      have hfun : (Matrix.toLin' M : Frequency d → Frequency d) = Neg.neg := by
--        funext y j
--        change Matrix.toLin' M y j = -y j
--        rw [Matrix.toLin'_apply]
--        change (∑ k, M j k * y k) = -y j
--        rw [Finset.sum_eq_single j]
--        · simp [M]
--        · intro k _ hk
--          rw [show M j k = 0 from Matrix.diagonal_apply_ne _ hk.symm, zero_mul]
--        · simp
--      have H := Real.map_matrix_volume_pi_eq_smul_volume_pi hn
--      rw [hfun, hd] at H
--      simpa [abs_inv, abs_pow] using H
-+    exact (Measure.measurePreserving_neg (volume : Measure (Frequency d))).map_eq
-   have H : Measure.map (Neg.neg : Frequency d → Frequency d)
-       (volume.restrict (box d h)) = (Measure.map Neg.neg volume).restrict (box d h) := by
-     rw [Measure.restrict_map hm hb, pre]
-@@ -72,7 +53,7 @@
-     Integrable (fun y => G y * fourierKernel (-(phase h n y))) (freqMeasure d h) := by
-   apply hG.mono (hG.aestronglyMeasurable.mul
-     (fourierKernel_continuous.comp (phase_continuous h n).neg).aestronglyMeasurable)
--  exact Eventually.of_forall fun y => by simp [norm_mul,fourierKernel_norm]
-+  exact Eventually.of_forall fun y => by simp [fourierKernel_norm]
- 
- /-- Coefficients of a product with an absolutely convergent Fourier series.
- The dominating function is |G| times the summable sequence of coefficients. -/
-@@ -133,7 +114,7 @@
+@@ -114,7 +114,9 @@
  /-- Actual l² × l¹ Young closure, needed for the mixed-domain transform. -/
  theorem fourier_conv_mem_two_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
      (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) : SeqMem h 2 (convF h f g) := by
--  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
-+  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
+-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
++  have ha : Targets.YoungAdmissible 2 1 2 := by
++    norm_num [Targets.YoungAdmissible]
++    exact add_comm _ _
    exact ⟨(measurable_of_countable _).aestronglyMeasurable,
      (fourier_young_bound h hh 2 1 2 ha f g hf hg).trans_lt (ENNReal.mul_lt_top hf.2 hg.2)⟩
  
-@@ -167,7 +148,7 @@
- 
- /-- Reflection of an L² Fourier representative has reflected inverse coefficients. -/
- theorem inverse_fourier_reflect_frequency_candidate {d : ℕ} (h : ℝ)
--    (G : Frequency d → ℂ) (hG : AEStronglyMeasurable G (freqMeasure d h)) :
-+    (G : Frequency d → ℂ) (_hG : AEStronglyMeasurable G (freqMeasure d h)) :
-     inverseFourier h (fun y => G (-y)) = reflect (inverseFourier h G) := by
-   funext n
-   change (∫ y, G (-y)*fourierKernel (-(phase h n y)) ∂freqMeasure d h) =
-@@ -211,7 +192,7 @@
-       rw [integral_add ((inverse_character_integrable_candidate h G hi n).const_mul a)
-         ((inverse_character_integrable_candidate h _ hir n).const_mul b),integral_const_mul,integral_const_mul]
-     rw [J,inverse_fourier_reflect_frequency_candidate h G (Lp.memLp G).1,← physicalInverse_fourier_candidate,
--      weightedSynthesis_inverse_candidate] <;> rfl
-+      weightedSynthesis_inverse_candidate]; rfl
-   have H : weightedSynthesis .fourier h hh (phi f) (reflection_mem_two h hh f hf).1 = K := by
-     apply synthesis_eq_of_inverse_candidate .fourier h hh
-     rw [weightedSynthesis_inverse_candidate,hI]
---- a/Hartley/Extensions/HartleyMultiplierFull.lean
-+++ b/Hartley/Extensions/HartleyMultiplierFull.lean
+--- a/Hartley/Extensions/HeatKernelSeries.lean
++++ b/Hartley/Extensions/HeatKernelSeries.lean
 @@ -47,7 +47,7 @@
-     SeqMem h 2 (convHF h f K) ∧
-     hilbertTransform .joint h hh (convHF h f K) =ᵐ[freqMeasure d h]
-       fun y => jointHartley h K y * hilbertTransform .fourier h hh f y := by
--  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
-+  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
-   have hφK := phi_mem_one h hh K hK
-   let w := convF h f (phi K)
-   have hw : SeqMem h 2 w := fourier_conv_mem_two_candidate h hh _ _ hf hφK
---- a/Hartley/Extensions/SharpLocalization.lean
-+++ b/Hartley/Extensions/SharpLocalization.lean
-@@ -79,7 +79,7 @@
-     rw [← hA]
-     exact ENNReal.ofReal_le_ofReal (physicalMultiplier53_lower 1 (by norm_num) A ha _ (Real.sqrt_nonneg _) hb y₀ hy)
-   have h12 : Targets.YoungAdmissible 1 2 2 := by norm_num [Targets.YoungAdmissible]
--  have h21 : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
-+  have h21 : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
-   have hu12 := (hyConvolution_candidate d 1 1 2 2 hd (by norm_num) h12 (by norm_num) le_rfl le_rfl).2
-   have hu21 := hyConvolution_candidate d 1 2 1 2 hd (by norm_num) h21 le_rfl (by norm_num) le_rfl
-   have huM : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (Real.sqrt 2) := by
---- a/Hartley/Extensions/HYNonattainmentV73.lean
-+++ b/Hartley/Extensions/HYNonattainmentV73.lean
-@@ -137,9 +137,9 @@
-     seqNorm h 2 (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 1 g ∧
-     seqNorm h ⊤ (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 2 g := by
-   exact ⟨strict_young_weight_v73_candidate (@convH d) h hh 1 2 2 (by norm_num [Targets.YoungAdmissible]) (convH_scale h) f g _ (joint_strict_122_v73_candidate f g hf hg),
--    strict_young_weight_v73_candidate (@convH d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> ac_rfl) (convH_scale h) f g _ (joint_strict_212_v73_candidate f g hf hg),
-+    strict_young_weight_v73_candidate (@convH d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convH_scale h) f g _ (joint_strict_212_v73_candidate f g hf hg),
-     strict_young_weight_v73_candidate (@convH d) h hh 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) (convH_scale h) f g _ (joint_strict_22top_v73_candidate f g hf hg),
--    strict_young_weight_v73_candidate (@convHF d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> ac_rfl) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).1,
-+    strict_young_weight_v73_candidate (@convHF d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).1,
-     strict_young_weight_v73_candidate (@convHF d) h hh 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).2⟩
+     unfold physicalL1Sequence
+     rw [norm_mul,norm_inv,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh]
+     apply mul_le_mul_of_nonneg_left _ (by positivity)
+-    first | exact lp.norm_apply_le_norm x n | exact lp.norm_apply_le_norm (by norm_num) x n | exact?)
++    exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)
  
- /-- Finite-support sharp constants are bounded by the full-space constants. -/
+ /-- Each normalized point mass is a nonnegative real sequence. -/
+ theorem delta_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : Lattice d) :
+@@ -178,7 +178,7 @@
+ theorem heatSeries_summable_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :
+     Summable (heatSeriesTerm (d:=d) h t hh) := by
+   have H : Summable (fun n : ℕ => (t/h^2*(2*(d:ℝ)))^n/(Nat.factorial n:ℝ)) := by
+-    first | exact Real.summable_pow_div_factorial _ | exact?
++    exact Real.summable_pow_div_factorial _
+   refine H.of_norm_bounded ?_
+   intro n
+   rw [heatSeriesTerm,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity),mul_pow]

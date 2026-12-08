@@ -114,7 +114,9 @@ theorem synthesis_eq_of_inverse_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ
 /-- Actual l² × l¹ Young closure, needed for the mixed-domain transform. -/
 theorem fourier_conv_mem_two_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) : SeqMem h 2 (convF h f g) := by
-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
+  have ha : Targets.YoungAdmissible 2 1 2 := by
+    norm_num [Targets.YoungAdmissible]
+    exact add_comm _ _
   exact ⟨(measurable_of_countable _).aestronglyMeasurable,
     (fourier_young_bound h hh 2 1 2 ha f g hf hg).trans_lt (ENNReal.mul_lt_top hf.2 hg.2)⟩
 

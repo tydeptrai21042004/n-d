@@ -1,0 +1,24 @@
+{
+  "Hartley/Extensions/FourierBanach.lean": [
+    [
+      "    first | simpa using (memℓp_gen.mp x.property) | exact?\n  simpa [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖",
+      "    have hp : 0 < (1 : ℝ≥0∞).toReal := by norm_num\n    have hx : Memℓp (fun n : Lattice d => x n) (1 : ℝ≥0∞) := lp.memℓp x\n    simpa only [ENNReal.toReal_one, Real.rpow_one] using\n      (Memℓp.summable hp hx)\n  simpa only [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖"
+    ]
+  ],
+  "Hartley/Extensions/BracewellHilbert.lean": [
+    [
+      "  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _",
+      "  have ha : Targets.YoungAdmissible 2 1 2 := by\n    norm_num [Targets.YoungAdmissible]\n    exact add_comm _ _"
+    ]
+  ],
+  "Hartley/Extensions/HeatKernelSeries.lean": [
+    [
+      "    first | exact lp.norm_apply_le_norm x n | exact lp.norm_apply_le_norm (by norm_num) x n | exact?)",
+      "    exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)"
+    ],
+    [
+      "    first | exact Real.summable_pow_div_factorial _ | exact?",
+      "    exact Real.summable_pow_div_factorial _"
+    ]
+  ]
+}

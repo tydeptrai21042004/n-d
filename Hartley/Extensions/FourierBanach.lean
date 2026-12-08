@@ -23,8 +23,11 @@ theorem physicalL1Sequence_mem_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (x : FourierL1Carrier d) : SeqMem h 1 (physicalL1Sequence h x) := by
   apply summable_seqMem_one h hh
   have H : Summable (fun n => ‖x n‖) := by
-    first | simpa using (memℓp_gen.mp x.property) | exact?
-  simpa [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
+    have hp : 0 < (1 : ℝ≥0∞).toReal := by norm_num
+    have hx : Memℓp (fun n : Lattice d => x n) (1 : ℝ≥0∞) := lp.memℓp x
+    simpa only [ENNReal.toReal_one, Real.rpow_one] using
+      (Memℓp.summable hp hx)
+  simpa only [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
 
 theorem physicalL1_left_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 1 f) : physicalL1Sequence h (physicalL1Coefficients h hh f hf) = f := by

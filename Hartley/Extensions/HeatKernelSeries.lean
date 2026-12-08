@@ -47,7 +47,7 @@ noncomputable def heatCoordinateEval {d : ℕ} (h : ℝ) (hh : 0 < h)
     unfold physicalL1Sequence
     rw [norm_mul,norm_inv,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    first | exact lp.norm_apply_le_norm x n | exact lp.norm_apply_le_norm (by norm_num) x n | exact?)
+    exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)
 
 /-- Each normalized point mass is a nonnegative real sequence. -/
 theorem delta_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : Lattice d) :
@@ -178,7 +178,7 @@ noncomputable def heatSeriesTerm {d : ℕ} (h t : ℝ) (hh : 0 < h) (n : ℕ) : 
 theorem heatSeries_summable_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :
     Summable (heatSeriesTerm (d:=d) h t hh) := by
   have H : Summable (fun n : ℕ => (t/h^2*(2*(d:ℝ)))^n/(Nat.factorial n:ℝ)) := by
-    first | exact Real.summable_pow_div_factorial _ | exact?
+    exact Real.summable_pow_div_factorial _
   refine H.of_norm_bounded ?_
   intro n
   rw [heatSeriesTerm,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity),mul_pow]
