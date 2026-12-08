@@ -1,0 +1,52 @@
+--- a/Hartley/Extensions/ConversionComplete.lean
++++ b/Hartley/Extensions/ConversionComplete.lean
+@@ -106,20 +106,41 @@
+     rw [J,sign_angle_opposite_candidate,neg_neg]
+   rw [E,← Finset.sum_add_distrib] at H
+   have J (t : ℝ) : fourierKernel (-t) + fourierKernel t = (2*Real.cos t : ℝ) := by
+-    apply Complex.ext <;> simp [fourierKernel,Complex.exp_re,Complex.exp_im,Real.cos_neg,Real.sin_neg] <;> ring
++    apply Complex.ext <;>
++      simp [fourierKernel, Complex.exp_re, Complex.exp_im, Real.cos_neg, Real.sin_neg,
++        Complex.cos_ofReal_re, Complex.sin_ofReal_re] <;> ring
+   simp_rw [J] at H
+-  have K : ((∏ j, cas (θ j) : ℝ) : ℂ) =
+-      ((2 * ((Real.sqrt 2)⁻¹)^(d+1) *
+-        ∑ e : Fin d → Bool, Real.cos (signAngle (Fin.cons true e) θ) : ℝ) : ℂ) := by
+-    push_cast
+-    simpa only [Finset.mul_sum,mul_assoc,mul_comm,mul_left_comm] using H
+-  exact_mod_cast K
++  -- Transport the equality to ℝ before rearranging the scalar factors.
++  have K : (∏ j, cas (θ j)) = ((Real.sqrt 2)⁻¹)^(d+1) *
++      ∑ e : Fin d → Bool, 2 * Real.cos (signAngle (Fin.cons true e) θ) := by
++    first
++    | exact_mod_cast H
++    | simp only [← Complex.ofReal_inv, ← Complex.ofReal_pow, ← Complex.ofReal_sum,
++        ← Complex.ofReal_prod, ← Complex.ofReal_mul] at H
++      simpa only [Complex.ofReal_re] using congrArg Complex.re H
++  rw [← Finset.mul_sum] at K
++  calc
++    _ = ((Real.sqrt 2)⁻¹)^(d+1) *
++        (2 * ∑ e : Fin d → Bool, Real.cos (signAngle (Fin.cons true e) θ)) := K
++    _ = _ := by ring
+ 
+ theorem tsum_finite_sign_exchange_candidate {X J : Type*} (s : Finset J) (A : J → X → ℂ)
+     (H : ∀ j ∈ s, Summable (A j)) :
+     (∑' x, ∑ j ∈ s, A j x) = ∑ j ∈ s, ∑' x, A j x := by
+   classical
+-  exact tsum_finset_sum H
++  -- A finite induction avoids relying on a version-specific exchange lemma.
++  have S (t : Finset J) (ht : ∀ j ∈ t, Summable (A j)) :
++      Summable (fun x => ∑ j ∈ t, A j x) ∧
++        (∑' x, ∑ j ∈ t, A j x) = ∑ j ∈ t, ∑' x, A j x := by
++    induction t using Finset.induction_on with
++    | empty => simp
++    | @insert j t hj ih =>
++      have hA := ht j (Finset.mem_insert_self j t)
++      have hT := ih (fun k hk => ht k (Finset.mem_insert_of_mem hk))
++      simp only [Finset.sum_insert hj]
++      refine ⟨hA.add hT.1, ?_⟩
++      rw [hA.tsum_add hT.1, hT.2]
++  exact (S s H).2
+ 
+ theorem sep_signed_fourier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
+     (hf : SeqMem h 1 f) (y : Frequency d) :
