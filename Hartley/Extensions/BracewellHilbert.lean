@@ -39,26 +39,7 @@ theorem physical_neg_preserving_candidate (d : ℕ) (h : ℝ) :
   have hm : Measurable (Neg.neg : Frequency d → Frequency d) := measurable_neg
   have hb : MeasurableSet (box d h) := isClosed_Icc.measurableSet
   have hv : Measure.map (Neg.neg : Frequency d → Frequency d) volume = volume := by
-    first
-    | exact (Measure.measurePreserving_neg (volume : Measure (Frequency d))).map_eq
-    | -- Direct determinant calculation, as in physicalDilation_map_volume.
-      classical
-      let M : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal (fun _ => -1)
-      have hd : M.det = (-1 : ℝ)^d := by simp [M, Matrix.det_diagonal]
-      have hn : M.det ≠ 0 := by rw [hd]; exact pow_ne_zero _ (by norm_num)
-      have hfun : (Matrix.toLin' M : Frequency d → Frequency d) = Neg.neg := by
-        funext y j
-        change Matrix.toLin' M y j = -y j
-        rw [Matrix.toLin'_apply]
-        change (∑ k, M j k * y k) = -y j
-        rw [Finset.sum_eq_single j]
-        · simp [M]
-        · intro k _ hk
-          rw [show M j k = 0 from Matrix.diagonal_apply_ne _ hk.symm, zero_mul]
-        · simp
-      have H := Real.map_matrix_volume_pi_eq_smul_volume_pi hn
-      rw [hfun, hd] at H
-      simpa [abs_inv, abs_pow] using H
+    exact (Measure.measurePreserving_neg (volume : Measure (Frequency d))).map_eq
   have H : Measure.map (Neg.neg : Frequency d → Frequency d)
       (volume.restrict (box d h)) = (Measure.map Neg.neg volume).restrict (box d h) := by
     rw [Measure.restrict_map hm hb, pre]
@@ -72,7 +53,7 @@ theorem inverse_character_integrable_candidate {d : ℕ} (h : ℝ)
     Integrable (fun y => G y * fourierKernel (-(phase h n y))) (freqMeasure d h) := by
   apply hG.mono (hG.aestronglyMeasurable.mul
     (fourierKernel_continuous.comp (phase_continuous h n).neg).aestronglyMeasurable)
-  exact Eventually.of_forall fun y => by simp [norm_mul,fourierKernel_norm]
+  exact Eventually.of_forall fun y => by simp [fourierKernel_norm]
 
 /-- Coefficients of a product with an absolutely convergent Fourier series.
 The dominating function is |G| times the summable sequence of coefficients. -/
@@ -133,7 +114,7 @@ theorem synthesis_eq_of_inverse_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ
 /-- Actual l² × l¹ Young closure, needed for the mixed-domain transform. -/
 theorem fourier_conv_mem_two_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) : SeqMem h 2 (convF h f g) := by
-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
+  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
   exact ⟨(measurable_of_countable _).aestronglyMeasurable,
     (fourier_young_bound h hh 2 1 2 ha f g hf hg).trans_lt (ENNReal.mul_lt_top hf.2 hg.2)⟩
 
@@ -167,7 +148,7 @@ theorem fourier_hilbert_multiplier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
 
 /-- Reflection of an L² Fourier representative has reflected inverse coefficients. -/
 theorem inverse_fourier_reflect_frequency_candidate {d : ℕ} (h : ℝ)
-    (G : Frequency d → ℂ) (hG : AEStronglyMeasurable G (freqMeasure d h)) :
+    (G : Frequency d → ℂ) (_hG : AEStronglyMeasurable G (freqMeasure d h)) :
     inverseFourier h (fun y => G (-y)) = reflect (inverseFourier h G) := by
   funext n
   change (∫ y, G (-y)*fourierKernel (-(phase h n y)) ∂freqMeasure d h) =
@@ -211,7 +192,7 @@ theorem joint_hilbert_frequency_mix_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       rw [integral_add ((inverse_character_integrable_candidate h G hi n).const_mul a)
         ((inverse_character_integrable_candidate h _ hir n).const_mul b),integral_const_mul,integral_const_mul]
     rw [J,inverse_fourier_reflect_frequency_candidate h G (Lp.memLp G).1,← physicalInverse_fourier_candidate,
-      weightedSynthesis_inverse_candidate] <;> rfl
+      weightedSynthesis_inverse_candidate]; rfl
   have H : weightedSynthesis .fourier h hh (phi f) (reflection_mem_two h hh f hf).1 = K := by
     apply synthesis_eq_of_inverse_candidate .fourier h hh
     rw [weightedSynthesis_inverse_candidate,hI]

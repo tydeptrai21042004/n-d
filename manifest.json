@@ -1,22 +1,18 @@
 {
   "Hartley/Extensions/BracewellHilbert.lean": {
-    "before_sha256": "52dac2f3457f7fc13c952868c5a04f48e6a4106e856a53d33b37d10d7f7155d3",
-    "after_sha256": "970c91b8cb5483ddac978fa90926a2fd1601791019f8b52b5ad7d515d9d3ae3e"
-  },
-  "Hartley/Extensions/HYNonattainmentV73.lean": {
-    "before_sha256": "1879fce8f02db611aa20789bd5decdcabff2c54456db2c84d836cb7366f1a7b4",
-    "after_sha256": "1f0f92aae52823ecc39379632338e921391608fb4b88253f83b5e41512417a6b"
+    "before_sha256": "970c91b8cb5483ddac978fa90926a2fd1601791019f8b52b5ad7d515d9d3ae3e",
+    "after_sha256": "9a7afd6efcf3388e531bb0580967475e8188e39d566b71502bc5a2e644a766dd"
   },
   "Hartley/Extensions/HartleyMultiplierFull.lean": {
-    "before_sha256": "891a9c809b5e601200e848e3d3fe09d453943a4cdc24bf0f899aaade2b446e80",
-    "after_sha256": "bfef15681fe50ad074557bef37746611f4260405cedc1376dbadbc6db19c6e0e"
+    "before_sha256": "bfef15681fe50ad074557bef37746611f4260405cedc1376dbadbc6db19c6e0e",
+    "after_sha256": "7aa10f6288d572b38e8f7f9015fed4cf7b8274cc366566f00b1a958ddf2c7a50"
   },
   "Hartley/Extensions/SharpLocalization.lean": {
-    "before_sha256": "bc3974a0304451428661546e285bec94a3bcd0133d497e2a6c0047041053c219",
-    "after_sha256": "e650e690577862cedd0e9d9075d04fd10790e10feb22ffd3fe8955af1cc28af7"
+    "before_sha256": "e650e690577862cedd0e9d9075d04fd10790e10feb22ffd3fe8955af1cc28af7",
+    "after_sha256": "b9cc5732b91673d3a4bd9baac6199b21a5d055e8bd2d6ab36f0d74d2d03238a2"
   },
-  "Hartley/Extensions/SpectralLocalization.lean": {
-    "before_sha256": "f157a518e4803c09d53a36eaef2d2c0887b801f6f4efe7c55c40f6ac2ff12069",
-    "after_sha256": "e4327666337c1030789c8bc8e50b4d093dc6473483be5500ee40abae33595c5a"
+  "Hartley/Extensions/HYNonattainmentV73.lean": {
+    "before_sha256": "1f0f92aae52823ecc39379632338e921391608fb4b88253f83b5e41512417a6b",
+    "after_sha256": "b0d7a765afeeeb747a1cf8bad59d5c4066e231be1d2890cf9b5f3c0bdefe009f"
   }
 }
