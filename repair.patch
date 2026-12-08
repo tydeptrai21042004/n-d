@@ -1,49 +1,36 @@
---- a/Hartley/Extensions/FourierBanach.lean
-+++ b/Hartley/Extensions/FourierBanach.lean
-@@ -23,8 +23,11 @@
-     (x : FourierL1Carrier d) : SeqMem h 1 (physicalL1Sequence h x) := by
-   apply summable_seqMem_one h hh
-   have H : Summable (fun n => ‖x n‖) := by
--    first | simpa using (memℓp_gen.mp x.property) | exact?
--  simpa [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
-+    have hp : 0 < (1 : ℝ≥0∞).toReal := by norm_num
-+    have hx : Memℓp (fun n : Lattice d => x n) (1 : ℝ≥0∞) := lp.memℓp x
-+    simpa only [ENNReal.toReal_one, Real.rpow_one] using
-+      (Memℓp.summable hp hx)
-+  simpa only [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖
+--- a/Hartley/Extensions/SeparableUpper.lean
++++ b/Hartley/Extensions/SeparableUpper.lean
+@@ -14,7 +14,7 @@
+ theorem coord_flip_sub_candidate {d : ℕ} (j : Fin d) (x y : Lattice d) :
+     flip j (x-y) = flip j x - flip j y := by
+   funext k
+-  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring
++  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)
  
- theorem physicalL1_left_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
-     (hf : SeqMem h 1 f) : physicalL1Sequence h (physicalL1Coefficients h hh f hf) = f := by
---- a/Hartley/Extensions/BracewellHilbert.lean
-+++ b/Hartley/Extensions/BracewellHilbert.lean
-@@ -114,7 +114,9 @@
- /-- Actual l² × l¹ Young closure, needed for the mixed-domain transform. -/
- theorem fourier_conv_mem_two_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) : SeqMem h 2 (convF h f g) := by
--  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
-+  have ha : Targets.YoungAdmissible 2 1 2 := by
-+    norm_num [Targets.YoungAdmissible]
-+    exact add_comm _ _
-   exact ⟨(measurable_of_countable _).aestronglyMeasurable,
-     (fourier_young_bound h hh 2 1 2 ha f g hf hg).trans_lt (ENNReal.mul_lt_top hf.2 hg.2)⟩
+ theorem coordReflect_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
+     (hp : p ≠ 0) (j : Fin d) (f : Seq d) :
+@@ -57,8 +57,8 @@
  
---- a/Hartley/Extensions/HeatKernelSeries.lean
-+++ b/Hartley/Extensions/HeatKernelSeries.lean
-@@ -47,7 +47,7 @@
-     unfold physicalL1Sequence
-     rw [norm_mul,norm_inv,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh]
-     apply mul_le_mul_of_nonneg_left _ (by positivity)
--    first | exact lp.norm_apply_le_norm x n | exact lp.norm_apply_le_norm (by norm_num) x n | exact?)
-+    exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)
+ theorem coordFold_linear_candidate {d : ℕ} (l : List (Fin d)) :
+     SequenceLinear (coordFold l) ∧ SequenceLinear (coordFoldInv l) :=
+-  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate _) l,
+-   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate _) l.reverse⟩
++  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate (flip j)) l,
++   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate (flip j)) l.reverse⟩
  
- /-- Each normalized point mass is a nonnegative real sequence. -/
- theorem delta_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : Lattice d) :
-@@ -178,7 +178,7 @@
- theorem heatSeries_summable_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :
-     Summable (heatSeriesTerm (d:=d) h t hh) := by
-   have H : Summable (fun n : ℕ => (t/h^2*(2*(d:ℝ)))^n/(Nat.factorial n:ℝ)) := by
--    first | exact Real.summable_pow_div_factorial _ | exact?
-+    exact Real.summable_pow_div_factorial _
-   refine H.of_norm_bounded ?_
-   intro n
-   rw [heatSeriesTerm,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity),mul_pow]
+ theorem coordFold_covariant_candidate {d : ℕ} (l : List (Fin d)) (j : Fin d) (f : Seq d) :
+     coordReflect j (l.foldl (fun g k => mix (flip k) g) f) =
+@@ -165,8 +165,12 @@
+     a * R (B (mix (flip j) f) (mix (flip j) g)) n = _
+   have V : R (B (mix (flip j) f) (mix (flip j) g)) =
+       B (mix (flip j) (R f)) (mix (flip j) (R g)) := by
++    have Cf : coordReflect j (mix (flip j) f) =
++        mix (flip j) (coordReflect j f) := C f
++    have Cg : coordReflect j (mix (flip j) g) =
++        mix (flip j) (coordReflect j g) := C g
+     dsimp only [R,B]
+-    rw [partialSep_covariant_candidate,C,C]
++    rw [partialSep_covariant_candidate,Cf,Cg]
+   rw [V,E f g hf hg hfR hgR n,E (R f) (R g) hfR hgR (by rw [RR]; exact hf) (by rw [RR]; exact hg) n,
+     RR,RR]
+   exact coord_transport_scalar_candidate _ _ _ _

@@ -121,6 +121,8 @@ def main():
         report(graph, failed, success, out)
         print('Report:', out)
         return 0
+    if not args.apply_only and not (repo/'lake-manifest.json').is_file():
+        raise RuntimeError('Use the existing prepared checkout with its dependency manifest.')
     apply(repo)
     if args.apply_only:
         return 0
@@ -171,6 +173,17 @@ def main():
         if src.exists():
             (out/src.name).write_bytes(src.read_bytes())
     import shutil
+    # Include exact sources, not dependency caches, so future repairs can use the actual checkout.
+    snapshot = out/'source_snapshot'
+    snapshot.mkdir()
+    for folder in ('Hartley', 'scripts', 'Audit', 'manuscript'):
+        src = repo/folder
+        if src.is_dir():
+            shutil.copytree(src, snapshot/folder, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    for name in ('Hartley.lean', 'lakefile.toml', 'lake-manifest.json', 'lean-toolchain'):
+        src = repo/name
+        if src.is_file():
+            shutil.copy2(src, snapshot/name)
     archive = shutil.make_archive(str(out), 'zip', root_dir=out)
     print('RESULT ZIP:', archive, flush=True)
     return rc if rc else (0 if data['kernel_build_pass'] and data['axiom_audit_pass'] else 1)

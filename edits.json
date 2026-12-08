@@ -1,24 +1,16 @@
 {
-  "Hartley/Extensions/FourierBanach.lean": [
+  "Hartley/Extensions/SeparableUpper.lean": [
     [
-      "    first | simpa using (memℓp_gen.mp x.property) | exact?\n  simpa [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖",
-      "    have hp : 0 < (1 : ℝ≥0∞).toReal := by norm_num\n    have hx : Memℓp (fun n : Lattice d => x n) (1 : ℝ≥0∞) := lp.memℓp x\n    simpa only [ENNReal.toReal_one, Real.rpow_one] using\n      (Memℓp.summable hp hx)\n  simpa only [physicalL1Sequence,norm_mul] using H.mul_left ‖((h:ℂ)^d)⁻¹‖"
-    ]
-  ],
-  "Hartley/Extensions/BracewellHilbert.lean": [
-    [
-      "  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _",
-      "  have ha : Targets.YoungAdmissible 2 1 2 := by\n    norm_num [Targets.YoungAdmissible]\n    exact add_comm _ _"
-    ]
-  ],
-  "Hartley/Extensions/HeatKernelSeries.lean": [
-    [
-      "    first | exact lp.norm_apply_le_norm x n | exact lp.norm_apply_le_norm (by norm_num) x n | exact?)",
-      "    exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)"
+      "  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring",
+      "  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)"
     ],
     [
-      "    first | exact Real.summable_pow_div_factorial _ | exact?",
-      "    exact Real.summable_pow_div_factorial _"
+      "  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate _) l,\n   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate _) l.reverse⟩",
+      "  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate (flip j)) l,\n   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate (flip j)) l.reverse⟩"
+    ],
+    [
+      "    dsimp only [R,B]\n    rw [partialSep_covariant_candidate,C,C]",
+      "    have Cf : coordReflect j (mix (flip j) f) =\n        mix (flip j) (coordReflect j f) := C f\n    have Cg : coordReflect j (mix (flip j) g) =\n        mix (flip j) (coordReflect j g) := C g\n    dsimp only [R,B]\n    rw [partialSep_covariant_candidate,Cf,Cg]"
     ]
   ]
 }
