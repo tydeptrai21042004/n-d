@@ -133,7 +133,9 @@ theorem tsum_finite_sign_exchange_candidate {X J : Type*} (s : Finset J) (A : J 
       Summable (fun x => ∑ j ∈ t, A j x) ∧
         (∑' x, ∑ j ∈ t, A j x) = ∑ j ∈ t, ∑' x, A j x := by
     induction t using Finset.induction_on with
-    | empty => simp
+    | empty =>
+      simp
+      exact summable_zero
     | @insert j t hj ih =>
       have hA := ht j (Finset.mem_insert_self j t)
       have hT := ih (fun k hk => ht k (Finset.mem_insert_of_mem hk))
