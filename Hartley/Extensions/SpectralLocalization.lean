@@ -83,9 +83,9 @@ theorem physicalMul_mem_v53_candidate {d : ℕ} (h : ℝ) (A : Frequency d → �
     (ha : Measurable A) (M : ℝ) (hM : 0 ≤ M)
     (hb : ∀ y ∈ box d h, ‖A y‖ ≤ M) (G : PhysicalL2 d h) :
     MemLp (fun y => A y*G y) 2 (freqMeasure d h) :=
-  ⟨ha.aestronglyMeasurable.mul G.memLp.1,
+  ⟨ha.aestronglyMeasurable.mul (Lp.memLp G).1,
     (physical_multiplier_bound_v41_candidate h A G M hM hb).trans_lt
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top G.memLp.2)⟩
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.memLp G).2)⟩
 
 noncomputable def physicalMulVector53 {d : ℕ} (h : ℝ) (A : Frequency d → ℂ)
     (ha : Measurable A) (M : ℝ) (hM : 0 ≤ M)

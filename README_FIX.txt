@@ -1,19 +1,13 @@
-Hartley source repair for commit 4ef6f7247965a0a33c7a3bed6322da56e4d01155
+Hartley proof repair for commit 36a994c64e2a5d9c164e20e45a37802a00e0fc1d
+Target: Lean 4.24.0, Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7.
 
-Apply the seven Hartley/Extensions/*.lean replacements to the repository root.
-Only those Lean files should be uploaded to GitHub; the patch and this README are review materials.
-No changes to mathematical statements, imports, toolchain, dependency pins, root integration, or audit policy.
+Extract the Hartley directory over the existing repository, or use the unified patch with git apply --check followed by git apply. Do not apply both.
+This is a source repair candidate, not a certified successful build. It addresses the 14 reported error locations in BracewellHilbert and repeated downstream issues in four modules. All statements and assumptions are unchanged. The unused hG parameter is retained for API compatibility; it may still produce a harmless warning. No modules or audit checks are bypassed.
 
-Reported BracewellFinite failures addressed: explicit summability for reflected terms, dimension annotation for encode, cancellation of the nonzero defect coefficient, and if_true normalization for delta.
-Reported warning locations addressed in FourierBasicComplete, SeparableEndpoint, ConversionComplete, BracewellFinite.
-Preventive fixes: reuse the already compiled finite-sum exchange theorem in LaplacianHilbert and LaplacianEnergyV69, and normalize delta conditions in CollisionV62.
-
-From an existing Colab checkout (after uploading these files and fetching the updated Git commit):
+From an existing checkout with the cached toolchain:
   export PATH="$HOME/.elan/bin:$PATH"
-  lake build +Hartley.Extensions.BracewellFinite
+  lake build +Hartley.Extensions.BracewellHilbert
   RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
+Use RUN_REGRESSIONS=1 to repeat historical diagnostics if desired.
 
-Static checks run: integration 172/172; coverage 34 labels (31 proof candidates, 3 definition candidates); audit inventory 1368 candidates; no explicit proof placeholders; changed declaration headers and imports unchanged.
-Four numerical diagnostic scripts passed: V50 (1458), V63 (2118), V70 (6032), V75 (6396). These do not verify Lean proofs.
-
-Limitations: Lean/Lake/Mathlib are not installed in the repair environment, and GitHub DNS resolution failed. No kernel build or axiom audit was performed here. The patch addresses all currently reported proof locations and warnings and specific downstream risks; it cannot guarantee the other blocked modules will compile. Full manuscript verification remains open even if the implemented-declaration build passes.
+Local checks: integration 172/172, coverage inventory 34/34, audit inventory 1368, unchanged theorem declaration headers, no explicit placeholders, 54577 numerical/exact diagnostics passed across v29, v39, v40, v41, v75. No kernel build or axiom audit was executed: no Lean installation and container DNS failed for GitHub. The 48 blocked modules have not been compiled. A successful full root build and actual axiom audit are required before claiming verification of implemented declarations. Full manuscript coverage is a separate requirement.

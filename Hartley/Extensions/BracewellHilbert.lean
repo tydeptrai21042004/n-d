@@ -9,9 +9,11 @@ physical square-integrable domain. -/
 theorem bounded_frequency_mem_top_candidate {d : ℕ} (h : ℝ)
     (B : Frequency d → ℂ) (hB : Continuous B) (M : ℝ) (hM : 0 ≤ M)
     (hb : ∀ y, ‖B y‖ ≤ M) : MemLp B ⊤ (freqMeasure d h) := by
+  have hb' : ∀ y, ‖B y‖ ≤ max M 0 := by
+    simpa only [max_eq_left hM] using hb
   refine ⟨hB.aestronglyMeasurable, ?_⟩
   rw [eLpNorm_exponent_top]
-  exact eLpNormEssSup_lt_top_of_ae_bound (Eventually.of_forall hb)
+  exact eLpNormEssSup_lt_top_of_ae_bound (Eventually.of_forall hb')
 
 theorem fourier_mem_top_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (g : Seq d) (hg : SeqMem h 1 g) : MemLp (fourier h g) ⊤ (freqMeasure d h) := by
@@ -27,27 +29,48 @@ theorem physical_neg_preserving_candidate (d : ℕ) (h : ℝ) :
     ext y
     change ((∀ j, -Real.pi/h ≤ -y j) ∧ (∀ j, -y j ≤ Real.pi/h)) ↔
       ((∀ j, -Real.pi/h ≤ y j) ∧ (∀ j, y j ≤ Real.pi/h))
+    have E : -Real.pi/h = -(Real.pi/h) := by ring
+    rw [E]
     constructor <;> rintro ⟨H,J⟩ <;> constructor <;> intro j
-    · linarith [J j]
-    · linarith [H j]
-    · linarith [J j]
-    · linarith [H j]
-  refine ⟨measurable_neg, ?_⟩
+    · simpa only [neg_neg] using neg_le_neg (J j)
+    · simpa only [neg_neg] using neg_le_neg (H j)
+    · simpa only [neg_neg] using neg_le_neg (J j)
+    · simpa only [neg_neg] using neg_le_neg (H j)
+  have hm : Measurable (Neg.neg : Frequency d → Frequency d) := measurable_neg
+  have hb : MeasurableSet (box d h) := isClosed_Icc.measurableSet
+  have hv : Measure.map (Neg.neg : Frequency d → Frequency d) volume = volume := by
+    first
+    | exact (Measure.measurePreserving_neg (volume : Measure (Frequency d))).map_eq
+    | -- Direct determinant calculation, as in physicalDilation_map_volume.
+      classical
+      let M : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal (fun _ => -1)
+      have hd : M.det = (-1 : ℝ)^d := by simp [M, Matrix.det_diagonal]
+      have hn : M.det ≠ 0 := by rw [hd]; exact pow_ne_zero _ (by norm_num)
+      have hfun : (Matrix.toLin' M : Frequency d → Frequency d) = Neg.neg := by
+        funext y j
+        change Matrix.toLin' M y j = -y j
+        rw [Matrix.toLin'_apply]
+        change (∑ k, M j k * y k) = -y j
+        rw [Finset.sum_eq_single j]
+        · simp [M]
+        · intro k _ hk
+          rw [show M j k = 0 from Matrix.diagonal_apply_ne _ hk.symm, zero_mul]
+        · simp
+      have H := Real.map_matrix_volume_pi_eq_smul_volume_pi hn
+      rw [hfun, hd] at H
+      simpa [abs_inv, abs_pow] using H
+  have H : Measure.map (Neg.neg : Frequency d → Frequency d)
+      (volume.restrict (box d h)) = (Measure.map Neg.neg volume).restrict (box d h) := by
+    rw [Measure.restrict_map hm hb, pre]
+  refine ⟨hm, ?_⟩
   unfold freqMeasure
-  rw [Measure.map_smul]
-  congr 1
-  calc
-    Measure.map Neg.neg (volume.restrict (box d h)) =
-        Measure.map Neg.neg (volume.restrict ((Neg.neg : Frequency d → Frequency d) ⁻¹' box d h)) := by rw [pre]
-    _ = (Measure.map Neg.neg volume).restrict (box d h) := by
-      rw [Measure.restrict_map measurable_neg isClosed_Icc.measurableSet]
-    _ = volume.restrict (box d h) := by rw [(measurePreserving_neg (volume : Measure (Frequency d))).map_eq]
+  rw [Measure.map_smul, H, hv]
 
 /-- Unnormalized Fourier coefficient kernels have modulus one. -/
 theorem inverse_character_integrable_candidate {d : ℕ} (h : ℝ)
     (G : Frequency d → ℂ) (hG : Integrable G (freqMeasure d h)) (n : Lattice d) :
     Integrable (fun y => G y * fourierKernel (-(phase h n y))) (freqMeasure d h) := by
-  apply hG.mono' (hG.aestronglyMeasurable.mul
+  apply hG.mono (hG.aestronglyMeasurable.mul
     (fourierKernel_continuous.comp (phase_continuous h n).neg).aestronglyMeasurable)
   exact Eventually.of_forall fun y => by simp [norm_mul,fourierKernel_norm]
 
@@ -110,7 +133,7 @@ theorem synthesis_eq_of_inverse_candidate {d : ℕ} (k : HilbertKernel) (h : ℝ
 /-- Actual l² × l¹ Young closure, needed for the mixed-domain transform. -/
 theorem fourier_conv_mem_two_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) : SeqMem h 2 (convF h f g) := by
-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible]
+  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
   exact ⟨(measurable_of_countable _).aestronglyMeasurable,
     (fourier_young_bound h hh 2 1 2 ha f g hf hg).trans_lt (ENNReal.mul_lt_top hf.2 hg.2)⟩
 
@@ -118,19 +141,20 @@ theorem fourier_hilbert_multiplier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : Seq d) (hf : SeqMem h 2 f) (hg : SeqMem h 1 g) :
     (hilbertTransform .fourier h hh (convF h f g)) =ᵐ[freqMeasure d h]
       fun y => hilbertTransform .fourier h hh f y * fourier h g y := by
-  let G := weightedSynthesis .fourier h hh f hf
+  let G : PhysicalL2 d h := weightedSynthesis .fourier h hh f hf
   have hM : MemLp (fun y => G y * fourier h g y) 2 (freqMeasure d h) := by
-    simpa only [mul_comm] using G.memLp.mul' (fourier_mem_top_candidate h hh g hg)
-      (hpqr := ⟨by norm_num⟩)
-  let K := hM.toLp (fun y => G y * fourier h g y)
-  have hK := MemLp.coeFn_toLp hM
+    exact (fourier_mem_top_candidate h hh g hg).mul' (Lp.memLp G)
+      (hpqr := ⟨by simp⟩)
+  let K : PhysicalL2 d h := hM.toLp (fun y => G y * fourier h g y)
+  have hK : (K : Frequency d → ℂ) =ᵐ[freqMeasure d h] (fun y => G y * fourier h g y) :=
+    MemLp.coeFn_toLp hM
   have hInv : physicalInverse .fourier h K = convF h f g := by
     rw [physicalInverse_fourier_candidate]
     have E : inverseFourier h K = inverseFourier h (fun y => G y * fourier h g y) := by
       funext n
       apply integral_congr_ae
       filter_upwards [hK] with y hy
-      simp [hy]
+      exact congrArg (fun z : ℂ => z * fourierKernel (-(phase h n y))) hy
     rw [E,inverse_fourier_multiplier_candidate h hh G (physicalL2_integrable_candidate h hh G) g hg,
       ← physicalInverse_fourier_candidate, weightedSynthesis_inverse_candidate,
       convF_comm_series]
@@ -161,33 +185,33 @@ theorem joint_hilbert_frequency_mix_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f : Seq d) (hf : SeqMem h 2 f) :
     hilbertTransform .joint h hh f =ᵐ[freqMeasure d h]
       fun y => a*hilbertTransform .fourier h hh f y+b*hilbertTransform .fourier h hh f (-y) := by
-  let G := weightedSynthesis .fourier h hh f hf
+  let G : PhysicalL2 d h := weightedSynthesis .fourier h hh f hf
   have hr : MemLp (fun y => G (-y)) 2 (freqMeasure d h) :=
-    G.memLp.comp_measurePreserving (physical_neg_preserving_candidate d h)
+    (Lp.memLp G).comp_measurePreserving (physical_neg_preserving_candidate d h)
   have hm : MemLp (fun y => a*G y+b*G (-y)) 2 (freqMeasure d h) := by
-    simpa [Pi.add_apply,Pi.smul_apply,smul_eq_mul] using (G.memLp.const_smul a).add (hr.const_smul b)
-  let K := hm.toLp (fun y => a*G y+b*G (-y))
-  have hK := MemLp.coeFn_toLp hm
+    simpa [Pi.add_apply,Pi.smul_apply,smul_eq_mul] using ((Lp.memLp G).const_smul a).add (hr.const_smul b)
+  let K : PhysicalL2 d h := hm.toLp (fun y => a*G y+b*G (-y))
+  have hK : (K : Frequency d → ℂ) =ᵐ[freqMeasure d h] (fun y => a*G y+b*G (-y)) :=
+    MemLp.coeFn_toLp hm
   have hI : physicalInverse .fourier h K = phi f := by
     rw [physicalInverse_fourier_candidate]
     funext n
     have E : inverseFourier h K n = inverseFourier h (fun y => a*G y+b*G (-y)) n := by
       apply integral_congr_ae
       filter_upwards [hK] with y hy
-      simp [hy]
+      exact congrArg (fun z : ℂ => z * fourierKernel (-(phase h n y))) hy
     rw [E]
     have hi := physicalL2_integrable_candidate h hh G
     letI : IsFiniteMeasure (freqMeasure d h) := ⟨by rw [physical_frequency_mass_candidate d h hh]; exact ENNReal.ofReal_lt_top⟩
-    have hir : Integrable (fun y => G (-y)) (freqMeasure d h) := hr.integrable (by norm_num)
+    have hir : Integrable (fun y => G (-y)) (freqMeasure d h) := MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2) hr
     have J : inverseFourier h (fun y => a*G y+b*G (-y)) n =
         a*inverseFourier h G n+b*inverseFourier h (fun y => G (-y)) n := by
       unfold inverseFourier
       simp_rw [add_mul,mul_assoc]
       rw [integral_add ((inverse_character_integrable_candidate h G hi n).const_mul a)
         ((inverse_character_integrable_candidate h _ hir n).const_mul b),integral_const_mul,integral_const_mul]
-    rw [J,inverse_fourier_reflect_frequency_candidate h G G.memLp.1,← physicalInverse_fourier_candidate,
-      weightedSynthesis_inverse_candidate]
-    rfl
+    rw [J,inverse_fourier_reflect_frequency_candidate h G (Lp.memLp G).1,← physicalInverse_fourier_candidate,
+      weightedSynthesis_inverse_candidate] <;> rfl
   have H : weightedSynthesis .fourier h hh (phi f) (reflection_mem_two h hh f hf).1 = K := by
     apply synthesis_eq_of_inverse_candidate .fourier h hh
     rw [weightedSynthesis_inverse_candidate,hI]

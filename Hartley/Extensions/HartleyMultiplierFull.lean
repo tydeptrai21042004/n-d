@@ -47,7 +47,7 @@ theorem mixed_convolution_L2_v52_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     SeqMem h 2 (convHF h f K) ∧
     hilbertTransform .joint h hh (convHF h f K) =ᵐ[freqMeasure d h]
       fun y => jointHartley h K y * hilbertTransform .fourier h hh f y := by
-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible]
+  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> ac_rfl
   have hφK := phi_mem_one h hh K hK
   let w := convF h f (phi K)
   have hw : SeqMem h 2 w := fourier_conv_mem_two_candidate h hh _ _ hf hφK
