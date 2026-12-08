@@ -31,6 +31,7 @@ theorem sign_gamma_exponential_candidate {d : ℕ} (e : Fin d → Bool) :
   rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin,← fourierKernel_finset_sum]
   congr 1
   rw [Finset.mul_sum]
+  apply congrArg fourierKernel
   apply Finset.sum_congr rfl
   intro j _; ring
 
@@ -80,7 +81,7 @@ theorem sign_angle_opposite_candidate {d : ℕ} (e : Fin d → Bool) (θ : Frequ
   unfold signAngle
   rw [← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
-  intro j _; cases e j <;> simp [signReal]
+  intro j _; cases he : e j <;> simp [he, signReal]
 
 theorem paired_kernel_expansion_candidate {d : ℕ} (θ : Frequency (d+1)) :
     (∏ j, cas (θ j)) = 2 * ((Real.sqrt 2)⁻¹)^(d+1) *
@@ -90,40 +91,35 @@ theorem paired_kernel_expansion_candidate {d : ℕ} (θ : Frequency (d+1)) :
   simp_rw [signed_kernel_term_candidate] at H
   rw [← Finset.mul_sum,← (signHeadEquiv d).sum_comp] at H
   rw [Fintype.sum_prod_type,Fintype.sum_bool] at H
+  change (∏ j, (cas (θ j) : ℂ)) = ((Real.sqrt 2)⁻¹ : ℂ)^(d+1) *
+    ((∑ e : Fin d → Bool, fourierKernel (-signAngle (Fin.cons true e) θ)) +
+      ∑ e : Fin d → Bool, fourierKernel (-signAngle (Fin.cons false e) θ)) at H
   have E : (∑ e : Fin d → Bool, fourierKernel (-signAngle (Fin.cons false e) θ)) =
       ∑ e : Fin d → Bool, fourierKernel (signAngle (Fin.cons true e) θ) := by
     rw [← (signOppositeEquiv d).sum_comp]
     apply Finset.sum_congr rfl
     intro e _
-    have J : Fin.cons false (fun j => !e j) = fun j => !(Fin.cons true e j) := by
+    have J : (Fin.cons false (fun j => !e j) : Fin (d+1) → Bool) =
+        fun j => !((Fin.cons true e : Fin (d+1) → Bool) j) := by
       funext j; refine Fin.cases ?_ (fun k => ?_) j <;> rfl
+    change fourierKernel (-signAngle (Fin.cons false (fun j => !e j)) θ) = _
     rw [J,sign_angle_opposite_candidate,neg_neg]
   rw [E,← Finset.sum_add_distrib] at H
-  have J (t : ℝ) : fourierKernel t + fourierKernel (-t) = (2*Real.cos t : ℝ) := by
+  have J (t : ℝ) : fourierKernel (-t) + fourierKernel t = (2*Real.cos t : ℝ) := by
     apply Complex.ext <;> simp [fourierKernel,Complex.exp_re,Complex.exp_im,Real.cos_neg,Real.sin_neg] <;> ring
   simp_rw [J] at H
-  have K := congrArg Complex.re H
-  simpa [← Complex.ofReal_prod,← Complex.ofReal_pow,← Complex.ofReal_mul,← Complex.ofReal_sum,← Finset.mul_sum,mul_assoc,mul_comm,mul_left_comm] using K
+  have K : ((∏ j, cas (θ j) : ℝ) : ℂ) =
+      ((2 * ((Real.sqrt 2)⁻¹)^(d+1) *
+        ∑ e : Fin d → Bool, Real.cos (signAngle (Fin.cons true e) θ) : ℝ) : ℂ) := by
+    push_cast
+    simpa only [Finset.mul_sum,mul_assoc,mul_comm,mul_left_comm] using H
+  exact_mod_cast K
 
 theorem tsum_finite_sign_exchange_candidate {X J : Type*} (s : Finset J) (A : J → X → ℂ)
     (H : ∀ j ∈ s, Summable (A j)) :
     (∑' x, ∑ j ∈ s, A j x) = ∑ j ∈ s, ∑' x, A j x := by
   classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert j s hj ih =>
-    have Hs : ∀ k ∈ s, Summable (A k) := fun k hk => H k (Finset.mem_insert_of_mem hk)
-    have S : Summable (fun x => ∑ k ∈ s, A k x) := by
-      clear ih
-      induction s using Finset.induction_on with
-      | empty =>
-        simp only [Finset.sum_empty]
-        exact summable_zero
-      | @insert k t hk it =>
-        simp only [Finset.sum_insert hk]
-        exact (Hs k (Finset.mem_insert_self _ _)).add (it (fun l hl => Hs l (Finset.mem_insert_of_mem hl)))
-    simp only [Finset.sum_insert hj]
-    rw [(H j (Finset.mem_insert_self _ _)).tsum_add S,ih Hs]
+  exact tsum_finset_sum H
 
 theorem sep_signed_fourier_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d)
     (hf : SeqMem h 1 f) (y : Frequency d) :
@@ -164,14 +160,14 @@ theorem fourier_real_conjugate_candidate {d : ℕ} (h : ℝ) (f : Seq d)
   rw [map_mul,map_pow]
   simp only [Complex.conj_ofReal]
   congr 1
-  first | rw [← Complex.conj_tsum] | rw [← Complex.conjCLE.map_tsum]
+  change (∑' n : Lattice d, f n * fourierKernel (phase h n (-y))) =
+    star (∑' n : Lattice d, f n * fourierKernel (phase h n y))
+  rw [tsum_star]
   apply tsum_congr
   intro n
-  rw [map_mul,R,phase_neg_frequency]
-  congr 1
-  unfold fourierKernel
-  rw [← Complex.exp_conj]
-  simp <;> ring
+  change f n * fourierKernel (phase h n (-y)) =
+    (starRingEnd ℂ) (f n * fourierKernel (phase h n y))
+  rw [map_mul,R,phase_neg_frequency,fourier_kernel_conjugate]
 
 /-- Real-data conversion, pairing every negative-head sign with its opposite. -/
 theorem sep_signed_real_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq (d+1))
@@ -181,20 +177,26 @@ theorem sep_signed_real_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq (d+1
   classical
   have H := sep_signed_fourier_candidate h hh f hf y
   rw [← (signHeadEquiv d).sum_comp,Fintype.sum_prod_type,Fintype.sum_bool] at H
+  change sepHartley h f y =
+    (∑ e : Fin d → Bool, signGamma (Fin.cons true e) * fourier h f (-signAction (Fin.cons true e) y)) +
+    (∑ e : Fin d → Bool, signGamma (Fin.cons false e) * fourier h f (-signAction (Fin.cons false e) y)) at H
   have C (e : Fin (d+1) → Bool) : signGamma (fun j => !e j) = (starRingEnd ℂ) (signGamma e) := by
     unfold signGamma
     rw [map_prod]
     apply Finset.prod_congr rfl
-    intro j _; cases e j <;> apply Complex.ext <;> norm_num [signCoeff,a,b]
+    intro j _; cases he : e j <;> apply Complex.ext <;> norm_num [he,signCoeff,a,b]
   have Y (e : Fin (d+1) → Bool) : signAction (fun j => !e j) y = -signAction e y := by
-    funext j; cases e j <;> simp [signAction,signReal]
+    funext j; cases he : e j <;> simp [he,signAction,signReal]
   have E : (∑ e : Fin d → Bool, signGamma (Fin.cons false e) * fourier h f (-signAction (Fin.cons false e) y)) =
       ∑ e : Fin d → Bool, (starRingEnd ℂ) (signGamma (Fin.cons true e)) * fourier h f (signAction (Fin.cons true e) y) := by
     rw [← (signOppositeEquiv d).sum_comp]
     apply Finset.sum_congr rfl
     intro e _
-    have J : Fin.cons false (fun j => !e j) = fun j => !(Fin.cons true e j) := by
+    have J : (Fin.cons false (fun j => !e j) : Fin (d+1) → Bool) =
+        fun j => !((Fin.cons true e : Fin (d+1) → Bool) j) := by
       funext j; refine Fin.cases ?_ (fun k => ?_) j <;> rfl
+    change signGamma (Fin.cons false (fun j => !e j)) *
+      fourier h f (-signAction (Fin.cons false (fun j => !e j)) y) = _
     rw [J,C,Y,neg_neg]
   rw [E,← Finset.sum_add_distrib] at H
   rw [H,Complex.ofReal_mul,Complex.ofReal_sum,Finset.mul_sum]
@@ -228,7 +230,14 @@ theorem conversion_l1_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf
 theorem conversion_l2_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : Seq d) (hf : SeqMem h 2 f) :
     weightedSynthesis .separable h hh f hf = weightedSynthesis .joint h hh (convertHartley f)
       (conversion_norm_candidate h hh 2 (by norm_num) f hf).1 := by
-  rw [sep_hilbert_operator_candidate,joint_hilbert_operator_candidate,convertHartley,phi_inverse']
+  rw [sep_hilbert_operator_candidate,joint_hilbert_operator_candidate]
+  have E : phi (convertHartley f) = tensorPhi f := phi_inverse' (tensorPhi f)
+  have transport (u v : Seq d) (hu : SeqMem h 2 u) (hv : SeqMem h 2 v)
+      (he : u = v) : weightedSynthesis .fourier h hh u hu =
+        weightedSynthesis .fourier h hh v hv := by
+    subst v
+    rfl
+  exact transport _ _ _ _ E.symm
 
 /-- A concrete two-coordinate witness, valid for all positive physical steps. -/
 theorem joint_sep_distinct_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
@@ -239,9 +248,12 @@ theorem joint_sep_distinct_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
   refine ⟨Finsupp.single n 1,y,?_⟩
   have H : h*(Real.pi/(2*h)) = Real.pi/2 := by field_simp [hh.ne']
   have P : phase h n y = Real.pi := by
-    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H]; ring
+    unfold phase; simp [n,y,Fin.sum_univ_succ,mul_add,H] <;> ring
   have Q : (∏ j : Fin (d+2), (cas (h*(n j : ℝ)*y j) : ℂ)) = 1 := by
-    simp [n,y,Fin.prod_univ_succ,H,cas,Real.cos_pi_div_two,Real.sin_pi_div_two]
+    have C : cas (h * (Real.pi / (2 * h))) = 1 := by
+      rw [H]; simp [cas, Real.cos_pi_div_two, Real.sin_pi_div_two]
+    have Z : cas 0 = 1 := by simp [cas]
+    simp [n,y,Fin.prod_univ_succ,C,Z]
   unfold jointHartley sepHartley
   rw [tsum_eq_single n,tsum_eq_single n]
   · simp only [Finsupp.single_eq_same,one_mul,P,Q]
@@ -299,7 +311,7 @@ theorem conversionAll_candidate : Targets.ConversionAll := by
   refine ⟨fun _ => sign_gamma_exponential_candidate,fun _ => signed_kernel_expansion_candidate,
     fun _ => paired_kernel_expansion_candidate,fun _ => sep_signed_fourier_candidate,
     fun _ => sep_signed_real_candidate,fun _ => conversion_l1_candidate,?_,
-    fun _ => conversion_norm_candidate,joint_sep_distinct_candidate,convertHartley_not_identity_candidate⟩
+    (fun d h p hh hp f hf => conversion_norm_candidate (d:=d) h hh p hp f hf),joint_sep_distinct_candidate,convertHartley_not_identity_candidate⟩
   intro d h hh f hf
   exact ⟨(conversion_norm_candidate h hh 2 (by norm_num) f hf).1,
     conversion_l2_candidate h hh f hf,hilbertConversion_apply_candidate h hh f hf⟩

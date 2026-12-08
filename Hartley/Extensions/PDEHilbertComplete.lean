@@ -116,9 +116,13 @@ theorem fourier_conjugate_v49_candidate {d : ℕ} (h : ℝ) (f : Seq d) (y : Fre
   rw [map_mul,map_pow]
   simp only [Complex.conj_ofReal]
   congr 1
-  first | rw [← Complex.conj_tsum] | rw [← Complex.conjCLE.map_tsum]
+  change (∑' n : Lattice d, (starRingEnd ℂ) (f n) * fourierKernel (phase h n y)) =
+    star (∑' n : Lattice d, f n * fourierKernel (phase h n (-y)))
+  rw [tsum_star]
   apply tsum_congr
   intro n
+  change (starRingEnd ℂ) (f n) * fourierKernel (phase h n y) =
+    (starRingEnd ℂ) (f n * fourierKernel (phase h n (-y)))
   rw [map_mul,phase_neg_frequency,fourier_kernel_conjugate,neg_neg]
 
 theorem real_even_symbol_kernel_real_v49_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (k : Seq d)

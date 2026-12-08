@@ -51,7 +51,7 @@ theorem sepEndpointOutput_eq_candidate :
   simp only [endpointLine_sub,endpointLine_add,endpointLine_neg,
     Finsupp.single_apply,(endpointLine_injective 1 (by decide)).eq_iff,
     sepEndpointOutput,Finsupp.smul_apply,smul_eq_mul,endpointWitness_axis 1 (by decide)]
-  split_ifs <;> try (exfalso; omega) <;> ring
+  split_ifs <;> first | omega | norm_num | ring
 
 /-- The actual sharp lower bound 2^d, independent of any proposed upper bound. -/
 theorem sep_one_one_lower_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
@@ -73,7 +73,7 @@ theorem sep_one_one_lower_candidate (d : ℕ) (h : ℝ) (hh : 0 < h) :
     tensorWitness_seqNorm _ 1 one_ne_zero ENNReal.one_ne_top] at J
   have F : seqNorm 1 1 f = 1 := unit_point_norm 1 one_ne_zero _
   have G : seqNorm 1 1 g = 1 := unit_point_norm 1 one_ne_zero _
-  rw [F,G,one_pow,one_pow,one_mul,div_one] at J
+  simp only [F,G,one_pow,one_mul,div_one] at J
   exact (pow_le_pow_left' U d).trans J
 
 end Hartley
