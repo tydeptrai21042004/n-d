@@ -21,12 +21,82 @@
     [
       "    simp only [add_mul,one_mul]\n  have E : laplacian",
       "    simp only [add_mul,one_mul,le_refl]\n  have E : laplacian"
+    ],
+    [
+      "        field_simp [hh.ne'] <;> ring\n",
+      "        field_simp [hh.ne']\n"
     ]
   ],
   "Hartley/Extensions/YoungInterpolationComplete.lean": [
     [
       "  apply Finset.sum_congr rfl; intro y hy\n  ring\n\n/-- Full finite-input ratio bound for 1<r<2. -/",
       "  apply Finset.sum_congr rfl; intro y hy\n  ring_nf\n\n/-- Full finite-input ratio bound for 1<r<2. -/"
+    ]
+  ],
+  "Hartley/Extensions/PDEEvolution.lean": [
+    [
+      "    field_simp [hz] <;> ring\n",
+      "    field_simp [hz]\n"
+    ]
+  ],
+  "Hartley/Extensions/HeatKernelSeries.lean": [
+    [
+      "rw [E,fourier_smul_v36_candidate] <;> rfl",
+      "rw [E,fourier_smul_v36_candidate]; rfl"
+    ],
+    [
+      "    unfold physicalL1Sequence\n    rw [norm_mul",
+      "    change ‖((h:ℂ)^d)⁻¹ * x n‖ ≤ (h^d)⁻¹ * ‖x‖\n    rw [norm_mul"
+    ],
+    [
+      "    simp [inv_nonneg.mpr (pow_nonneg hh.le d)]",
+      "    exact ⟨inv_nonneg.mpr (pow_nonneg hh.le d), Complex.ofReal_im _⟩"
+    ],
+    [
+      "  simp only [heatJump,Finset.sum_apply,Pi.add_apply,Complex.sum_re,Complex.sum_im,\n    Complex.add_re,Complex.add_im]\n  exact ⟨Finset.sum_nonneg (fun j _ => add_nonneg\n      (delta_nonnegative_v45_candidate h hh (basisVec j) n).1\n      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).1),\n    by\n      apply Finset.sum_eq_zero\n      intro j hj\n      rw [(delta_nonnegative_v45_candidate h hh (basisVec j) n).2,\n        (delta_nonnegative_v45_candidate h hh (-basisVec j) n).2,add_zero]⟩",
+      "  simp only [heatJump,Finset.sum_apply,Pi.add_apply]\n  constructor\n  · change 0 ≤ Complex.reCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n))\n    rw [map_sum]\n    change 0 ≤ ∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).re\n    simp only [Complex.add_re]\n    exact Finset.sum_nonneg (fun j _ => add_nonneg\n      (delta_nonnegative_v45_candidate h hh (basisVec j) n).1\n      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).1)\n  · change Complex.imCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n)) = 0\n    rw [map_sum]\n    change (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).im) = 0\n    apply Finset.sum_eq_zero\n    intro j hj\n    rw [Complex.add_im,(delta_nonnegative_v45_candidate h hh (basisVec j) n).2,\n      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).2,add_zero]"
+    ],
+    [
+      "  field_simp [hc] <;> ring\n",
+      "  field_simp [hc]\n"
+    ],
+    [
+      "  have J := congrArg Complex.re H\n  have K := congrArg ENNReal.ofReal J.symm\n  simpa [ENNReal.ofReal_toReal hm.2.ne] using K",
+      "  have J := congrArg Complex.re H\n  change 2*(d:ℝ) = (seqNorm h 1 (heatJump (d:=d) h)).toReal at J\n  calc\n    seqNorm h 1 (heatJump (d:=d) h) = ENNReal.ofReal (seqNorm h 1 (heatJump (d:=d) h)).toReal :=\n      (ENNReal.ofReal_toReal hm.2.ne).symm\n    _ = ENNReal.ofReal (2*(d:ℝ)) := congrArg ENNReal.ofReal J.symm"
+    ],
+    [
+      "    rw [physicalL1Product_sequence_candidate,fourier_convolution_factorization h hh _ _\n      (physicalL1Sequence_mem_candidate h hh _) (physicalL1Sequence_mem_candidate h hh _),\n      physicalL1_left_candidate,heatJump_symbol_v45_candidate]\n    change _ * heatFourierEval h hh y (heatJumpPower h hh n) = _\n    rw [ih,pow_succ']",
+      "    rw [physicalL1Product_sequence_candidate h hh,fourier_convolution_factorization h hh _ _\n      (physicalL1Sequence_mem_candidate h hh _) (physicalL1Sequence_mem_candidate h hh _),\n      physicalL1_left_candidate h hh,heatJump_symbol_v45_candidate h hh]\n    change _ * heatFourierEval h hh y (heatJumpPower h hh n) = _\n    rw [ih,pow_succ' ((2*(d:ℝ)-h^2*omega h y : ℝ):ℂ) n]"
+    ],
+    [
+      "    rw [← Complex.ofReal_tsum]\n    congr 1\n    first | exact (Real.exp_eq_tsum_div a).symm | exact (Real.exp_eq_tsum a).symm | exact?",
+      "    calc\n      _ = ∑' n : ℕ, (a:ℂ)^n/(Nat.factorial n:ℂ) := by\n        apply tsum_congr\n        intro n\n        simp only [Complex.ofReal_div,Complex.ofReal_pow,Complex.ofReal_natCast]\n      _ = Complex.exp (a:ℂ) := by\n        rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum_div]\n      _ = (Real.exp a:ℂ) := (Complex.ofReal_exp a).symm"
+    ],
+    [
+      "    have A (k : ℕ) : 0 ≤ (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re ∧\n        (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := by\n      rw [heatSeriesTerm,map_smul]\n      change 0 ≤ (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ * physicalL1Sequence h (heatJumpPower h hh k) n).re ∧ _\n      have J := heatJumpPower_nonnegative_v45_candidate h hh k n\n      constructor\n      · simpa [Complex.mul_re,J.2] using mul_nonneg (by positivity : 0 ≤ (t/h^2)^k/(Nat.factorial k:ℝ)) J.1\n      · simp [Complex.mul_im,J.2]\n    have B : 0 ≤ (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re := by\n      change 0 ≤ Complex.reCLM (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k))\n      rw [← (H.mapL Complex.reCLM).tsum_eq]\n      change 0 ≤ ∑' k, (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re\n      exact tsum_nonneg (fun k => (A k).1)\n    have C : (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := by\n      change Complex.imCLM (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)) = 0\n      rw [← (H.mapL Complex.imCLM).tsum_eq]\n      change (∑' k, (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im) = 0\n      have Z (k : ℕ) : (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := (A k).2\n      simp only [Z,tsum_zero]\n    constructor\n    · simpa [smul_eq_mul,Complex.mul_re,C] using mul_nonneg (Real.exp_pos _).le B\n    · simp [smul_eq_mul,Complex.mul_im,C]",
+      "    let a : ℕ → ℝ := fun k => ((t/h^2)^k/(Nat.factorial k:ℝ)) *\n      (physicalL1Sequence h (heatJumpPower h hh k) n).re\n    have A (k : ℕ) : heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k) = (a k:ℂ) := by\n      rw [heatSeriesTerm,map_smul]\n      change (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ) *\n        physicalL1Sequence h (heatJumpPower h hh k) n = (a k:ℂ)\n      dsimp only [a]\n      rw [Complex.ofReal_mul,realNonnegative_cast_candidate _ (heatJumpPower_nonnegative_v45_candidate h hh k)]\n    have T : (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)) =\n        ((∑' k, a k : ℝ):ℂ) := by\n      calc\n        _ = ∑' k, (a k:ℂ) := tsum_congr A\n        _ = _ := (Complex.ofReal_tsum a).symm\n    have B : 0 ≤ ∑' k, a k := tsum_nonneg (fun k =>\n      mul_nonneg (by positivity) (heatJumpPower_nonnegative_v45_candidate h hh k n).1)\n    rw [T]\n    change 0 ≤ ((Real.exp (-(2*(d:ℝ)*t/h^2)):ℂ) * ((∑' k, a k : ℝ):ℂ)).re ∧\n      ((Real.exp (-(2*(d:ℝ)*t/h^2)):ℂ) * ((∑' k, a k : ℝ):ℂ)).im = 0\n    rw [← Complex.ofReal_mul]\n    exact ⟨mul_nonneg (Real.exp_pos _).le B, Complex.ofReal_im _⟩"
+    ],
+    [
+      "\n\n/-- Nonnegativity follows from the positive jump powers and continuous\ncoordinate evaluation of the Banach-space series. -/\ntheorem heatKernel_nonnegative_v45_candidate",
+      "\n\nset_option maxHeartbeats 1000000 in\n/-- Nonnegativity follows from the positive jump powers and continuous\ncoordinate evaluation of the Banach-space series. -/\ntheorem heatKernel_nonnegative_v45_candidate"
+    ],
+    [
+      "  have J := congrArg Complex.re H\n  have L := congrArg ENNReal.ofReal J.symm\n  simpa [ENNReal.ofReal_toReal hm.2.ne] using L",
+      "  have J := congrArg Complex.re H\n  change (1:ℝ) = (seqNorm h 1 (heatKernel (d:=d) h t)).toReal at J\n  calc\n    seqNorm h 1 (heatKernel (d:=d) h t) = ENNReal.ofReal (seqNorm h 1 (heatKernel (d:=d) h t)).toReal :=\n      (ENNReal.ofReal_toReal hm.2.ne).symm\n    _ = ENNReal.ofReal 1 := congrArg ENNReal.ofReal J.symm\n    _ = 1 := ENNReal.ofReal_one"
+    ]
+  ],
+  "Hartley/Extensions/HeatStrictPositive.lean": [
+    [
+      "    simp only [heatJump,Finset.sum_apply,Pi.add_apply,Complex.sum_re,Complex.add_re]",
+      "    simp only [heatJump,Finset.sum_apply,Pi.add_apply]\n    change 0 < Complex.reCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n))\n    rw [map_sum]\n    change 0 < ∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).re\n    simp only [Complex.add_re]"
+    ],
+    [
+      "    change (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ * physicalL1Sequence h (heatJumpPower h hh k) n).re = _\n    simp [Complex.mul_re]",
+      "    change ((((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ) * physicalL1Sequence h (heatJumpPower h hh k) n).re = _\n    simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]"
+    ],
+    [
+      "    exact (H.mapL Complex.reCLM).tsum_eq.symm",
+      "    exact (H.summable.hasSum.mapL Complex.reCLM).tsum_eq.symm"
     ]
   ]
 }

@@ -74,7 +74,7 @@ theorem laplacian_lp_bound_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ�
         rw [show (d:ℝ≥0∞)=ENNReal.ofReal (d:ℝ) by simp,← ENNReal.ofReal_mul (by positivity)]
         rw [show (4:ℝ≥0∞)=ENNReal.ofReal (4:ℝ) by norm_num,← ENNReal.ofReal_mul (by positivity)]
         congr 1
-        field_simp [hh.ne'] <;> ring
+        field_simp [hh.ne']
       calc
         _ = (ENNReal.ofReal (h⁻¹^2) * (d:ℝ≥0∞) * 4)*M := by ac_rfl
         _ = _ := by rw [C]

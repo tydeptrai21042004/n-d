@@ -42,7 +42,11 @@ theorem heatJump_step_pos_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (j : Fi
     0 < (heatJump h (basisVec j)).re ∧ 0 < (heatJump h (-basisVec j)).re := by
   classical
   have H (n : Lattice d) (hn : n = basisVec j ∨ n = -basisVec j) : 0 < (heatJump h n).re := by
-    simp only [heatJump,Finset.sum_apply,Pi.add_apply,Complex.sum_re,Complex.add_re]
+    simp only [heatJump,Finset.sum_apply,Pi.add_apply]
+    change 0 < Complex.reCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n))
+    rw [map_sum]
+    change 0 < ∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).re
+    simp only [Complex.add_re]
     have A : 0 < (delta h (basisVec j) n).re + (delta h (-basisVec j) n).re := by
       rcases hn with rfl | rfl
       · exact add_pos_of_pos_of_nonneg (delta_at_pos_v46_candidate h hh _) (delta_nonnegative_v45_candidate h hh _ _).1
@@ -116,14 +120,14 @@ theorem heatKernel_strict_v46_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht :
   have Sa : Summable a := (H.mapL Complex.reCLM).summable
   have A (k : ℕ) : a k = ((t/h^2)^k/(Nat.factorial k:ℝ))*(physicalL1Sequence h (heatJumpPower h hh k) n).re := by
     dsimp only [a]; rw [heatSeriesTerm,map_smul]
-    change (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ * physicalL1Sequence h (heatJumpPower h hh k) n).re = _
-    simp [Complex.mul_re]
+    change ((((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ) * physicalL1Sequence h (heatJumpPower h hh k) n).re = _
+    simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
   obtain ⟨k,hk⟩ := heatReach_all_v46_candidate h hh n
   have hp : 0 < a k := by rw [A]; exact mul_pos (by positivity) hk
   have hs : 0 < ∑' k, a k := hp.trans_le (by
     simpa using Sa.sum_le_tsum ({k} : Finset ℕ) (fun j _ => by rw [A]; exact mul_nonneg (by positivity) (heatJumpPower_nonnegative_v45_candidate h hh j n).1))
   have E : (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re = ∑' k, a k := by
-    exact (H.mapL Complex.reCLM).tsum_eq.symm
+    exact (H.summable.hasSum.mapL Complex.reCLM).tsum_eq.symm
   simp only [smul_eq_mul,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,E]
   exact mul_pos (Real.exp_pos _) hs
 

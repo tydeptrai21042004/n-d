@@ -26,7 +26,7 @@ noncomputable def heatFourierEval {d : ℕ} (h : ℝ) (hh : 0 < h)
        intro c x
        have E : physicalL1Sequence h (c • x) = c • physicalL1Sequence h x := by
          funext n; simp [physicalL1Sequence,smul_eq_mul]; ring
-       rw [E,fourier_smul_v36_candidate] <;> rfl } : FourierL1Carrier d →ₗ[ℂ] ℂ).mkContinuous 1 (by
+       rw [E,fourier_smul_v36_candidate]; rfl } : FourierL1Carrier d →ₗ[ℂ] ℂ).mkContinuous 1 (by
        intro x
        have H := fourier_l1_bound h hh (physicalL1Sequence h x)
          (seqMem_one_summable h hh _ (physicalL1Sequence_mem_candidate h hh x)) y
@@ -44,7 +44,7 @@ noncomputable def heatCoordinateEval {d : ℕ} (h : ℝ) (hh : 0 < h)
      map_smul' := by intro c x; simp [physicalL1Sequence,smul_eq_mul]; ring } :
        FourierL1Carrier d →ₗ[ℂ] ℂ).mkContinuous (h^d)⁻¹ (by
     intro x
-    unfold physicalL1Sequence
+    change ‖((h:ℂ)^d)⁻¹ * x n‖ ≤ (h^d)⁻¹ * ‖x‖
     rw [norm_mul,norm_inv,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact lp.norm_apply_le_norm (by norm_num : (1 : ℝ≥0∞) ≠ 0) x n)
@@ -55,7 +55,7 @@ theorem delta_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : La
   intro n
   by_cases E : n=m
   · subst n; rw [delta,if_pos rfl,← Complex.ofReal_pow,← Complex.ofReal_inv]
-    simp [inv_nonneg.mpr (pow_nonneg hh.le d)]
+    exact ⟨inv_nonneg.mpr (pow_nonneg hh.le d), Complex.ofReal_im _⟩
   · simp [delta,E]
 
 /-- Unnormalized nearest-neighbour jump measure (mass 2d). -/
@@ -72,16 +72,22 @@ theorem heatJump_mem_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
 theorem heatJump_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     RealNonnegativeSeq (heatJump (d:=d) h) := by
   intro n
-  simp only [heatJump,Finset.sum_apply,Pi.add_apply,Complex.sum_re,Complex.sum_im,
-    Complex.add_re,Complex.add_im]
-  exact ⟨Finset.sum_nonneg (fun j _ => add_nonneg
+  simp only [heatJump,Finset.sum_apply,Pi.add_apply]
+  constructor
+  · change 0 ≤ Complex.reCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n))
+    rw [map_sum]
+    change 0 ≤ ∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).re
+    simp only [Complex.add_re]
+    exact Finset.sum_nonneg (fun j _ => add_nonneg
       (delta_nonnegative_v45_candidate h hh (basisVec j) n).1
-      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).1),
-    by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [(delta_nonnegative_v45_candidate h hh (basisVec j) n).2,
-        (delta_nonnegative_v45_candidate h hh (-basisVec j) n).2,add_zero]⟩
+      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).1)
+  · change Complex.imCLM (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n)) = 0
+    rw [map_sum]
+    change (∑ j : Fin d, (delta h (basisVec j) n + delta h (-basisVec j) n).im) = 0
+    apply Finset.sum_eq_zero
+    intro j hj
+    rw [Complex.add_im,(delta_nonnegative_v45_candidate h hh (basisVec j) n).2,
+      (delta_nonnegative_v45_candidate h hh (-basisVec j) n).2,add_zero]
 
 /-- Exact characteristic polynomial of the jump measure. -/
 theorem heatJump_symbol_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (y : Frequency d) :
@@ -105,7 +111,7 @@ theorem heatJump_symbol_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (y : Freq
   rw [Finset.sum_sub_distrib,← Finset.mul_sum]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   have hc : (h:ℂ) ≠ 0 := by exact_mod_cast hh.ne'
-  field_simp [hc] <;> ring
+  field_simp [hc]
 
 /-- The positive jump measure has exactly its total mass as its l1 norm. -/
 theorem heatJump_norm_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
@@ -116,8 +122,11 @@ theorem heatJump_norm_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
   have E : omega h (0 : Frequency d) = 0 := by simp [omega]
   rw [E,mul_zero,sub_zero] at H
   have J := congrArg Complex.re H
-  have K := congrArg ENNReal.ofReal J.symm
-  simpa [ENNReal.ofReal_toReal hm.2.ne] using K
+  change 2*(d:ℝ) = (seqNorm h 1 (heatJump (d:=d) h)).toReal at J
+  calc
+    seqNorm h 1 (heatJump (d:=d) h) = ENNReal.ofReal (seqNorm h 1 (heatJump (d:=d) h)).toReal :=
+      (ENNReal.ofReal_toReal hm.2.ne).symm
+    _ = ENNReal.ofReal (2*(d:ℝ)) := congrArg ENNReal.ofReal J.symm
 
 /-- Convolution powers formed in the complete, actual normalized carrier. -/
 noncomputable def heatJumpPower {d : ℕ} (h : ℝ) (hh : 0 < h) : ℕ → FourierL1Carrier d
@@ -154,11 +163,11 @@ theorem heatJumpPower_symbol_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n :
     change fourier h (physicalL1Sequence h (physicalL1Product h hh
       (physicalL1Coefficients h hh (heatJump h) (heatJump_mem_v45_candidate h hh))
       (heatJumpPower h hh n))) y = _
-    rw [physicalL1Product_sequence_candidate,fourier_convolution_factorization h hh _ _
+    rw [physicalL1Product_sequence_candidate h hh,fourier_convolution_factorization h hh _ _
       (physicalL1Sequence_mem_candidate h hh _) (physicalL1Sequence_mem_candidate h hh _),
-      physicalL1_left_candidate,heatJump_symbol_v45_candidate]
+      physicalL1_left_candidate h hh,heatJump_symbol_v45_candidate h hh]
     change _ * heatFourierEval h hh y (heatJumpPower h hh n) = _
-    rw [ih,pow_succ']
+    rw [ih,pow_succ' ((2*(d:ℝ)-h^2*omega h y : ℝ):ℂ) n]
 
 theorem heatJumpPower_nonnegative_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n : ℕ) :
     RealNonnegativeSeq (physicalL1Sequence h (heatJumpPower (d:=d) h hh n)) := by
@@ -209,9 +218,14 @@ theorem heatSeries_symbol_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht :
     congr 1; unfold a; rw [mul_pow]; ring
   rw [E]
   have T : (∑' n : ℕ, ((a^n/(Nat.factorial n:ℝ):ℝ):ℂ)) = (Real.exp a:ℂ) := by
-    rw [← Complex.ofReal_tsum]
-    congr 1
-    first | exact (Real.exp_eq_tsum_div a).symm | exact (Real.exp_eq_tsum a).symm | exact?
+    calc
+      _ = ∑' n : ℕ, (a:ℂ)^n/(Nat.factorial n:ℂ) := by
+        apply tsum_congr
+        intro n
+        simp only [Complex.ofReal_div,Complex.ofReal_pow,Complex.ofReal_natCast]
+      _ = Complex.exp (a:ℂ) := by
+        rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum_div]
+      _ = (Real.exp a:ℂ) := (Complex.ofReal_exp a).symm
   rw [T,← Complex.ofReal_mul,← Real.exp_add]
   unfold heatSymbol
   have Q : -(2*(d:ℝ)*t/h^2)+a = -t*omega h y := by
@@ -233,6 +247,7 @@ theorem heatKernel_mem_symbol_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (
     rw [K]
     exact ⟨hf,F⟩
 
+set_option maxHeartbeats 1000000 in
 /-- Nonnegativity follows from the positive jump powers and continuous
 coordinate evaluation of the Banach-space series. -/
 theorem heatKernel_nonnegative_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :
@@ -250,28 +265,26 @@ theorem heatKernel_nonnegative_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) 
     have H := (heatSeries_summable_v45_candidate (d:=d) h t hh ht).hasSum.mapL (heatCoordinateEval h hh n)
     unfold heatSeriesCarrier
     rw [map_smul,← H.tsum_eq]
-    have A (k : ℕ) : 0 ≤ (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re ∧
-        (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := by
+    let a : ℕ → ℝ := fun k => ((t/h^2)^k/(Nat.factorial k:ℝ)) *
+      (physicalL1Sequence h (heatJumpPower h hh k) n).re
+    have A (k : ℕ) : heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k) = (a k:ℂ) := by
       rw [heatSeriesTerm,map_smul]
-      change 0 ≤ (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ * physicalL1Sequence h (heatJumpPower h hh k) n).re ∧ _
-      have J := heatJumpPower_nonnegative_v45_candidate h hh k n
-      constructor
-      · simpa [Complex.mul_re,J.2] using mul_nonneg (by positivity : 0 ≤ (t/h^2)^k/(Nat.factorial k:ℝ)) J.1
-      · simp [Complex.mul_im,J.2]
-    have B : 0 ≤ (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re := by
-      change 0 ≤ Complex.reCLM (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k))
-      rw [← (H.mapL Complex.reCLM).tsum_eq]
-      change 0 ≤ ∑' k, (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).re
-      exact tsum_nonneg (fun k => (A k).1)
-    have C : (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := by
-      change Complex.imCLM (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)) = 0
-      rw [← (H.mapL Complex.imCLM).tsum_eq]
-      change (∑' k, (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im) = 0
-      have Z (k : ℕ) : (heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)).im = 0 := (A k).2
-      simp only [Z,tsum_zero]
-    constructor
-    · simpa [smul_eq_mul,Complex.mul_re,C] using mul_nonneg (Real.exp_pos _).le B
-    · simp [smul_eq_mul,Complex.mul_im,C]
+      change (((t/h^2)^k/(Nat.factorial k:ℝ):ℝ):ℂ) *
+        physicalL1Sequence h (heatJumpPower h hh k) n = (a k:ℂ)
+      dsimp only [a]
+      rw [Complex.ofReal_mul,realNonnegative_cast_candidate _ (heatJumpPower_nonnegative_v45_candidate h hh k)]
+    have T : (∑' k, heatCoordinateEval h hh n (heatSeriesTerm (d:=d) h t hh k)) =
+        ((∑' k, a k : ℝ):ℂ) := by
+      calc
+        _ = ∑' k, (a k:ℂ) := tsum_congr A
+        _ = _ := (Complex.ofReal_tsum a).symm
+    have B : 0 ≤ ∑' k, a k := tsum_nonneg (fun k =>
+      mul_nonneg (by positivity) (heatJumpPower_nonnegative_v45_candidate h hh k n).1)
+    rw [T]
+    change 0 ≤ ((Real.exp (-(2*(d:ℝ)*t/h^2)):ℂ) * ((∑' k, a k : ℝ):ℂ)).re ∧
+      ((Real.exp (-(2*(d:ℝ)*t/h^2)):ℂ) * ((∑' k, a k : ℝ):ℂ)).im = 0
+    rw [← Complex.ofReal_mul]
+    exact ⟨mul_nonneg (Real.exp_pos _).le B, Complex.ofReal_im _⟩
 
 /-- Unit mass on the actual weighted l1 space. -/
 theorem heatKernel_norm_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :
@@ -282,8 +295,12 @@ theorem heatKernel_norm_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0
   have E : heatSymbol h t (0:Frequency d) = 1 := by simp [heatSymbol,omega]
   rw [E] at H
   have J := congrArg Complex.re H
-  have L := congrArg ENNReal.ofReal J.symm
-  simpa [ENNReal.ofReal_toReal hm.2.ne] using L
+  change (1:ℝ) = (seqNorm h 1 (heatKernel (d:=d) h t)).toReal at J
+  calc
+    seqNorm h 1 (heatKernel (d:=d) h t) = ENNReal.ofReal (seqNorm h 1 (heatKernel (d:=d) h t)).toReal :=
+      (ENNReal.ofReal_toReal hm.2.ne).symm
+    _ = ENNReal.ofReal 1 := congrArg ENNReal.ofReal J.symm
+    _ = 1 := ENNReal.ofReal_one
 
 /-- Evenness follows from injectivity of the genuine l1 Fourier transform. -/
 theorem heatKernel_even_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht : 0 ≤ t) :

@@ -19,7 +19,7 @@ theorem wave_cos_system_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : Freq
     have P : (c * Real.sqrt (omega h y))^2 = c^2 * omega h y := by
       rw [mul_pow,Real.sq_sqrt ho.le]
     rw [← P]
-    field_simp [hz] <;> ring
+    field_simp [hz]
 
 /-- The multiplier satisfies the wave ODE, including its zero-frequency branch. -/
 theorem wave_sin_second_derivative_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y : Frequency d) :

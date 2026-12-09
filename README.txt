@@ -1,28 +1,15 @@
-Hartley V75 targeted repair for ccd871b2a129d8ced3574314c24cf5ee0b73a55b
+Hartley repair for commit 1518d02 (V75 source)
 
-Upload these six files to their matching paths in the existing GitHub repository.
-No theorem statements, hypotheses, imports, or module coverage are changed.
+Upload the four Lean files and edits.json at their original paths. repair.patch is an alternative to copying these files; it targets the reconstructed prior source snapshot with the ccd871b repair already applied. README.txt is informational. Do not apply both methods.
 
-Fixes all distinct diagnostics reported in the supplied log:
-- LaplacianBound: two translation inverse proofs use explicit group cancellation
-  instead of abel; close the remaining reflexive ENNReal inequality.
-- SeparableUpper: use two explicit simp branches; no linter suppression.
-- YoungInterpolationComplete: use ring_nf, as suggested by the compiler.
-- edits.json and repair.patch are synchronized with the new source.
+Scope: proposed proof repairs for all distinct source diagnostics in the 1518d02 log. HeatStrictPositive also repaired proactively for the missing complex sum API, cast precedence, and mapped-series endpoint. Prior fixes retained. Original theorem statements and definitions unchanged. Local heartbeat limit of 1000000 only for heatKernel_nonnegative_v45_candidate, which timed out in the log. No linter disabled and no new axioms or placeholders introduced.
 
-Apply directly by uploading the files, or apply repair.patch on ccd871b using
-  git apply --check repair.patch && git apply repair.patch
-(do not apply it again after uploading the .lean files).
-The guarded edits can also be applied by apply_and_verify.py --apply-only.
+Validation: static integration 172/172, 1368 theorem candidates, 31 mathematical result candidates and 3 definition candidates. Guarded repair applied and rerun successfully; patch applicability checked against reconstructed baseline. V45 (498), V46/47 (3075), V75 (6396) numerical regressions passed. No Lean or Lake installed in editing environment; compilation and warning-free status remain unverified. 129 local modules confirmed in original log, 1 failed, 42 blocked. Source snapshot reconstructed from supplied V75 ZIP and previous repair ZIP, not fetched from GitHub.
 
-In the existing prepared Colab checkout:
+After uploading, in existing Colab checkout:
+  cd /content/n-d
   git pull --ff-only origin main
-  export PATH="$HOME/.elan/bin:$PATH"
-  bash scripts/check_module.sh Hartley.Extensions.LaplacianBound
+  bash scripts/check_module.sh Hartley.Extensions.HeatKernelSeries
   RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
 
-Do not remove .lake or clone the repo again. Keep the current cache.
-Static integration, coverage, declaration inventory and patch applicability
-were tested locally. Lean/Lake are not installed in the editing environment;
-these fixes are not kernel-certified. 44 previously blocked modules may still
-produce new diagnostics. A successful full build and axiom audit are required.
+Do not clear .lake. Retain the verifier output ZIP if additional errors occur. Successful source build is not full manuscript statement-equivalence certification.
