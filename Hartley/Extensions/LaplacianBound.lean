@@ -12,8 +12,14 @@ theorem lattice_shift_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ�
   let e : Lattice d ≃ Lattice d := {
     toFun := fun n => n+v
     invFun := fun n => n-v
-    left_inv := by intro n; abel
-    right_inv := by intro n; abel }
+    left_inv := by
+      intro n
+      change (n + v) - v = n
+      simp
+    right_inv := by
+      intro n
+      change (n - v) + v = n
+      simp }
   rw [seqNorm_weight h hh p,seqNorm_weight h hh p,seqNorm_one_count,seqNorm_one_count]
   congr 1
   exact count_norm_equiv f e p hp
@@ -45,7 +51,7 @@ theorem laplacian_lp_bound_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ�
     rw [E]
     change M+M+2*M ≤ 4*M
     rw [show (4:ℝ≥0∞)=1+1+2 by norm_num]
-    simp only [add_mul,one_mul]
+    simp only [add_mul,one_mul,le_refl]
   have E : laplacian h f = fun n => ((h:ℂ)⁻¹^2)*(∑ j, u j) n := by
     funext n
     simp only [laplacian,Finset.sum_apply,u,Pi.add_apply,sub_eq_add_neg]

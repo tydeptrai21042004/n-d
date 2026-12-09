@@ -405,7 +405,7 @@ theorem convH_finite_scale_v51_candidate {d : ℕ} (s t : Finset (Lattice d)) (f
   simp only [Complex.ofReal_one,one_pow,one_mul,signedPair,Finset.mul_sum]
   apply Finset.sum_congr rfl; intro x hx
   apply Finset.sum_congr rfl; intro y hy
-  ring
+  ring_nf
 
 /-- Full finite-input ratio bound for 1<r<2. -/
 theorem hartley_finite_low_v51_candidate {d : ℕ} (hd : 0 < d)

@@ -14,7 +14,9 @@ def coordReflect {d : ℕ} (j : Fin d) (f : Seq d) : Seq d := fun n => f (flip j
 theorem coord_flip_sub_candidate {d : ℕ} (j : Fin d) (x y : Lattice d) :
     flip j (x-y) = flip j x - flip j y := by
   funext k
-  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring
+  by_cases hk : k=j
+  · simp [flip,hk,Pi.sub_apply,sub_eq_add_neg,neg_add_rev,add_comm]
+  · simp [flip,hk,Pi.sub_apply]
 
 theorem coordReflect_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
     (hp : p ≠ 0) (j : Fin d) (f : Seq d) :

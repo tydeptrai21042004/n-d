@@ -1,21 +1,28 @@
-Hartley SeparableUpper repair — target commit bc94b07
+Hartley V75 targeted repair for ccd871b2a129d8ced3574314c24cf5ee0b73a55b
 
-Reported error: Hartley/Extensions/SeparableUpper.lean:17:54: No goals to be solved.
-The previous parenthesized tactic sequence ran ring even after simp closed a branch.
-The corrected proof uses <;> ring, which only runs on remaining goals.
-No theorem statement, dependency, or other Lean source is changed.
+Upload these six files to their matching paths in the existing GitHub repository.
+No theorem statements, hypotheses, imports, or module coverage are changed.
 
-For GitHub: extract at the repository root and replace the matching files.
-edits.json is updated to prevent apply_and_verify.py from reintroducing the bad line.
-repair.patch is the equivalent one-line diff for the failing source; do not apply it
-on top of the replacement file. The existing helper is idempotent on this snapshot.
+Fixes all distinct diagnostics reported in the supplied log:
+- LaplacianBound: two translation inverse proofs use explicit group cancellation
+  instead of abel; close the remaining reflexive ENNReal inequality.
+- SeparableUpper: use two explicit simp branches; no linter suppression.
+- YoungInterpolationComplete: use ring_nf, as suggested by the compiler.
+- edits.json and repair.patch are synchronized with the new source.
 
-In the existing Colab checkout after pushing the changes:
+Apply directly by uploading the files, or apply repair.patch on ccd871b using
+  git apply --check repair.patch && git apply repair.patch
+(do not apply it again after uploading the .lean files).
+The guarded edits can also be applied by apply_and_verify.py --apply-only.
+
+In the existing prepared Colab checkout:
   git pull --ff-only origin main
-  bash scripts/check_module.sh Hartley.Extensions.SeparableUpper
+  export PATH="$HOME/.elan/bin:$PATH"
+  bash scripts/check_module.sh Hartley.Extensions.LaplacianBound
   RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
 
-Keep the current runtime and .lake directory to reuse the downloaded dependencies.
-Static validation only: actual Lean/Lake compilation is unavailable in the repair
-environment. The 45 blocked downstream modules must still be built; no kernel or
-axiom-audit success is claimed.
+Do not remove .lake or clone the repo again. Keep the current cache.
+Static integration, coverage, declaration inventory and patch applicability
+were tested locally. Lean/Lake are not installed in the editing environment;
+these fixes are not kernel-certified. 44 previously blocked modules may still
+produce new diagnostics. A successful full build and axiom audit are required.

@@ -1,8 +1,8 @@
 {
   "Hartley/Extensions/SeparableUpper.lean": [
     [
-      "  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)",
-      "  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring"
+      "  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring",
+      "  by_cases hk : k=j\n  · simp [flip,hk,Pi.sub_apply,sub_eq_add_neg,neg_add_rev,add_comm]\n  · simp [flip,hk,Pi.sub_apply]"
     ],
     [
       "  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate _) l,\n   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate _) l.reverse⟩",
@@ -11,6 +11,22 @@
     [
       "    dsimp only [R,B]\n    rw [partialSep_covariant_candidate,C,C]",
       "    have Cf : coordReflect j (mix (flip j) f) =\n        mix (flip j) (coordReflect j f) := C f\n    have Cg : coordReflect j (mix (flip j) g) =\n        mix (flip j) (coordReflect j g) := C g\n    dsimp only [R,B]\n    rw [partialSep_covariant_candidate,Cf,Cg]"
+    ]
+  ],
+  "Hartley/Extensions/LaplacianBound.lean": [
+    [
+      "    left_inv := by intro n; abel\n    right_inv := by intro n; abel }",
+      "    left_inv := by\n      intro n\n      change (n + v) - v = n\n      simp\n    right_inv := by\n      intro n\n      change (n - v) + v = n\n      simp }"
+    ],
+    [
+      "    simp only [add_mul,one_mul]\n  have E : laplacian",
+      "    simp only [add_mul,one_mul,le_refl]\n  have E : laplacian"
+    ]
+  ],
+  "Hartley/Extensions/YoungInterpolationComplete.lean": [
+    [
+      "  apply Finset.sum_congr rfl; intro y hy\n  ring\n\n/-- Full finite-input ratio bound for 1<r<2. -/",
+      "  apply Finset.sum_congr rfl; intro y hy\n  ring_nf\n\n/-- Full finite-input ratio bound for 1<r<2. -/"
     ]
   ]
 }
