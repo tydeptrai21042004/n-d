@@ -27,7 +27,7 @@ theorem waveAPower_norm_v47_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (k : ℕ)
     have H := laplacian_lp_bound_candidate h hh 1 le_rfl (physicalL1Sequence h (waveAPower (d:=d) h hh k))
     rw [physicalL1Sequence_norm_candidate h hh,← ENNReal.ofReal_mul hM] at H
     have E : ENNReal.ofReal ‖waveAPower (d:=d) h hh (k+1)‖ =
-        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower h hh k))) := by
+        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k))) := by
       rw [waveAPower,physicalL1_norm_candidate]
       rw [show -laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k)) =
         fun n => (-1:ℂ)*laplacian h (physicalL1Sequence h (waveAPower h hh k)) n by ext n; simp]
@@ -62,7 +62,7 @@ noncomputable def waveSeriesCarrier {d : ℕ} (h c t : ℝ) (hh : 0 < h) (j : �
 
 noncomputable def waveBeta (d : ℕ) (h c : ℝ) : ℝ := 2*c*Real.sqrt d/h
 
-theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (hh : 0 < h) :
+theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (_hh : 0 < h) :
     waveBeta d h c ^ 2 = c^2 * (4*(d:ℝ)/h^2) := by
   unfold waveBeta
   rw [div_pow,mul_pow,mul_pow,Real.sq_sqrt (by positivity : (0:ℝ) ≤ d)]
@@ -96,7 +96,8 @@ theorem waveSeries_majorant_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (
     _ = ((β*t)^(2*k+j)/(Nat.factorial (2*k+j):ℝ))/β^j := by
       rw [show (c*t)^(2*k)*t^j/(Nat.factorial (2*k+j):ℝ)*(4*(d:ℝ)/h^2)^k =
         ((c*t)^(2*k)*(4*(d:ℝ)/h^2)^k)*t^j/(Nat.factorial (2*k+j):ℝ) by ring,H,pow_add,mul_pow β t]
-      field_simp [hb.ne',hfac] <;> ring
+      field_simp [hb.ne',hfac]
+      ring
 
 /-- Both the summability and the norm estimate follow from a HasSum of the
 majorant. No convergence assumption is added to the manuscript targets. -/
@@ -149,7 +150,8 @@ theorem wave_scalar_series_v47_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y
       apply tsum_congr; intro k
       rw [pow_succ x (2*k),hx,pow_one]
       change _ = (-1:ℝ)^k*((c*t)^(2*k)*(omega h y)^k*(c*t*Real.sqrt (omega h y)))/_ / _
-      field_simp [hz] <;> ring
+      apply (eq_div_iff hz).mpr
+      ring
 
 /-- The actual inverse Fourier kernels are the two constructed l1 series. -/
 theorem waveKernel_bridge_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc : 0 < c) (ht : 0 ≤ t) (hd : 0 < d) :
@@ -164,8 +166,8 @@ theorem waveKernel_bridge_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc
     by rw [waveSinKernel,← Fs,inverseFourier_absolute_candidate h hh _ (physicalL1Sequence_mem_candidate h hh _)]⟩
 
 theorem waveKernel_properties_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc : 0 < c) (ht : 0 ≤ t) (hd : 0 < d) :
-    (SeqMem h 1 (waveCosKernel (d:=d) h c t) ∧ seqNorm h 1 (waveCosKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.cosh (waveBeta d h c*t)) ∧ fourier h (waveCosKernel h c t) = waveCosSymbol h c t) ∧
-    (SeqMem h 1 (waveSinKernel (d:=d) h c t) ∧ seqNorm h 1 (waveSinKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.sinh (waveBeta d h c*t)/waveBeta d h c) ∧ fourier h (waveSinKernel h c t) = waveSinSymbol h c t) := by
+    (SeqMem h 1 (waveCosKernel (d:=d) h c t) ∧ seqNorm h 1 (waveCosKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.cosh (waveBeta d h c*t)) ∧ fourier h (waveCosKernel (d:=d) h c t) = waveCosSymbol h c t) ∧
+    (SeqMem h 1 (waveSinKernel (d:=d) h c t) ∧ seqNorm h 1 (waveSinKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.sinh (waveBeta d h c*t)/waveBeta d h c) ∧ fourier h (waveSinKernel (d:=d) h c t) = waveSinSymbol h c t) := by
   have H := waveSeries_bounds_v47_candidate (d:=d) h c t hh hc ht hd
   obtain ⟨Ec,Es⟩ := waveKernel_bridge_v47_candidate (d:=d) h c t hh hc ht hd
   rw [Ec,Es]

@@ -105,6 +105,58 @@
     [
       "    exact (H.mapL Complex.reCLM).tsum_eq.symm",
       "    exact (H.summable.hasSum.mapL Complex.reCLM).tsum_eq.symm"
+    ],
+    [
+      "    simpa using Sa.sum_le_tsum ({x} : Finset (Lattice d)) (fun m _ => mul_nonneg (hfn m).1 (hgn _).1)",
+      "    have Hs : (∑ m ∈ ({x} : Finset (Lattice d)), a m) ≤ ∑' m, a m :=\n      Sa.sum_le_tsum _ (fun m _ => mul_nonneg (hfn m).1 (hgn (x+y-m)).1)\n    simpa only [Finset.sum_singleton] using Hs"
+    ],
+    [
+      "    have T := heatReach_step_v46_candidate h hh _ _ ih H.1\n    convert T using 1 <;> simp [add_zsmul] <;> abel",
+      "    have T := heatReach_step_v46_candidate h hh _ _ ih H.1\n    convert T using 1\n    funext i\n    simp [zsmul_eq_mul]\n    ring"
+    ],
+    [
+      "    have T := heatReach_step_v46_candidate h hh _ _ ih H.2\n    convert T using 1 <;> simp [sub_zsmul] <;> abel",
+      "    have T := heatReach_step_v46_candidate h hh _ _ ih H.2\n    convert T using 1\n    funext i\n    simp [zsmul_eq_mul]\n    ring"
+    ],
+    [
+      "    simp [Finset.sum_apply,Pi.smul_apply,basisVec,zsmul_eq_mul,smul_eq_mul]",
+      "    simp [Finset.sum_apply,basisVec,zsmul_eq_mul]"
+    ]
+  ],
+  "Hartley/Extensions/WaveSeries.lean": [
+    [
+      "        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower h hh k))) := by",
+      "        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k))) := by"
+    ],
+    [
+      "theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (hh : 0 < h) :",
+      "theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (_hh : 0 < h) :"
+    ],
+    [
+      "      field_simp [hb.ne',hfac] <;> ring",
+      "      field_simp [hb.ne',hfac]\n      ring"
+    ],
+    [
+      "      field_simp [hz] <;> ring",
+      "      apply (eq_div_iff hz).mpr\n      ring"
+    ],
+    [
+      "∧ fourier h (waveCosKernel h c t) = waveCosSymbol h c t) ∧",
+      "∧ fourier h (waveCosKernel (d:=d) h c t) = waveCosSymbol h c t) ∧"
+    ],
+    [
+      "∧ fourier h (waveSinKernel h c t) = waveSinSymbol h c t) := by",
+      "∧ fourier h (waveSinKernel (d:=d) h c t) = waveSinSymbol h c t) := by"
+    ]
+  ],
+  "Hartley/Extensions/FourierAlgebraComplete.lean": [
+    [
+      "    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)] <;> rfl",
+      "    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)]\n  rfl"
+    ],
+    [
+      "  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate] <;> rfl",
+      "  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate]\n  rfl"
     ]
   ]
 }

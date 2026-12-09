@@ -29,7 +29,9 @@ theorem positive_conv_entry_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f g 
     rw [H'] at H
     exact H.summable
   have H : a x ≤ ∑' m, a m := by
-    simpa using Sa.sum_le_tsum ({x} : Finset (Lattice d)) (fun m _ => mul_nonneg (hfn m).1 (hgn _).1)
+    have Hs : (∑ m ∈ ({x} : Finset (Lattice d)), a m) ≤ ∑' m, a m :=
+      Sa.sum_le_tsum _ (fun m _ => mul_nonneg (hfn m).1 (hgn (x+y-m)).1)
+    simpa only [Finset.sum_singleton] using Hs
   have hp : 0 < a x := by
     dsimp [a]; rw [show x+y-x=y by abel]; exact mul_pos hx hy
   unfold convF
@@ -83,10 +85,16 @@ theorem heatReach_coord_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n : Latt
   | zero => simpa using hn
   | succ z ih =>
     have T := heatReach_step_v46_candidate h hh _ _ ih H.1
-    convert T using 1 <;> simp [add_zsmul] <;> abel
+    convert T using 1
+    funext i
+    simp [zsmul_eq_mul]
+    ring
   | pred z ih =>
     have T := heatReach_step_v46_candidate h hh _ _ ih H.2
-    convert T using 1 <;> simp [sub_zsmul] <;> abel
+    convert T using 1
+    funext i
+    simp [zsmul_eq_mul]
+    ring
 
 /-- The coordinate basis spans the entire lattice, including dimension zero. -/
 theorem heatReach_all_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n : Lattice d) : heatReach h hh n := by
@@ -99,7 +107,7 @@ theorem heatReach_all_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n : Lattic
       exact heatReach_coord_v46_candidate h hh _ j ih (n j)
   have E : (∑ j : Fin d, n j • basisVec j) = n := by
     funext k
-    simp [Finset.sum_apply,Pi.smul_apply,basisVec,zsmul_eq_mul,smul_eq_mul]
+    simp [Finset.sum_apply,basisVec,zsmul_eq_mul]
   rw [← E]
   exact H Finset.univ
 

@@ -61,13 +61,15 @@ theorem physicalFourier_add_v48_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (x y 
   ext z
   change fourier h (physicalL1Sequence h (x+y)) z.val = _
   rw [physicalL1_add_v48_candidate,fourier_add_absolute_candidate h hh _ _
-    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)] <;> rfl
+    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)]
+  rfl
 
 theorem physicalFourier_smul_v48_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (c : ℂ) (x : FourierL1Carrier d) :
     physicalFourierContinuous h hh (c • x) = c • physicalFourierContinuous h hh x := by
   ext z
   change fourier h (physicalL1Sequence h (c • x)) z.val = _
-  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate] <;> rfl
+  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate]
+  rfl
 
 theorem physicalFourier_injective_v48_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     Function.Injective (physicalFourierContinuous (d:=d) h hh) := by
