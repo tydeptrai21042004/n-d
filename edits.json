@@ -1,8 +1,8 @@
 {
   "Hartley/Extensions/SeparableUpper.lean": [
     [
-      "  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring",
-      "  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)"
+      "  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)",
+      "  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring"
     ],
     [
       "  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate _) l,\n   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate _) l.reverse⟩",

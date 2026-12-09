@@ -1,15 +1,21 @@
-Hartley SeparableUpper repair — target commit 7c900b7
+Hartley SeparableUpper repair — target commit bc94b07
 
-The current log reports one proof error at SeparableUpper.lean:169 and three linter warnings. The latest available source snapshot is from an earlier commit, but its unchanged failing proof and warning lines match the current log. The guarded edits refuse unexpected source versions. No other Lean module is overwritten.
+Reported error: Hartley/Extensions/SeparableUpper.lean:17:54: No goals to be solved.
+The previous parenthesized tactic sequence ran ring even after simp closed a branch.
+The corrected proof uses <;> ring, which only runs on remaining goals.
+No theorem statement, dependency, or other Lean source is changed.
 
-Use the existing Colab checkout /content/n-d. Extract this archive and run:
-  python apply_and_verify.py --repo /content/n-d
+For GitHub: extract at the repository root and replace the matching files.
+edits.json is updated to prevent apply_and_verify.py from reintroducing the bad line.
+repair.patch is the equivalent one-line diff for the failing source; do not apply it
+on top of the replacement file. The existing helper is idempotent on this snapshot.
 
-For source changes only:
-  python apply_and_verify.py --repo /content/n-d --apply-only
+In the existing Colab checkout after pushing the changes:
+  git pull --ff-only origin main
+  bash scripts/check_module.sh Hartley.Extensions.SeparableUpper
+  RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
 
-The script does not pull GitHub, reinstall dependencies or clear .lake. It skips historical numerical regressions unless --full-regression is specified, runs the original full verifier and audits actual kernel output, and collects independent build errors. The diagnostic ZIP includes the exact source snapshot for further diagnosis. A failed build remains a failure.
-
-Alternatively upload Hartley/Extensions/SeparableUpper.lean to your repository after confirming the file has no other local changes.
-
-Static validation: patch application and repeated application, integration inventory, audit inventory and ZIP integrity. Lean is not available in this environment; actual proof compilation remains unverified.
+Keep the current runtime and .lake directory to reuse the downloaded dependencies.
+Static validation only: actual Lean/Lake compilation is unavailable in the repair
+environment. The 45 blocked downstream modules must still be built; no kernel or
+axiom-audit success is claimed.

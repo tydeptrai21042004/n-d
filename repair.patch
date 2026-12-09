@@ -4,33 +4,8 @@
  theorem coord_flip_sub_candidate {d : ℕ} (j : Fin d) (x y : Lattice d) :
      flip j (x-y) = flip j x - flip j y := by
    funext k
--  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring
-+  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)
+-  by_cases hk : k=j <;> (simp [flip,hk,Pi.sub_apply]; ring)
++  by_cases hk : k=j <;> simp [flip,hk,Pi.sub_apply] <;> ring
  
  theorem coordReflect_norm_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
      (hp : p ≠ 0) (j : Fin d) (f : Seq d) :
-@@ -57,8 +57,8 @@
- 
- theorem coordFold_linear_candidate {d : ℕ} (l : List (Fin d)) :
-     SequenceLinear (coordFold l) ∧ SequenceLinear (coordFoldInv l) :=
--  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate _) l,
--   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate _) l.reverse⟩
-+  ⟨fold_sequence_linear_candidate (fun j => mix (flip j)) (fun j => mix_sequence_linear_candidate (flip j)) l,
-+   fold_sequence_linear_candidate (fun j => unmix (flip j)) (fun j => unmix_sequence_linear_candidate (flip j)) l.reverse⟩
- 
- theorem coordFold_covariant_candidate {d : ℕ} (l : List (Fin d)) (j : Fin d) (f : Seq d) :
-     coordReflect j (l.foldl (fun g k => mix (flip k) g) f) =
-@@ -165,8 +165,12 @@
-     a * R (B (mix (flip j) f) (mix (flip j) g)) n = _
-   have V : R (B (mix (flip j) f) (mix (flip j) g)) =
-       B (mix (flip j) (R f)) (mix (flip j) (R g)) := by
-+    have Cf : coordReflect j (mix (flip j) f) =
-+        mix (flip j) (coordReflect j f) := C f
-+    have Cg : coordReflect j (mix (flip j) g) =
-+        mix (flip j) (coordReflect j g) := C g
-     dsimp only [R,B]
--    rw [partialSep_covariant_candidate,C,C]
-+    rw [partialSep_covariant_candidate,Cf,Cg]
-   rw [V,E f g hf hg hfR hgR n,E (R f) (R g) hfR hgR (by rw [RR]; exact hf) (by rw [RR]; exact hg) n,
-     RR,RR]
-   exact coord_transport_scalar_candidate _ _ _ _
