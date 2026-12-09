@@ -118,7 +118,7 @@ theorem heatJump_norm_v45_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     seqNorm h 1 (heatJump (d:=d) h) = ENNReal.ofReal (2*(d:ℝ)) := by
   have hm := heatJump_mem_v45_candidate (d:=d) h hh
   have H := positive_mass_norm_candidate h hh _ hm (heatJump_nonnegative_v45_candidate h hh)
-  rw [← fourier_zero_mass,heatJump_symbol_v45_candidate] at H
+  rw [← fourier_zero_mass,heatJump_symbol_v45_candidate h hh] at H
   have E : omega h (0 : Frequency d) = 0 := by simp [omega]
   rw [E,mul_zero,sub_zero] at H
   have J := congrArg Complex.re H
@@ -229,7 +229,9 @@ theorem heatSeries_symbol_v45_candidate {d : ℕ} (h t : ℝ) (hh : 0 < h) (ht :
   rw [T,← Complex.ofReal_mul,← Real.exp_add]
   unfold heatSymbol
   have Q : -(2*(d:ℝ)*t/h^2)+a = -t*omega h y := by
-    dsimp [a]; field_simp [hh.ne'] <;> ring
+    dsimp [a]
+    field_simp [hh.ne']
+    ring
   rw [Q]
 
 /-- The constructed positive series agrees with the actual inverse-Fourier

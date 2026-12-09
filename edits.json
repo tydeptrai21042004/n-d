@@ -83,6 +83,14 @@
     [
       "  have J := congrArg Complex.re H\n  have L := congrArg ENNReal.ofReal J.symm\n  simpa [ENNReal.ofReal_toReal hm.2.ne] using L",
       "  have J := congrArg Complex.re H\n  change (1:ℝ) = (seqNorm h 1 (heatKernel (d:=d) h t)).toReal at J\n  calc\n    seqNorm h 1 (heatKernel (d:=d) h t) = ENNReal.ofReal (seqNorm h 1 (heatKernel (d:=d) h t)).toReal :=\n      (ENNReal.ofReal_toReal hm.2.ne).symm\n    _ = ENNReal.ofReal 1 := congrArg ENNReal.ofReal J.symm\n    _ = 1 := ENNReal.ofReal_one"
+    ],
+    [
+      "  rw [← fourier_zero_mass,heatJump_symbol_v45_candidate] at H",
+      "  rw [← fourier_zero_mass,heatJump_symbol_v45_candidate h hh] at H"
+    ],
+    [
+      "    dsimp [a]; field_simp [hh.ne'] <;> ring",
+      "    dsimp [a]\n    field_simp [hh.ne']\n    ring"
     ]
   ],
   "Hartley/Extensions/HeatStrictPositive.lean": [

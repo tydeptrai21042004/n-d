@@ -1,15 +1,27 @@
-Hartley repair for commit 1518d02 (V75 source)
+Hartley minimal follow-up repair for commit e0a5b0e
 
-Upload the four Lean files and edits.json at their original paths. repair.patch is an alternative to copying these files; it targets the reconstructed prior source snapshot with the ccd871b repair already applied. README.txt is informational. Do not apply both methods.
+Copy Hartley/Extensions/HeatKernelSeries.lean and edits.json to the repository
+at their original paths. repair.patch is an alternative to copying the Lean
+file; it targets the previous repair snapshot. Do not apply it a second time.
+README.txt is informational.
 
-Scope: proposed proof repairs for all distinct source diagnostics in the 1518d02 log. HeatStrictPositive also repaired proactively for the missing complex sum API, cast precedence, and mapped-series endpoint. Prior fixes retained. Original theorem statements and definitions unchanged. Local heartbeat limit of 1000000 only for heatKernel_nonnegative_v45_candidate, which timed out in the log. No linter disabled and no new axioms or placeholders introduced.
+Fixes: supply explicit positivity proof hh to heatJump_symbol_v45_candidate;
+replace unnecessary sequence focus with ordinary sequential tactics.
+No statement or definition changes; no placeholder or linter suppression.
 
-Validation: static integration 172/172, 1368 theorem candidates, 31 mathematical result candidates and 3 definition candidates. Guarded repair applied and rerun successfully; patch applicability checked against reconstructed baseline. V45 (498), V46/47 (3075), V75 (6396) numerical regressions passed. No Lean or Lake installed in editing environment; compilation and warning-free status remain unverified. 129 local modules confirmed in original log, 1 failed, 42 blocked. Source snapshot reconstructed from supplied V75 ZIP and previous repair ZIP, not fetched from GitHub.
+Validation: 172/172 root integration; 34 tracked items, 31 result candidates,
+3 definitions; audit generated for 1368 theorem candidates; V75 numerical
+regressions 6396/6396; guarded edit idempotency and patch applicability pass.
+Source reconstructed from original V75 ZIP and three earlier repair ZIPs.
+Lean/Lake not installed here, so kernel build and warning-free status are
+not yet independently confirmed.
 
-After uploading, in existing Colab checkout:
+Resume in the existing Colab checkout:
   cd /content/n-d
   git pull --ff-only origin main
-  bash scripts/check_module.sh Hartley.Extensions.HeatKernelSeries
+  export PATH="$HOME/.elan/bin:$PATH"
+  lake build +Hartley.Extensions.HeatKernelSeries
   RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
 
-Do not clear .lake. Retain the verifier output ZIP if additional errors occur. Successful source build is not full manuscript statement-equivalence certification.
+Preserve .lake and the existing Mathlib cache. 42 downstream modules remain
+blocked in the supplied log. Do not interpret static coverage as kernel proof.
