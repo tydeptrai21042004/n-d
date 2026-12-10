@@ -36,8 +36,14 @@ theorem convF_shift_left_v64_candidate {d : ℕ} (h : ℝ) (k f : Seq d)
   let e : Lattice d ≃ Lattice d := {
     toFun := fun m => m+v
     invFun := fun m => m-v
-    left_inv := by intro m; abel
-    right_inv := by intro m; abel }
+    left_inv := by
+      intro m
+      change (m+v)-v = m
+      simp
+    right_inv := by
+      intro m
+      change (m-v)+v = m
+      simp }
   calc
     (∑' m, k (m+v)*f (n-m)) = ∑' m, k (e m)*f (n+v-e m) := by
       apply tsum_congr; intro m
@@ -62,7 +68,9 @@ theorem laplacian_conv_left_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     ((hshift _).add (hshift _)).add (hk.const_smul (-2:ℂ))
   have hm (s : Finset (Fin d)) : SeqMem h 1 (∑ j ∈ s, u j) := by
     induction s using Finset.induction_on with
-    | empty => simp
+    | empty =>
+      rw [Finset.sum_empty]
+      exact MemLp.zero
     | @insert j s hj ih => rw [Finset.sum_insert hj]; exact (hu j).add ih
   have hsum (s : Finset (Fin d)) : convF h (∑ j ∈ s, u j) f =
       ∑ j ∈ s, convF h (u j) f := by
@@ -123,7 +131,7 @@ noncomputable def kernelActionV64 {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0�
     (physicalL1Sequence h x) (f : Seq d) (physicalL1Sequence_mem_candidate h hh x) (Lp.memLp f)
   rw [← hT x,physicalL1Sequence_norm_candidate h hh] at H
   have E (g : PhysicalLpV61 d h p) : ENNReal.ofReal ‖g‖ = seqNorm h p (g : Seq d) := by
-    first | rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm] | exact?
+    rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm]
   change ‖T x‖ ≤ ‖f‖*‖x‖
   apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
   rw [E (T x),mul_comm ‖f‖,ENNReal.ofReal_mul (norm_nonneg _),E f]
@@ -132,13 +140,15 @@ noncomputable def kernelActionV64 {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0�
 theorem kernelAction_apply_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) (x : FourierL1Carrier d) :
     (kernelActionV64 h hh p f x : Seq d) = convF h (physicalL1Sequence h x) (f : Seq d) := by
-  exact physicalLp_toLp_apply_v61_candidate h hh p _ _
+  exact physicalLp_toLp_apply_v61_candidate h hh p _
+    (convF_mem_lp_v64_candidate h hh p Fact.out _ _
+      (physicalL1Sequence_mem_candidate h hh x) (Lp.memLp f))
 
 theorem kernelAction_unit_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
     kernelActionV64 h hh p f (physicalL1Unit h hh) = f := by
   apply Lp.ext
-  rw [kernelAction_apply_v64_candidate,physicalL1Unit,physicalL1_left_candidate,convF_delta_left h hh] <;> rfl
+  rw [kernelAction_apply_v64_candidate,physicalL1Unit,physicalL1_left_candidate,convF_delta_left h hh]
 
 theorem kernelAction_intertwine_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) (x : FourierL1Carrier d) :
@@ -154,7 +164,7 @@ theorem kernelAction_intertwine_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (
 all physical lp spaces, even at infinity. -/
 theorem heatSolution_orbit_lp_v64_candidate {d : ℕ} (h κ t : ℝ) (hh : 0 < h) (hκ : 0 < κ)
     (ht : 0 ≤ t) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
-    (boundedOrbitV59 ((physicalLaplacianV61 h hh p).restrictScalars ℝ) f (κ*t) : Seq d) =
+    ((boundedOrbitV59 ((physicalLaplacianV61 h hh p).restrictScalars ℝ) f (κ*t) : PhysicalLpV61 d h p) : Seq d) =
       heatSolution h κ (f : Seq d) t := by
   let A := (convolutionGeneratorV59 (d:=d) h hh).restrictScalars ℝ
   let B := (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
@@ -164,9 +174,10 @@ theorem heatSolution_orbit_lp_v64_candidate {d : ℕ} (h κ t : ℝ) (hh : 0 < h
   change kernelActionV64 h hh p f (boundedOrbitV59 A (physicalL1Unit h hh) (κ*t)) =
     boundedOrbitV59 B (kernelActionV64 h hh p f (physicalL1Unit h hh)) (κ*t) at H
   rw [kernelAction_unit_v64_candidate] at H
-  change (boundedOrbitV59 B f (κ*t) : Seq d) = _
+  change ((boundedOrbitV59 B f (κ*t) : PhysicalLpV61 d h p) : Seq d) = _
+  change ((boundedOrbitV59 B f (κ*t) : PhysicalLpV61 d h p) : Seq d) =
+    convF h (heatKernel h (κ*t)) (f : Seq d)
   rw [← H,kernelAction_apply_v64_candidate,heatKernel_orbit_v62_candidate h (κ*t) hh (mul_nonneg hκ.le ht)]
-  rfl
 
 /-- All-p evolution candidate; global differentiable extension and uniqueness
 against globally differentiable extensions of the nonnegative-time solution. -/
@@ -182,9 +193,13 @@ theorem heatSolution_lp_evolution_v64_candidate {d : ℕ} (h κ : ℝ) (hh : 0 <
   let B := (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
   let u := fun t : ℝ => boundedOrbitV59 B f (κ*t)
   have hD (t : ℝ) : HasDerivAt u (κ • physicalLaplacianV61 h hh p (u t)) t := by
-    have H := (boundedOrbit_derivative_v59_candidate B f (κ*t)).comp t ((hasDerivAt_id t).const_mul κ)
+    have H₀ : HasDerivAt (fun s : ℝ => κ*s) κ t := by
+      simpa using (hasDerivAt_id t).const_mul κ
+    have H := (boundedOrbit_derivative_v59_candidate B f (κ*t)).scomp t H₀
     simpa [u,B,Function.comp_def] using H
-  have h0 : u 0 = f := by simp [u,boundedOrbit_zero_v59_candidate]
+  have h0 : u 0 = f := by
+    change boundedOrbitV59 B f (κ*0) = f
+    rw [mul_zero,boundedOrbit_zero_v59_candidate]
   refine ⟨u,h0,?_,hD,?_,?_⟩
   · intro t ht; exact heatSolution_orbit_lp_v64_candidate h κ t hh hκ ht p f
   · exact continuous_const.smul ((physicalLaplacianV61 h hh p).continuous.comp
@@ -227,7 +242,7 @@ theorem heatEquationAll_v64_candidate {d : ℕ} (h κ : ℝ) (hh : 0 < h) (hκ :
   · intro t ht; exact (hD t).hasDerivWithinAt
   · intro v hv hV t ht
     have hv0 : v 0 = x := by
-      apply Lp.ext; rw [hv,hx] <;> rfl
+      apply Lp.ext; rw [hv,hx]
     let A := κ • (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
     exact (boundedOrbit_unique_halfline_v64_candidate A x v hv0 hV t ht).trans
       (boundedOrbit_unique_halfline_v64_candidate A x u h0

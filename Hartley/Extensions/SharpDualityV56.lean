@@ -14,7 +14,7 @@ theorem hartley_point_pairing_v56_candidate {d : ℕ} (m : Lattice d) (f g : Fin
   -- Expand only the outer convolution, leaving the point operators intact.
   change ((1:ℂ)^d)/2 * (∑' x, f x * (g (m-x)+g (x-m)+g (m+x)-g (-m-x))) = _
   rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.notMem_support_iff.mp hx])]
-  simp only [Complex.ofReal_one,one_pow,Finset.mul_sum]
+  simp only [one_pow,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x hx
   rw [convH_point_left,show x+m=m+x by abel,show -x-m = -m-x by abel]
@@ -36,7 +36,7 @@ theorem pointOutputV56_apply {d : ℕ} (m : Lattice d) (g : FinSeq d) :
   · rfl
   · symm
     rw [convH_supported_pair 1 {m} g.support _ _
-      (fun x hx => by simp [Finsupp.single_apply,show x ≠ m by simpa using hx])
+      (fun x hx => by simp [show x ≠ m by simpa using hx])
       (fun x hx => Finsupp.notMem_support_iff.mp hx) z]
     rw [signedPair_supported _ _ _ _ _ _ hz, mul_zero]
 
@@ -81,7 +81,8 @@ theorem point_norming_identity_v56_candidate {d : ℕ} (m : Lattice d) (g : FinS
     rw [conjugateFinV56_apply,← pointOutputV56_apply m g,mul_comm,Complex.mul_conj,← Complex.sq_norm]
   rw [E,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
   rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.notMem_support_iff.mp hn)]
-  simp only [ENNReal.toReal_ofNat,one_div,← Real.sqrt_eq_rpow,Real.rpow_natCast]
+  simp only [ENNReal.toReal_ofNat,one_div]
+  rw [show (2:ℝ)⁻¹ = (1:ℝ)/2 by norm_num,← Real.sqrt_eq_rpow]
   rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _),Real.mul_self_sqrt (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
 
 /-- The same norming vector bounds both optimal infinity-output constants.
@@ -119,14 +120,20 @@ theorem point_duality_bounds_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq
     rw [hvE,phi_seqNorm_two 1 (by norm_num),hfN]
   have hfg : convH 1 f g = convHF 1 v g := by
     rw [hvE]
-    exact joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) f g
+    exact joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by
+      norm_num [Targets.YoungAdmissible]
+      calc
+        (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+        _ = 1 := by
+          rw [← div_eq_mul_inv]
+          exact ENNReal.div_self (by norm_num) (by simp)) f g
       (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) f) (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g)
   have hUn : (u : Seq d) ≠ 0 := fun H => hu (Finsupp.ext (congrFun H))
   have h0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (u:Seq d) hUn
   have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) u).2.ne
   have hval : seqNorm 1 2 u * seqNorm 1 2 u ≤ seqNorm 1 ⊤ (convH 1 f g) := by
     rw [← point_norming_identity_v56_candidate m g,lattice_norm_top 1 (by norm_num),ofReal_norm_eq_enorm]
-    exact le_iSup _ m
+    exact le_iSup (fun n : Lattice d => ‖convH 1 f g n‖ₑ) m
   have J := K_ge_pair (@convH d) 1 2 2 ⊤ f g hf hg
   have L := K_ge_pair (@convHF d) 1 2 2 ⊤ v g hv hg
   rw [hfN] at J
@@ -134,18 +141,32 @@ theorem point_duality_bounds_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq
   have cancel : (seqNorm 1 2 u * seqNorm 1 2 u) / (seqNorm 1 2 u * seqNorm 1 2 g) = seqNorm 1 2 u / seqNorm 1 2 g := by
     rw [mul_comm (seqNorm 1 2 u) (seqNorm 1 2 g)]
     first | exact ENNReal.mul_div_mul_right _ _ h0 ht | exact?
+  have hg0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (g : Seq d)
+    (fun E => hg (Finsupp.ext (congrFun E)))
+  have hgT := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g).2
+  have hden0 : seqNorm 1 2 u * seqNorm 1 2 g ≠ 0 := mul_ne_zero h0 hg0
+  have hdenT : seqNorm 1 2 u * seqNorm 1 2 g ≠ ⊤ :=
+    (ENNReal.mul_lt_top (lt_top_iff_ne_top.mpr ht) hgT).ne
   constructor
   · rw [← cancel]
-    exact (div_le_div_right' hval _).trans J
+    exact (ENNReal.div_le_iff hden0 hdenT).mpr
+      (hval.trans ((ENNReal.div_le_iff hden0 hdenT).mp J))
   · rw [← cancel]
-    exact (div_le_div_right' hval _).trans L
+    exact (ENNReal.div_le_iff hden0 hdenT).mpr
+      (hval.trans ((ENNReal.div_le_iff hden0 hdenT).mp L))
 
 /-- All eleven exact endpoint constants, assembled without an extra sharpness
 assumption. Equality classifications are separate manuscript clauses. -/
 theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh : 0 < h) :
     Targets.K (@convH d) h 2 2 ⊤ = ENNReal.ofReal (Real.sqrt 2) ∧
     Targets.K (@convHF d) h 2 2 ⊤ = ENNReal.ofReal (Real.sqrt 2) := by
-  have ha : Targets.YoungAdmissible 2 2 ⊤ := by norm_num [Targets.YoungAdmissible]
+  have ha : Targets.YoungAdmissible 2 2 ⊤ := by
+    norm_num [Targets.YoungAdmissible]
+    calc
+      (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+      _ = 1 := by
+        rw [← div_eq_mul_inv]
+        exact ENNReal.div_self (by norm_num) (by simp)
   rw [K_weight_invariant _ h hh 2 2 ⊤ ha (convH_scale h),K_weight_invariant _ h hh 2 2 ⊤ ha (convHF_scale h)]
   -- Keep the two endpoint inequalities separately: each uses its own signed coefficient.
   have UH := (hyConvolution_candidate d 1 2 2 ⊤ hd (by norm_num) ha le_rfl le_rfl (by simp)).2
@@ -153,7 +174,10 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
   rw [signed_KFull_eq_K _ hartleyCoeff 1 (by norm_num) 2 2 ⊤ ha (convH_eq_signed 1)] at UH
   rw [signed_KFull_eq_K _ mixedCoeff 1 (by norm_num) 2 2 ⊤ ha (convHF_eq_signed 1)] at UM
   have UM' : Targets.K (@convHF d) 1 2 2 ⊤ ≤ ENNReal.ofReal (Real.sqrt 2) := by
-    simpa [Targets.reciprocal,Real.sqrt_eq_rpow] using UM
+    have H : Targets.K (@convHF d) 1 2 2 ⊤ ≤ ENNReal.ofReal (2 ^ (1 - (2:ℝ)⁻¹)) := by
+      simpa [Targets.reciprocal] using UM
+    rw [show 1 - (2:ℝ)⁻¹ = (2:ℝ)⁻¹ by norm_num] at H
+    simpa [Real.sqrt_eq_rpow,one_div] using H
   -- The L2 multiplier norm for one fixed point mass is sqrt(2), as shown
   -- in V55. The following local duality theorem relates that fixed operator
   -- to the two full pair suprema, avoiding any unproved existence of an extremizer.
@@ -164,7 +188,14 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
     let C := Targets.K B 1 2 2 ⊤
     have Hpoint (m : Lattice d) (g : FinSeq d) : seqNorm 1 2 (convH 1 (Finsupp.single m (1:ℂ)) g) ≤ C * seqNorm 1 2 g := by
       by_cases hg : g = 0
-      · subst g; simp [convH,seqNorm]
+      · subst g
+        have Z : convH 1 (Finsupp.single m (1:ℂ)) (0:Seq d) = 0 := by
+          funext n
+          rw [convH_point_left]
+          simp
+        change seqNorm 1 2 (convH 1 (Finsupp.single m (1:ℂ)) (0:Seq d)) ≤ C * seqNorm 1 2 (0:Seq d)
+        rw [Z]
+        simp [seqNorm]
       have h0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (g:Seq d)
         (fun E => hg (Finsupp.ext (congrFun E)))
       have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g).2.ne
@@ -182,12 +213,14 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
         rw [convH_point_left]
         ring
       rw [E]
-      apply (seqNorm_finset_sum_bound_candidate 1 2 (by norm_num) _ _).trans
-      simp only [seqNorm_scalar,Pi.smul_apply,smul_eq_mul]
+      refine (seqNorm_finset_sum_bound_candidate 1 2 (by norm_num) f.support
+        (fun m => f m • convH 1 (Finsupp.single m (1:ℂ)) g)).trans ?_
       calc
         _ ≤ ∑ m ∈ f.support, ‖f m‖ₑ * (C*seqNorm 1 2 g) := by
           apply Finset.sum_le_sum
           intro m hm
+          change seqNorm 1 2 (fun n => f m * convH 1 (Finsupp.single m (1:ℂ)) g n) ≤ _
+          rw [seqNorm_scalar]
           exact mul_le_mul_left' (Hpoint m g) _
         _ = _ := by
           rw [← Finset.sum_mul]

@@ -24,7 +24,8 @@ theorem scalar_exp_derivative_v62_candidate (a z : ℂ) (t : ℝ) :
       simpa [Function.comp_def] using
         Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
     simpa using H₀.mul_const a
-  convert (H.cexp.mul_const z) using 1 <;> ring
+  convert (H.cexp.mul_const z) using 1
+  ring
 
 /-- Identify the actual Fourier evaluation of the Banach-space exponential,
 without assuming equality between the two heat kernels. -/

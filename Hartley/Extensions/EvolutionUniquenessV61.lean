@@ -47,10 +47,10 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
     · intro s hs; exact (hw s hs).differentiableWithinAt
     · intro s hs
       have hU : UniqueDiffOn ℝ (Set.Ici (0:ℝ)) := by
-        first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _ | exact?
+        first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _
       have HD := (hw s hs).hasFDerivWithinAt.fderivWithin (hU s hs)
       rw [HD]
-      ext r
+      ext
       simp
     · exact ht
     · exact Set.mem_Ici.mpr (le_refl (0 : ℝ))

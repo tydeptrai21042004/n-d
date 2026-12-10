@@ -1,196 +1,359 @@
-diff --git a/Hartley/Extensions/EvolutionUniquenessV61.lean b/Hartley/Extensions/EvolutionUniquenessV61.lean
-index 07ec7aa..8c2f528 100644
---- a/Hartley/Extensions/EvolutionUniquenessV61.lean
-+++ b/Hartley/Extensions/EvolutionUniquenessV61.lean
-@@ -16,7 +16,7 @@ theorem integrating_factor_derivative_v61_candidate (A : E →L[ℝ] E)
-   have H := hasDerivAt_exp_smul_const (-A) t
-   have J := H.clm_apply hu
-   convert J using 1
--  simp [ContinuousLinearMap.mul_apply, map_neg]
-+  simp [ContinuousLinearMap.mul_apply]
- 
- /-- Inverse of the integrating factor, obtained within the bounded operator algebra. -/
- theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
-@@ -28,7 +28,6 @@ theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
-   first
-   | rw [← NormedSpace.exp_add_of_commute ℝ hc, hz, NormedSpace.exp_zero]
-   | rw [← NormedSpace.exp_add_of_commute hc, hz, NormedSpace.exp_zero]
--  | exact?
- 
- /-- Uniqueness on the closed nonnegative time axis, using derivatives
- within that axis (including the right derivative at zero). -/
-@@ -41,7 +40,7 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
-     have H := (hasDerivAt_exp_smul_const (-A) s).hasDerivWithinAt (s := Set.Ici (0:ℝ))
-     have J := H.clm_apply (hu s hs)
-     convert J using 1
--    simp [ContinuousLinearMap.mul_apply,map_neg]
-+    simp [ContinuousLinearMap.mul_apply]
-   have hw0 : w 0 = x := by simp [w,h0,NormedSpace.exp_zero]
-   have hconst : w t = w 0 := by
-     apply (convex_Ici (0:ℝ)).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ)
-@@ -50,9 +49,11 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
-       have hU : UniqueDiffOn ℝ (Set.Ici (0:ℝ)) := by
-         first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _ | exact?
-       have HD := (hw s hs).hasFDerivWithinAt.fderivWithin (hU s hs)
--      simpa using HD
-+      rw [HD]
-+      ext r
+--- a/Hartley/Extensions/AllExponentEvolutionV64.lean
++++ b/Hartley/Extensions/AllExponentEvolutionV64.lean
+@@ -36,8 +36,14 @@
+   let e : Lattice d ≃ Lattice d := {
+     toFun := fun m => m+v
+     invFun := fun m => m-v
+-    left_inv := by intro m; abel
+-    right_inv := by intro m; abel }
++    left_inv := by
++      intro m
++      change (m+v)-v = m
 +      simp
-     · exact ht
--    · exact le_rfl
-+    · exact Set.mem_Ici.mpr (le_refl (0 : ℝ))
-   have H := congrArg (fun z => NormedSpace.exp ℝ (t • A) z) (hconst.trans hw0)
-   change NormedSpace.exp ℝ (t • A) (NormedSpace.exp ℝ (t • (-A)) (u t)) = _ at H
-   rw [← ContinuousLinearMap.mul_apply, integrating_factor_inverse_v61_candidate] at H
-@@ -76,7 +77,7 @@ theorem waveBlock_unique_v61_candidate (A : E →L[ℝ] E) (c : ℝ) (f g : E)
-   · simp [hu0,hv0]
-   · intro s hs
-     rw [waveBlock_apply_v59_candidate]
--    first | exact (hu s hs).prod (hv s hs) | exact (hu s hs).prodMk (hv s hs)
-+    exact (hu s hs).prodMk (hv s hs)
-   · exact ht
- 
- /-- A continuous linear intertwiner carries a bounded-generator solution to
-@@ -103,12 +104,10 @@ theorem lattice_ae_eq_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     first
-     | exact (Measure.ae_ennreal_smul_measure_iff hw).mp H
-     | exact (Measure.ae_smul_measure_iff hw).mp H
--    | rw [Filter.EventuallyEq, ae_iff] at H ⊢
--      simpa only [Measure.smul_apply, smul_eq_mul, mul_eq_zero, hw, false_or] using H
-   funext n
-   exact (Measure.ae_count_iff.mp H') n
- 
--abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
-+noncomputable abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
- 
- theorem physicalLp_toLp_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     (p : ℝ≥0∞) (f : Seq d) (hf : SeqMem h p f) :
-@@ -127,9 +126,7 @@ theorem laplacian_add_v61_candidate {d : ℕ} (h : ℝ) (f g : Seq d) :
- theorem laplacian_smul_v61_candidate {d : ℕ} (h : ℝ) (c : ℂ) (f : Seq d) :
-     laplacian h (c • f) = c • laplacian h f := by
-   funext n
--  simp only [laplacian,Pi.smul_apply,smul_eq_mul]
--  rw [mul_left_comm c, Finset.mul_sum]
--  congr 1
-+  simp only [laplacian,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
-   apply Finset.sum_congr rfl
-   intro j hj
-   ring
-@@ -166,7 +163,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
-   rw [← ht f] at H
-   change eLpNorm (T f : Seq d) p _ ≤ _ at H
++    right_inv := by
++      intro m
++      change (m-v)+v = m
++      simp }
+   calc
+     (∑' m, k (m+v)*f (n-m)) = ∑' m, k (e m)*f (n+v-e m) := by
+       apply tsum_congr; intro m
+@@ -62,7 +68,9 @@
+     ((hshift _).add (hshift _)).add (hk.const_smul (-2:ℂ))
+   have hm (s : Finset (Fin d)) : SeqMem h 1 (∑ j ∈ s, u j) := by
+     induction s using Finset.induction_on with
+-    | empty => simp
++    | empty =>
++      rw [Finset.sum_empty]
++      exact MemLp.zero
+     | @insert j s hj ih => rw [Finset.sum_insert hj]; exact (hu j).add ih
+   have hsum (s : Finset (Fin d)) : convF h (∑ j ∈ s, u j) f =
+       ∑ j ∈ s, convF h (u j) f := by
+@@ -123,7 +131,7 @@
+     (physicalL1Sequence h x) (f : Seq d) (physicalL1Sequence_mem_candidate h hh x) (Lp.memLp f)
+   rw [← hT x,physicalL1Sequence_norm_candidate h hh] at H
    have E (g : PhysicalLpV61 d h p) : ENNReal.ofReal ‖g‖ = seqNorm h p (g : Seq d) := by
 -    first | rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm] | exact?
 +    rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm]
-   have H' : ENNReal.ofReal ‖T f‖ ≤ ENNReal.ofReal (4*(d:ℝ)/h^2 * ‖f‖) := by
-     rw [E (T f),ENNReal.ofReal_mul (by positivity), E f]
-     exact H
-@@ -175,6 +172,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
- theorem physicalLaplacian_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
-     (physicalLaplacianV61 h hh p f : Seq d) = laplacian h (f : Seq d) := by
+   change ‖T x‖ ≤ ‖f‖*‖x‖
+   apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
+   rw [E (T x),mul_comm ‖f‖,ENNReal.ofReal_mul (norm_nonneg _),E f]
+@@ -132,13 +140,15 @@
+ theorem kernelAction_apply_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
+     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) (x : FourierL1Carrier d) :
+     (kernelActionV64 h hh p f x : Seq d) = convF h (physicalL1Sequence h x) (f : Seq d) := by
 -  exact physicalLp_toLp_apply_v61_candidate h hh p _ _
 +  exact physicalLp_toLp_apply_v61_candidate h hh p _
-+    (laplacian_lp_mem_candidate h hh p Fact.out (f : Seq d) (Lp.memLp f))
++    (convF_mem_lp_v64_candidate h hh p Fact.out _ _
++      (physicalL1Sequence_mem_candidate h hh x) (Lp.memLp f))
  
- end Hartley
-diff --git a/Hartley/Extensions/SpectralConjugacy.lean b/Hartley/Extensions/SpectralConjugacy.lean
-index cc63b37..e4e9f8f 100644
---- a/Hartley/Extensions/SpectralConjugacy.lean
-+++ b/Hartley/Extensions/SpectralConjugacy.lean
-@@ -28,7 +28,11 @@ theorem hilbertTransport54_norm {d : ℕ} (h : ℝ) (hh : 0 < h)
-     intro x
-     have E := congrArg norm (hilbertTransport54_apply h hh B x)
-     change ‖U (T x)‖ = ‖B (U x)‖ at E
--    simpa only [U.norm_map,E] using B.le_opNorm (U x)
-+    rw [U.norm_map] at E
+ theorem kernelAction_unit_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
+     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
+     kernelActionV64 h hh p f (physicalL1Unit h hh) = f := by
+   apply Lp.ext
+-  rw [kernelAction_apply_v64_candidate,physicalL1Unit,physicalL1_left_candidate,convF_delta_left h hh] <;> rfl
++  rw [kernelAction_apply_v64_candidate,physicalL1Unit,physicalL1_left_candidate,convF_delta_left h hh]
+ 
+ theorem kernelAction_intertwine_v64_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (p : ℝ≥0∞)
+     [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) (x : FourierL1Carrier d) :
+@@ -154,7 +164,7 @@
+ all physical lp spaces, even at infinity. -/
+ theorem heatSolution_orbit_lp_v64_candidate {d : ℕ} (h κ t : ℝ) (hh : 0 < h) (hκ : 0 < κ)
+     (ht : 0 ≤ t) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
+-    (boundedOrbitV59 ((physicalLaplacianV61 h hh p).restrictScalars ℝ) f (κ*t) : Seq d) =
++    ((boundedOrbitV59 ((physicalLaplacianV61 h hh p).restrictScalars ℝ) f (κ*t) : PhysicalLpV61 d h p) : Seq d) =
+       heatSolution h κ (f : Seq d) t := by
+   let A := (convolutionGeneratorV59 (d:=d) h hh).restrictScalars ℝ
+   let B := (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
+@@ -164,9 +174,10 @@
+   change kernelActionV64 h hh p f (boundedOrbitV59 A (physicalL1Unit h hh) (κ*t)) =
+     boundedOrbitV59 B (kernelActionV64 h hh p f (physicalL1Unit h hh)) (κ*t) at H
+   rw [kernelAction_unit_v64_candidate] at H
+-  change (boundedOrbitV59 B f (κ*t) : Seq d) = _
++  change ((boundedOrbitV59 B f (κ*t) : PhysicalLpV61 d h p) : Seq d) = _
++  change ((boundedOrbitV59 B f (κ*t) : PhysicalLpV61 d h p) : Seq d) =
++    convF h (heatKernel h (κ*t)) (f : Seq d)
+   rw [← H,kernelAction_apply_v64_candidate,heatKernel_orbit_v62_candidate h (κ*t) hh (mul_nonneg hκ.le ht)]
+-  rfl
+ 
+ /-- All-p evolution candidate; global differentiable extension and uniqueness
+ against globally differentiable extensions of the nonnegative-time solution. -/
+@@ -182,9 +193,13 @@
+   let B := (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
+   let u := fun t : ℝ => boundedOrbitV59 B f (κ*t)
+   have hD (t : ℝ) : HasDerivAt u (κ • physicalLaplacianV61 h hh p (u t)) t := by
+-    have H := (boundedOrbit_derivative_v59_candidate B f (κ*t)).comp t ((hasDerivAt_id t).const_mul κ)
++    have H₀ : HasDerivAt (fun s : ℝ => κ*s) κ t := by
++      simpa using (hasDerivAt_id t).const_mul κ
++    have H := (boundedOrbit_derivative_v59_candidate B f (κ*t)).scomp t H₀
+     simpa [u,B,Function.comp_def] using H
+-  have h0 : u 0 = f := by simp [u,boundedOrbit_zero_v59_candidate]
++  have h0 : u 0 = f := by
++    change boundedOrbitV59 B f (κ*0) = f
++    rw [mul_zero,boundedOrbit_zero_v59_candidate]
+   refine ⟨u,h0,?_,hD,?_,?_⟩
+   · intro t ht; exact heatSolution_orbit_lp_v64_candidate h κ t hh hκ ht p f
+   · exact continuous_const.smul ((physicalLaplacianV61 h hh p).continuous.comp
+@@ -227,7 +242,7 @@
+   · intro t ht; exact (hD t).hasDerivWithinAt
+   · intro v hv hV t ht
+     have hv0 : v 0 = x := by
+-      apply Lp.ext; rw [hv,hx] <;> rfl
++      apply Lp.ext; rw [hv,hx]
+     let A := κ • (physicalLaplacianV61 (d:=d) h hh p).restrictScalars ℝ
+     exact (boundedOrbit_unique_halfline_v64_candidate A x v hv0 hV t ht).trans
+       (boundedOrbit_unique_halfline_v64_candidate A x u h0
+--- a/Hartley/Extensions/LaplacianTaylorV69.lean
++++ b/Hartley/Extensions/LaplacianTaylorV69.lean
+@@ -34,31 +34,31 @@
+   have H4 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + (1:ℝ) * Real.sin x)
+     · intro x
+-      convert (((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> ring
++      convert (((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H5
+   have H3 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x)
+     · intro x
+-      convert (((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> ring
++      convert (((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H4
+   have H2 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x)
+     · intro x
+-      convert ((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> ring
++      convert ((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H3
+   have H1 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x) (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x)
+     · intro x
+-      convert ((((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> ring
++      convert ((((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H2
+   have H0 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (-1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (-1:ℝ) * Real.cos x) (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x)
+     · intro x
+-      convert (((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> ring
++      convert (((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H1
+   exact H0
+@@ -77,31 +77,31 @@
+   have H4 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + (-1:ℝ) * Real.sin x)
+     · intro x
+-      convert (((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> ring
++      convert (((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H5
+   have H3 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x) (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x)
+     · intro x
+-      convert (((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> ring
++      convert (((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H4
+   have H2 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x) (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x)
+     · intro x
+-      convert ((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> ring
++      convert ((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H3
+   have H1 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x)
+     · intro x
+-      convert ((((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((-1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> ring
++      convert ((((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((-1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H2
+   have H0 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((-1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (1:ℝ) * Real.cos x) := by
+     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((-1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x)
+     · intro x
+-      convert (((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((-1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> ring
++      convert (((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((-1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+     · norm_num
+     · exact H1
+   exact H0
+--- a/Hartley/Extensions/SharpDualityV56.lean
++++ b/Hartley/Extensions/SharpDualityV56.lean
+@@ -14,7 +14,7 @@
+   -- Expand only the outer convolution, leaving the point operators intact.
+   change ((1:ℂ)^d)/2 * (∑' x, f x * (g (m-x)+g (x-m)+g (m+x)-g (-m-x))) = _
+   rw [tsum_eq_sum (s:=f.support) (fun x hx => by simp [Finsupp.notMem_support_iff.mp hx])]
+-  simp only [Complex.ofReal_one,one_pow,Finset.mul_sum]
++  simp only [one_pow,Finset.mul_sum]
+   apply Finset.sum_congr rfl
+   intro x hx
+   rw [convH_point_left,show x+m=m+x by abel,show -x-m = -m-x by abel]
+@@ -36,7 +36,7 @@
+   · rfl
+   · symm
+     rw [convH_supported_pair 1 {m} g.support _ _
+-      (fun x hx => by simp [Finsupp.single_apply,show x ≠ m by simpa using hx])
++      (fun x hx => by simp [show x ≠ m by simpa using hx])
+       (fun x hx => Finsupp.notMem_support_iff.mp hx) z]
+     rw [signedPair_supported _ _ _ _ _ _ hz, mul_zero]
+ 
+@@ -81,7 +81,8 @@
+     rw [conjugateFinV56_apply,← pointOutputV56_apply m g,mul_comm,Complex.mul_conj,← Complex.sq_norm]
+   rw [E,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
+   rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.notMem_support_iff.mp hn)]
+-  simp only [ENNReal.toReal_ofNat,one_div,← Real.sqrt_eq_rpow,Real.rpow_natCast]
++  simp only [ENNReal.toReal_ofNat,one_div]
++  rw [show (2:ℝ)⁻¹ = (1:ℝ)/2 by norm_num,← Real.sqrt_eq_rpow]
+   rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _),Real.mul_self_sqrt (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
+ 
+ /-- The same norming vector bounds both optimal infinity-output constants.
+@@ -119,14 +120,20 @@
+     rw [hvE,phi_seqNorm_two 1 (by norm_num),hfN]
+   have hfg : convH 1 f g = convHF 1 v g := by
+     rw [hvE]
+-    exact joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) f g
++    exact joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by
++      norm_num [Targets.YoungAdmissible]
++      calc
++        (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
++        _ = 1 := by
++          rw [← div_eq_mul_inv]
++          exact ENNReal.div_self (by norm_num) (by simp)) f g
+       (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) f) (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g)
+   have hUn : (u : Seq d) ≠ 0 := fun H => hu (Finsupp.ext (congrFun H))
+   have h0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (u:Seq d) hUn
+   have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) u).2.ne
+   have hval : seqNorm 1 2 u * seqNorm 1 2 u ≤ seqNorm 1 ⊤ (convH 1 f g) := by
+     rw [← point_norming_identity_v56_candidate m g,lattice_norm_top 1 (by norm_num),ofReal_norm_eq_enorm]
+-    exact le_iSup _ m
++    exact le_iSup (fun n : Lattice d => ‖convH 1 f g n‖ₑ) m
+   have J := K_ge_pair (@convH d) 1 2 2 ⊤ f g hf hg
+   have L := K_ge_pair (@convHF d) 1 2 2 ⊤ v g hv hg
+   rw [hfN] at J
+@@ -134,18 +141,32 @@
+   have cancel : (seqNorm 1 2 u * seqNorm 1 2 u) / (seqNorm 1 2 u * seqNorm 1 2 g) = seqNorm 1 2 u / seqNorm 1 2 g := by
+     rw [mul_comm (seqNorm 1 2 u) (seqNorm 1 2 g)]
+     first | exact ENNReal.mul_div_mul_right _ _ h0 ht | exact?
++  have hg0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (g : Seq d)
++    (fun E => hg (Finsupp.ext (congrFun E)))
++  have hgT := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g).2
++  have hden0 : seqNorm 1 2 u * seqNorm 1 2 g ≠ 0 := mul_ne_zero h0 hg0
++  have hdenT : seqNorm 1 2 u * seqNorm 1 2 g ≠ ⊤ :=
++    (ENNReal.mul_lt_top (lt_top_iff_ne_top.mpr ht) hgT).ne
+   constructor
+   · rw [← cancel]
+-    exact (div_le_div_right' hval _).trans J
++    exact (ENNReal.div_le_iff hden0 hdenT).mpr
++      (hval.trans ((ENNReal.div_le_iff hden0 hdenT).mp J))
+   · rw [← cancel]
+-    exact (div_le_div_right' hval _).trans L
++    exact (ENNReal.div_le_iff hden0 hdenT).mpr
++      (hval.trans ((ENNReal.div_le_iff hden0 hdenT).mp L))
+ 
+ /-- All eleven exact endpoint constants, assembled without an extra sharpness
+ assumption. Equality classifications are separate manuscript clauses. -/
+ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh : 0 < h) :
+     Targets.K (@convH d) h 2 2 ⊤ = ENNReal.ofReal (Real.sqrt 2) ∧
+     Targets.K (@convHF d) h 2 2 ⊤ = ENNReal.ofReal (Real.sqrt 2) := by
+-  have ha : Targets.YoungAdmissible 2 2 ⊤ := by norm_num [Targets.YoungAdmissible]
++  have ha : Targets.YoungAdmissible 2 2 ⊤ := by
++    norm_num [Targets.YoungAdmissible]
 +    calc
-+      ‖T x‖ = ‖B (U x)‖ := E
-+      _ ≤ ‖B‖ * ‖U x‖ := B.le_opNorm (U x)
-+      _ = ‖B‖ * ‖x‖ := by rw [U.norm_map]
-   · apply B.opNorm_le_bound (norm_nonneg _)
-     intro G
-     have E := congrArg norm (hilbertTransport54_apply h hh B (U.symm G))
-@@ -152,8 +156,12 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-       Lp.coeFn_smul z (S (U x)),physicalMultiplier53_ae h A (joint_continuous h hh K hK).measurable M hM hb (S (U x)),
-       physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x),physical_ae_box_v41_candidate d h] with y h1 h2 h3 h4 hy
-     change ((B (S (U x)) - z • S (U x)) : PhysicalL2 d h) y = (U x) y
--    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3,h4]
--    simp only [Pi.smul_apply,smul_eq_mul,C]
-+    change (B (S (U x))) y = A y * (S (U x)) y at h3
-+    change (S (U x)) y = C y * (U x) y at h4
-+    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3]
-+    simp only [Pi.smul_apply,smul_eq_mul]
-+    rw [h4]
-+    dsimp only [C]
-     rw [← sub_mul,← mul_assoc,mul_inv_cancel₀ (hinv y hy),one_mul]
-   · apply ContinuousLinearMap.ext
-     intro x
-@@ -173,6 +181,8 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     rw [hR]
-     exact physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x)
++      (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
++      _ = 1 := by
++        rw [← div_eq_mul_inv]
++        exact ENNReal.div_self (by norm_num) (by simp)
+   rw [K_weight_invariant _ h hh 2 2 ⊤ ha (convH_scale h),K_weight_invariant _ h hh 2 2 ⊤ ha (convHF_scale h)]
+   -- Keep the two endpoint inequalities separately: each uses its own signed coefficient.
+   have UH := (hyConvolution_candidate d 1 2 2 ⊤ hd (by norm_num) ha le_rfl le_rfl (by simp)).2
+@@ -153,7 +174,10 @@
+   rw [signed_KFull_eq_K _ hartleyCoeff 1 (by norm_num) 2 2 ⊤ ha (convH_eq_signed 1)] at UH
+   rw [signed_KFull_eq_K _ mixedCoeff 1 (by norm_num) 2 2 ⊤ ha (convHF_eq_signed 1)] at UM
+   have UM' : Targets.K (@convHF d) 1 2 2 ⊤ ≤ ENNReal.ofReal (Real.sqrt 2) := by
+-    simpa [Targets.reciprocal,Real.sqrt_eq_rpow] using UM
++    have H : Targets.K (@convHF d) 1 2 2 ⊤ ≤ ENNReal.ofReal (2 ^ (1 - (2:ℝ)⁻¹)) := by
++      simpa [Targets.reciprocal] using UM
++    rw [show 1 - (2:ℝ)⁻¹ = (2:ℝ)⁻¹ by norm_num] at H
++    simpa [Real.sqrt_eq_rpow,one_div] using H
+   -- The L2 multiplier norm for one fixed point mass is sqrt(2), as shown
+   -- in V55. The following local duality theorem relates that fixed operator
+   -- to the two full pair suprema, avoiding any unproved existence of an extremizer.
+@@ -164,7 +188,14 @@
+     let C := Targets.K B 1 2 2 ⊤
+     have Hpoint (m : Lattice d) (g : FinSeq d) : seqNorm 1 2 (convH 1 (Finsupp.single m (1:ℂ)) g) ≤ C * seqNorm 1 2 g := by
+       by_cases hg : g = 0
+-      · subst g; simp [convH,seqNorm]
++      · subst g
++        have Z : convH 1 (Finsupp.single m (1:ℂ)) (0:Seq d) = 0 := by
++          funext n
++          rw [convH_point_left]
++          simp
++        change seqNorm 1 2 (convH 1 (Finsupp.single m (1:ℂ)) (0:Seq d)) ≤ C * seqNorm 1 2 (0:Seq d)
++        rw [Z]
++        simp [seqNorm]
+       have h0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (g:Seq d)
+         (fun E => hg (Finsupp.ext (congrFun E)))
+       have ht := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g).2.ne
+@@ -182,12 +213,14 @@
+         rw [convH_point_left]
+         ring
+       rw [E]
+-      apply (seqNorm_finset_sum_bound_candidate 1 2 (by norm_num) _ _).trans
+-      simp only [seqNorm_scalar,Pi.smul_apply,smul_eq_mul]
++      refine (seqNorm_finset_sum_bound_candidate 1 2 (by norm_num) f.support
++        (fun m => f m • convH 1 (Finsupp.single m (1:ℂ)) g)).trans ?_
+       calc
+         _ ≤ ∑ m ∈ f.support, ‖f m‖ₑ * (C*seqNorm 1 2 g) := by
+           apply Finset.sum_le_sum
+           intro m hm
++          change seqNorm 1 2 (fun n => f m * convH 1 (Finsupp.single m (1:ℂ)) g n) ≤ _
++          rw [seqNorm_scalar]
+           exact mul_le_mul_left' (Hpoint m g) _
+         _ = _ := by
+           rw [← Finset.sum_mul]
+--- a/Hartley/Extensions/KernelEvolutionV62.lean
++++ b/Hartley/Extensions/KernelEvolutionV62.lean
+@@ -24,7 +24,8 @@
+       simpa [Function.comp_def] using
+         Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
+     simpa using H₀.mul_const a
+-  convert (H.cexp.mul_const z) using 1 <;> ring
++  convert (H.cexp.mul_const z) using 1
++  ring
  
-+set_option maxHeartbeats 1500000 in
-+set_option synthInstance.maxHeartbeats 200000 in
- /-- Spectral inclusion at every symbol value follows from approximate
-  eigenvectors and the norm bound for any hypothetical bounded inverse. -/
- theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-@@ -201,13 +211,18 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     obtain ⟨v,hv⟩ := hu
-     let R : CoefficientL2 d →L[ℂ] CoefficientL2 d := ↑(v⁻¹)
-     let ε := (2*(‖R‖+1))⁻¹
--    have hε : 0 < ε := by dsimp [ε]; positivity
-+    have hRn : 0 ≤ ‖R‖ := norm_nonneg R
-+    have hp : 0 < 2 * (‖R‖ + 1) := by linarith
-+    have hε : 0 < ε := inv_pos.mpr hp
-     obtain ⟨G,hG,herr⟩ := physical_approx_eigen_v53_candidate h hh A (joint_continuous h hh K hK) M hM hb y hy ε hε
-     let x := U.symm G
-     have hx : x ≠ 0 := by intro E; apply hG; simpa [x] using congrArg U E
-     have hres : ‖T x-A y • x‖ ≤ ε*‖x‖ := by
--      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hilbertTransport54_apply]
--      simpa [x,U.apply_symm_apply] using herr
-+      have hTx : U (T x) = B (U x) := hilbertTransport54_apply h hh B x
-+      have hxU : U x = G := U.apply_symm_apply G
-+      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hTx,hxU]
-+      rw [← U.norm_map x,hxU]
-+      exact herr
-     have hL : R*((algebraMap ℂ (CoefficientL2 d →L[ℂ] CoefficientL2 d)) (A y)-T) = 1 := by
-       rw [← hv]; simp [R]
-     have hI : R (A y • x-T x) = x := by
-@@ -221,15 +236,17 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-           apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-           rw [norm_sub_rev]
-           exact hres
-+    have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
-     have J : 1 ≤ ‖R‖*ε := by
-       have Hle : (1 : ℝ)*‖x‖ ≤ (‖R‖*ε)*‖x‖ := by
--        simpa [mul_assoc] using hnorm
--      by_contra! Hlt
--      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt (norm_pos_iff.mpr hx))
--    dsimp [ε] at J
--    have hp : 0 < 2*(‖R‖+1) := by positivity
-+        rw [one_mul,mul_assoc]
-+        exact hnorm
-+      by_contra H
-+      have Hlt : ‖R‖*ε < 1 := lt_of_not_ge H
-+      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt hxpos)
-+    change 1 ≤ ‖R‖ * (2*(‖R‖+1))⁻¹ at J
-     rw [← div_eq_mul_inv,le_div_iff₀ hp] at J
--    linarith [norm_nonneg R]
-+    linarith
- 
- /-- Actual physical sequences are recovered after weighted coefficient transport. -/
- theorem unweighted_weighted_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-diff --git a/Hartley/Extensions/SpectralLocalization.lean b/Hartley/Extensions/SpectralLocalization.lean
-index 7ffdd5b..be8c1aa 100644
---- a/Hartley/Extensions/SpectralLocalization.lean
-+++ b/Hartley/Extensions/SpectralLocalization.lean
-@@ -224,7 +224,7 @@ theorem physicalMultiplier53_lower {d : ℕ} (h : ℝ) (hh : 0 < h)
-   have H1 : ‖A y‖*‖G‖ ≤ ‖T G‖+‖T G-A y • G‖ := by
-     rw [← norm_smul]
-     calc
--      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1 <;> abel
-+      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1; abel
-       _ ≤ _ := norm_sub_le _ _
-   have H2 := T.le_opNorm G
-   have H3 : ‖A y‖*‖G‖ ≤ (‖T‖+ε)*‖G‖ := by
+ /-- Identify the actual Fourier evaluation of the Banach-space exponential,
+ without assuming equality between the two heat kernels. -/
+--- a/Hartley/Extensions/SharpLocalization.lean
++++ b/Hartley/Extensions/SharpLocalization.lean
+@@ -81,7 +81,9 @@
+     rw [← hA]
+     exact ENNReal.ofReal_le_ofReal (physicalMultiplier53_lower 1 (by norm_num) A ha _ (Real.sqrt_nonneg _) hb y₀ hy)
+   have h12 : Targets.YoungAdmissible 1 2 2 := by norm_num [Targets.YoungAdmissible]
+-  have h21 : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
++  have h21 : Targets.YoungAdmissible 2 1 2 := by
++    norm_num [Targets.YoungAdmissible]
++    exact add_comm _ _
+   have hu12 := (hyConvolution_candidate d 1 1 2 2 hd (by norm_num) h12 (by norm_num) le_rfl le_rfl).2
+   have hu21 := hyConvolution_candidate d 1 2 1 2 hd (by norm_num) h21 le_rfl (by norm_num) le_rfl
+   have huM : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (Real.sqrt 2) := by
+--- a/Hartley/Extensions/HeatCompleteV66.lean
++++ b/Hartley/Extensions/HeatCompleteV66.lean
+@@ -10,7 +10,7 @@
+     (f : Seq d) (hf : SeqMem h 2 f) :
+     letI : Fact ((1:ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
+     let x : PhysicalLpV61 d h 2 := hf.toLp f
+-    (boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : Seq d) =
++    ((boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : PhysicalLpV61 d h 2) : Seq d) =
+       convF h f (heatKernel h t) ∧
+     seqNorm h 2 (convF h f (heatKernel h t)) ≤ seqNorm h 2 f := by
+   dsimp only
+@@ -38,7 +38,7 @@
+     (∀ t ≥ 0, ∀ (f : Seq d) (hf : SeqMem h 2 f),
+       letI : Fact ((1:ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
+       let x : PhysicalLpV61 d h 2 := hf.toLp f
+-      (boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : Seq d) =
++      ((boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : PhysicalLpV61 d h 2) : Seq d) =
+         convF h f (heatKernel h t) ∧
+       seqNorm h 2 (convF h f (heatKernel h t)) ≤ seqNorm h 2 f) := by
+   refine ⟨by simp [heatKernel],?_,?_,?_⟩

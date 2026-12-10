@@ -10,7 +10,7 @@ theorem heatKernel_L2_exponential_v66_candidate {d : ℕ} (h t : ℝ) (hh : 0 < 
     (f : Seq d) (hf : SeqMem h 2 f) :
     letI : Fact ((1:ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
     let x : PhysicalLpV61 d h 2 := hf.toLp f
-    (boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : Seq d) =
+    ((boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : PhysicalLpV61 d h 2) : Seq d) =
       convF h f (heatKernel h t) ∧
     seqNorm h 2 (convF h f (heatKernel h t)) ≤ seqNorm h 2 f := by
   dsimp only
@@ -38,7 +38,7 @@ theorem heatKernelAll_v66_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h
     (∀ t ≥ 0, ∀ (f : Seq d) (hf : SeqMem h 2 f),
       letI : Fact ((1:ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
       let x : PhysicalLpV61 d h 2 := hf.toLp f
-      (boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : Seq d) =
+      ((boundedOrbitV59 ((physicalLaplacianV61 h hh 2).restrictScalars ℝ) x t : PhysicalLpV61 d h 2) : Seq d) =
         convF h f (heatKernel h t) ∧
       seqNorm h 2 (convF h f (heatKernel h t)) ≤ seqNorm h 2 f) := by
   refine ⟨by simp [heatKernel],?_,?_,?_⟩

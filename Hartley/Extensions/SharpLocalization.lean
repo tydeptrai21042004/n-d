@@ -81,7 +81,9 @@ theorem sharp_l2_output_v55_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh : 0 <
     rw [← hA]
     exact ENNReal.ofReal_le_ofReal (physicalMultiplier53_lower 1 (by norm_num) A ha _ (Real.sqrt_nonneg _) hb y₀ hy)
   have h12 : Targets.YoungAdmissible 1 2 2 := by norm_num [Targets.YoungAdmissible]
-  have h21 : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
+  have h21 : Targets.YoungAdmissible 2 1 2 := by
+    norm_num [Targets.YoungAdmissible]
+    exact add_comm _ _
   have hu12 := (hyConvolution_candidate d 1 1 2 2 hd (by norm_num) h12 (by norm_num) le_rfl le_rfl).2
   have hu21 := hyConvolution_candidate d 1 2 1 2 hd (by norm_num) h21 le_rfl (by norm_num) le_rfl
   have huM : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (Real.sqrt 2) := by
