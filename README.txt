@@ -1,17 +1,25 @@
-Hartley repair for e910bf60a4c8e1358be9c5c5cc90a454149164eb
-Apply all ZIP contents at repository root, preserving paths.
-Only 4 Lean source files changed. All theorem statements preserved.
-The guarded edits for these four files now target the e910bf6 source revision;
-other historical repair entries are retained. Do not reapply older bundles.
-The checksum script retains its existing filename for compatibility.
-Run in existing Colab:
+Hartley repair for bf92bee3a7b1c7f84d7ef1cf83ee2496d7c6ffbf
+Upload all seven files preserving their paths, replacing existing copies.
+Only 3 Lean modules changed; all theorem statements are retained.
+BesselPhysicalV66: indicator/subtype sum with direct equality; normalization
+with real inverse-power identity before casting; remove redundant sequencing.
+SharpDualityV56: explicitly convert real exponent 2 to natural exponent 2
+before applying the square-root identity.
+WaveOrbitV65: remove five unnecessary sequence focuses and redundant push_cast.
+The baseline is reconstructed from original and previous repair bundles,
+including LaplacianSpectralV57 recovered from its previous full-source guard.
+Baseline source count 25181 matches log; updated count 25200.
+Guarded repairs target bf92bee sources for the three changed modules.
+The checksum script retains its filename and checks 11 files.
+In the existing Colab checkout, use:
   git pull --ff-only origin main
   python3 scripts/check_repair_5e7a969.py
   export PATH="$HOME/.elan/bin:$PATH"
+  lake build +Hartley.Extensions.BesselPhysicalV66 +Hartley.Extensions.SharpDualityV56 +Hartley.Extensions.WaveOrbitV65
   RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
-Do not delete .lake. Checksum preflight must pass for all 11 files.
-Validation: baseline source count 25170; new count 25181.
-Static integration 172/172; audit 1368 declarations; coverage 34 items.
-V46/47 3075, V66 2532, V70 6032, V75 6396 numerical checks passed.
-Patch applied to baseline and guarded edits tested twice; stale checksum rejected.
-Lean and Lake were unavailable locally: new proof compilation not certified.
+Do not delete .lake. No new proof placeholders or linter suppression.
+Static integration 172/172; coverage 34 items; audit 1368 theorem candidates.
+V66 2532/2532, V46/47 3075/3075, V75 6396/6396 numerical tests passed.
+Guarded application tested on baseline and on patched source; patch dry-run
+and real application passed; checksum rejects stale sources.
+Lean/Lake unavailable locally; no new kernel compilation is claimed.

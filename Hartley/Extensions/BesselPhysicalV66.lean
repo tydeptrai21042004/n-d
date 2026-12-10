@@ -15,10 +15,19 @@ theorem exponential_diagonal_v66_candidate (z w : ℂ) (k : ℕ) :
   let F : ℕ × ℕ → ℂ := fun p => (z^p.1/(Nat.factorial p.1:ℂ))*(w^p.2/(Nat.factorial p.2:ℂ))
   calc
     _ = ∑' p : {p : ℕ × ℕ // p.1=p.2+k}, F p.val := by
-      rw [tsum_subtype ({p : ℕ × ℕ | p.1 = p.2+k} : Set (ℕ × ℕ)) F]
-      apply tsum_congr; intro p
-      have E : (p.1:ℤ)-(p.2:ℤ)=(k:ℤ) ↔ p.1=p.2+k := by omega
-      simp [Set.indicator,F,E]
+      let S : Set (ℕ × ℕ) := {p | p.1 = p.2+k}
+      calc
+        _ = ∑' p : ℕ × ℕ, S.indicator F p := by
+          apply tsum_congr
+          intro p
+          have E : (p.1:ℤ)-(p.2:ℤ)=(k:ℤ) ↔ p ∈ S := by
+            change (p.1:ℤ)-(p.2:ℤ)=(k:ℤ) ↔ p.1=p.2+k
+            omega
+          change (if (p.1:ℤ)-(p.2:ℤ)=(k:ℤ) then F p else 0) = S.indicator F p
+          by_cases hp : p ∈ S
+          · rw [if_pos (E.mpr hp), Set.indicator_of_mem hp]
+          · rw [if_neg (fun H => hp (E.mp H)), Set.indicator_of_notMem hp]
+        _ = _ := (tsum_subtype S F).symm
     _ = _ := ((besselDiagonalV58 k).tsum_eq (fun p => F p.val)).symm
 
 /-- Negative integer Fourier order swaps the two exponential arguments. -/
@@ -60,7 +69,7 @@ theorem besselI_cosine_v66_candidate (x : ℝ) (k : ℤ) :
   congr 1
   have E : fourierKernel (y 0)+fourierKernel (-y 0) = (2*Real.cos (y 0):ℝ) := by
     apply Complex.ext <;> simp [fourierKernel,Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im,
-      Real.cos_neg,Real.sin_neg,Complex.cos_ofReal_re] <;> ring
+      Real.cos_neg,Real.sin_neg,Complex.cos_ofReal_re]; ring
   rw [← mul_add,E]
   push_cast; ring
 
@@ -98,9 +107,12 @@ theorem freq_complex_product_v66_candidate {d : ℕ} (g : Fin d → ℝ → ℂ)
   simp only [ENNReal.toReal_ofReal (by positivity : 0 ≤ ((2*Real.pi)^d)⁻¹),
     ENNReal.toReal_ofReal (by positivity : 0 ≤ (2*Real.pi)⁻¹),Complex.real_smul]
   rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
-  push_cast
-  simp only [rawCircle,one_div]
-  ring
+  let J : ℂ := ∏ j : Fin d, ∫ t, g j t ∂rawCircle
+  change ((((2*Real.pi)^d)⁻¹:ℝ):ℂ) * J =
+    (((2*Real.pi)⁻¹:ℝ):ℂ)^d * J
+  have Hnorm : ((2*Real.pi)^d)⁻¹ = ((2*Real.pi)⁻¹)^d := by
+    rw [inv_pow]
+  rw [Hnorm, Complex.ofReal_pow]
 
 /-- One normalized circle coefficient, including the exp(-s) factor. -/
 theorem heat_circle_coefficient_v66_candidate (x : ℝ) (k : ℤ) :

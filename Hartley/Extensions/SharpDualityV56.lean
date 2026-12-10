@@ -84,7 +84,10 @@ theorem point_norming_identity_v56_candidate {d : ℕ} (m : Lattice d) (g : FinS
   simp only [ENNReal.toReal_ofNat,one_div]
   rw [show (2:ℝ)⁻¹ = (1:ℝ)/2 by norm_num,← Real.sqrt_eq_rpow]
   rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
-  have hs : 0 ≤ ∑ x ∈ u.support, ‖u x‖^2 :=
+  have hp (x : Lattice d) : ‖u x‖ ^ (2:ℝ) = ‖u x‖ ^ (2:ℕ) :=
+    Real.rpow_natCast ‖u x‖ 2
+  simp_rw [hp]
+  have hs : 0 ≤ ∑ x ∈ u.support, ‖u x‖ ^ (2:ℕ) :=
     Finset.sum_nonneg (fun x _ => sq_nonneg _)
   exact congrArg ENNReal.ofReal (Real.mul_self_sqrt hs).symm
 

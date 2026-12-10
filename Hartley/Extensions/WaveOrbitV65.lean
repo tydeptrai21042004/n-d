@@ -67,11 +67,15 @@ theorem waveOrbit_fourier_v65_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc
   have hv0 : v 0 = b := by simp [v,(wave_symbol_initial_candidate h c y).1,(wave_symbol_initial_candidate h c y).2]
   have hw (s : ℝ) : HasDerivAt w (v s) s := by
     obtain ⟨D,E⟩ := waveSymbol_derivatives_v65_candidate h c s hc y
-    convert (D.mul_const a).add (E.mul_const b) using 1 <;> simp [v,Complex.real_smul] <;> ring
+    convert (D.mul_const a).add (E.mul_const b) using 1
+    simp [v,Complex.real_smul]
+    ring
   have hv (s : ℝ) : HasDerivAt v (c^2 • B (w s)) s := by
     obtain ⟨D,E⟩ := waveSymbol_derivatives_v65_candidate h c s hc y
     have J := ((E.mul_const a).const_smul (-(c^2*omega h y))).add (D.mul_const b)
-    convert J using 1 <;> simp [w,B,Complex.real_smul] <;> push_cast <;> ring
+    convert J using 1
+    simp [w,B,Complex.real_smul]
+    ring
   have K := waveBlock_unique_v61_candidate B c a b w v hw0 hv0 (fun s _ => hw s) (fun s _ => hv s) t ht
   have H1 := congrArg Prod.fst H
   have K1 := congrArg Prod.fst K
