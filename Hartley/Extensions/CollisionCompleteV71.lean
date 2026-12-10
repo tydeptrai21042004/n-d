@@ -47,6 +47,7 @@ theorem doubled_locations_v71_candidate {d : ℕ} (m : Lattice d) (hm : m ≠ 0)
   · intro H; apply hm; funext k; have E := congrFun H k
     simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
 
+set_option maxHeartbeats 1500000 in
 /-- Explicit three-atom formula for the equal-point Hartley case. -/
 theorem hartley_equal_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (m : Lattice d) (hm : m ≠ 0) :
@@ -56,13 +57,24 @@ theorem hartley_equal_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   let x : Fin 3 → Lattice d := ![m+m,0,-m-m]
   let c : Fin 3 → ℂ := ![1/2,1,-1/2]
   have hx : Function.Injective x := by
-    intro i j H; fin_cases i <;> fin_cases j <;> simp_all [x]
+    intro i j H
+    fin_cases i <;> fin_cases j <;> try rfl
+    all_goals
+      exfalso
+      first
+      | exact hp H
+      | exact hp H.symm
+      | exact hn H
+      | exact hn H.symm
+      | exact hd H
+      | exact hd H.symm
   have E : convH h (delta h m) (delta h m) = fun n => ∑ i, c i * delta h (x i) n := by
     rw [hartley_equal_collision_v62_candidate h hh]
     funext n; simp [x,c,Fin.sum_univ_succ]; ring
   rw [E,indexed_atom_norm_v71_candidate h hh x hx c]
   norm_num [c,Fin.sum_univ_succ,norm_div]
 
+set_option maxHeartbeats 1500000 in
 /-- Generic four-distinct-atom case for both products. -/
 theorem generic_collision_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (m j : Lattice d) (hm : m ≠ 0) (hj : j ≠ 0) (he : m ≠ j) (ho : m ≠ -j) :
@@ -72,7 +84,23 @@ theorem generic_collision_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   obtain ⟨h01,h02,h03,h12,h13,h23⟩ := collision_locations_v70_candidate m j hm hj he ho
   let x : Fin 4 → Lattice d := ![m+j,m-j,j-m,-m-j]
   have hx : Function.Injective x := by
-    intro i k H; fin_cases i <;> fin_cases k <;> simp_all [x]
+    intro i k H
+    fin_cases i <;> fin_cases k <;> try rfl
+    all_goals
+      exfalso
+      first
+      | exact h01 H
+      | exact h01 H.symm
+      | exact h02 H
+      | exact h02 H.symm
+      | exact h03 H
+      | exact h03 H.symm
+      | exact h12 H
+      | exact h12 H.symm
+      | exact h13 H
+      | exact h13 H.symm
+      | exact h23 H
+      | exact h23 H.symm
   let c : Fin 4 → ℂ := ![1/2,1/2,1/2,-1/2]
   let b : Fin 4 → ℂ := ![1/2,-Complex.I/2,1/2,Complex.I/2]
   have E : convH h (delta h m) (delta h j) = fun n => ∑ i, c i * delta h (x i) n := by
@@ -93,6 +121,7 @@ theorem mixed_collision_coefficient_v71_candidate :
     ‖((1+Complex.I)/2:ℂ)‖ = Real.sqrt 2/2 := by
   constructor <;> rw [norm_div] <;> norm_num [Complex.norm_def,Complex.normSq_apply]
 
+set_option maxHeartbeats 1500000 in
 /-- Both equal and opposite mixed cases, with coincident terms merged before
 computing their norms. -/
 theorem mixed_special_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -103,7 +132,17 @@ theorem mixed_special_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   obtain ⟨hp,hn,hd⟩ := doubled_locations_v71_candidate m hm
   let x : Fin 3 → Lattice d := ![m+m,0,-m-m]
   have hx : Function.Injective x := by
-    intro i j H; fin_cases i <;> fin_cases j <;> simp_all [x]
+    intro i j H
+    fin_cases i <;> fin_cases j <;> try rfl
+    all_goals
+      exfalso
+      first
+      | exact hp H
+      | exact hp H.symm
+      | exact hn H
+      | exact hn H.symm
+      | exact hd H
+      | exact hd H.symm
   let c : Fin 3 → ℂ := ![1/2,(1-Complex.I)/2,Complex.I/2]
   let b : Fin 3 → ℂ := ![-Complex.I/2,(1+Complex.I)/2,1/2]
   have E : convHF h (delta h m) (delta h m) = fun n => ∑ i, c i * delta h (x i) n := by
@@ -129,7 +168,13 @@ theorem mixed_zero_right_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   let c : Fin 2 → ℂ := ![(1-Complex.I)/2,(1+Complex.I)/2]
   have hd : m ≠ -m := fun H => hm (lattice_eq_neg_v62_candidate m H)
   have hx : Function.Injective x := by
-    intro i j H; fin_cases i <;> fin_cases j <;> simp_all [x]
+    intro i j H
+    fin_cases i <;> fin_cases j <;> try rfl
+    all_goals
+      exfalso
+      first
+      | exact hd H
+      | exact hd H.symm
   have E : convHF h (delta h m) (delta h 0) = fun n => ∑ i, c i * delta h (x i) n := by
     rw [mixed_delta_formula_v62_candidate h hh]; funext n
     simp [x,c,Fin.sum_univ_succ]; ring

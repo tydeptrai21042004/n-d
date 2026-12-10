@@ -35,7 +35,8 @@ theorem besselJ_character_v67_candidate (x : ℝ) (k : ℤ) :
     simpa only [E] using H x k.natAbs
   · have E : -(k.natAbs:ℤ)=k := by omega
     have C : ((2*k.natAbs:ℕ):ℤ)=2*(k.natAbs:ℤ) := by
-      push_cast <;> ring
+      push_cast
+      ring
     have E2 : 2*k=-((2*k.natAbs:ℕ):ℤ) := by
       calc
         2*k = 2*(-(k.natAbs:ℤ)) := congrArg (fun a : ℤ => 2*a) E.symm
@@ -119,7 +120,8 @@ theorem besselJ_cosine_circle_v67_candidate (x : ℝ) (k : ℤ) :
         all_goals ring
       change fourierKernel (2*x*Real.sin t) + fourierKernel (2*(-x)*Real.sin t) = _
       rw [show 2*(-x)*Real.sin t = -(2*x*Real.sin t) by ring, H0]
-      push_cast <;> ring
+      push_cast
+      ring
     rw [← add_mul,H]; ring
   change (∫ t, (Real.cos (2*x*Real.sin t):ℂ)*w t ∂circleInterval) = _
   rw [E,integral_div,integral_add ia ib,A',B']

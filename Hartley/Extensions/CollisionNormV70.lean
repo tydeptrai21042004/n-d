@@ -45,12 +45,12 @@ theorem collision_locations_v70_candidate {d : ℕ} (m j : Lattice d)
     m+j ≠ m-j ∧ m+j ≠ j-m ∧ m+j ≠ -m-j ∧
     m-j ≠ j-m ∧ m-j ≠ -m-j ∧ j-m ≠ -m-j := by
   refine ⟨?_,?_,?_,?_,?_,?_⟩
-  · intro H; apply hj; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
-  · intro H; apply hm; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
-  · intro H; apply ho; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
-  · intro H; apply he; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
-  · intro H; apply hm; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
-  · intro H; apply hj; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
+  · intro H; apply hj; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.zero_apply] at E ⊢; omega
+  · intro H; apply hm; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.zero_apply] at E ⊢; omega
+  · intro H; apply ho; funext k; have E := congrFun H k; simp only [Pi.add_apply,Pi.sub_apply,Pi.neg_apply] at E ⊢; omega
+  · intro H; apply he; funext k; have E := congrFun H k; simp only [Pi.sub_apply] at E ⊢; omega
+  · intro H; apply hm; funext k; have E := congrFun H k; simp only [Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
+  · intro H; apply hj; funext k; have E := congrFun H k; simp only [Pi.sub_apply,Pi.neg_apply,Pi.zero_apply] at E ⊢; omega
 
 /-- Explicit norm for the opposite collision of the joint Hartley product.
 The cancellation at the origin occurs before computing the l1 norm. -/

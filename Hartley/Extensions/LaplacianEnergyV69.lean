@@ -14,6 +14,7 @@ theorem squareSummable_pair_v69_candidate {X : Type*} (f g : X → ℂ)
   rw [norm_mul,Complex.norm_conj]
   nlinarith [sq_nonneg (‖f n‖-‖g n‖)]
 
+set_option maxHeartbeats 1500000 in
 /-- A single-edge summation-by-parts identity, on the infinite lattice.
 Translation reindexes an absolutely convergent series, not a truncated box. -/
 theorem edge_energy_v69_candidate {d : ℕ} (f : Seq d) (v : Lattice d)
@@ -23,21 +24,35 @@ theorem edge_energy_v69_candidate {d : ℕ} (f : Seq d) (v : Lattice d)
   let e : Lattice d ≃ Lattice d := {
     toFun := fun n => n+v
     invFun := fun n => n-v
-    left_inv := by intro n; abel
-    right_inv := by intro n; abel }
-  have hp : Summable (fun n => ‖f (n+v)‖^2) := e.summable_iff.mpr hf
-  have hm : Summable (fun n => ‖f (n-v)‖^2) := e.symm.summable_iff.mpr hf
+    left_inv := by
+      intro n
+      change (n+v)-v=n
+      simp
+    right_inv := by
+      intro n
+      change (n-v)+v=n
+      simp }
+  have hp : Summable (fun n => ‖f (n+v)‖^2) := by
+    change Summable ((fun n : Lattice d => ‖f n‖^2) ∘ e)
+    exact e.summable_iff.mpr hf
+  have hm : Summable (fun n => ‖f (n-v)‖^2) := by
+    change Summable ((fun n : Lattice d => ‖f n‖^2) ∘ e.symm)
+    exact e.symm.summable_iff.mpr hf
   have A := squareSummable_pair_v69_candidate f f hf hf
   have B := squareSummable_pair_v69_candidate (fun n => f (n+v)) f hp hf
   have C := squareSummable_pair_v69_candidate (fun n => f (n-v)) f hm hf
   have D := squareSummable_pair_v69_candidate f (fun n => f (n+v)) hf hp
   have E := squareSummable_pair_v69_candidate (fun n => f (n+v)) (fun n => f (n+v)) hp hp
   have reindex1 : (∑' n, f (n+v)*(starRingEnd ℂ) (f (n+v))) = ∑' n, f n*(starRingEnd ℂ) (f n) :=
-    e.tsum_eq _
+    e.tsum_eq (fun n : Lattice d => f n * (starRingEnd ℂ) (f n))
   have reindex2 : (∑' n, f n*(starRingEnd ℂ) (f (n+v))) = ∑' n, f (n-v)*(starRingEnd ℂ) (f n) := by
     calc
-      _ = ∑' n, f (e.symm n)*(starRingEnd ℂ) (f (e.symm n+v)) := (e.symm.tsum_eq _).symm
-      _ = _ := by apply tsum_congr; intro n; change f (n-v)*_ = _; rw [show n-v+v=n by abel]
+      _ = ∑' n, f (e.symm n)*(starRingEnd ℂ) (f (e.symm n+v)) := (e.symm.tsum_eq (fun n : Lattice d => f n * (starRingEnd ℂ) (f (n+v)))).symm
+      _ = _ := by
+        apply tsum_congr
+        intro n
+        change f (n-v)*(starRingEnd ℂ) (f ((n-v)+v)) = f (n-v)*(starRingEnd ℂ) (f n)
+        rw [sub_add_cancel]
   have point (n : Lattice d) : ((‖f (n+v)-f n‖^2 : ℝ):ℂ) =
       f (n+v)*(starRingEnd ℂ) (f (n+v)) + f n*(starRingEnd ℂ) (f n) -
       f (n+v)*(starRingEnd ℂ) (f n) - f n*(starRingEnd ℂ) (f (n+v)) := by
@@ -52,6 +67,7 @@ theorem edge_energy_v69_candidate {d : ℕ} (f : Seq d) (v : Lattice d)
   rw [((E.add A).sub B).tsum_sub D,(E.add A).tsum_sub B,E.tsum_add A,reindex1,reindex2]
   ring
 
+set_option maxHeartbeats 1500000 in
 /-- The exact physical energy, with the manuscript's complex inner-product
 convention linear in the first argument. Both sides are actual infinite sums. -/
 theorem laplacian_energy_v69_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -67,11 +83,23 @@ theorem laplacian_energy_v69_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     let e : Lattice d ≃ Lattice d := {
       toFun := fun n => n+v
       invFun := fun n => n-v
-      left_inv := by intro n; abel
-      right_inv := by intro n; abel }
+      left_inv := by
+        intro n
+        change (n+v)-v=n
+        simp
+      right_inv := by
+        intro n
+        change (n-v)+v=n
+        simp }
     have A := squareSummable_pair_v69_candidate f f S S
-    have B := squareSummable_pair_v69_candidate (fun n => f (n+v)) f (e.summable_iff.mpr S) S
-    have C := squareSummable_pair_v69_candidate (fun n => f (n-v)) f (e.symm.summable_iff.mpr S) S
+    have hp : Summable (fun n => ‖f (n+v)‖^2) := by
+      change Summable ((fun n : Lattice d => ‖f n‖^2) ∘ e)
+      exact e.summable_iff.mpr S
+    have hm : Summable (fun n => ‖f (n-v)‖^2) := by
+      change Summable ((fun n : Lattice d => ‖f n‖^2) ∘ e.symm)
+      exact e.symm.summable_iff.mpr S
+    have B := squareSummable_pair_v69_candidate (fun n => f (n+v)) f hp S
+    have C := squareSummable_pair_v69_candidate (fun n => f (n-v)) f hm S
     apply (((A.mul_left 2).sub B).sub C).congr
     intro n; dsimp [u,v]; ring
   have E : (fun n => (-laplacian h f n)*(starRingEnd ℂ) (f n)) =
@@ -83,7 +111,9 @@ theorem laplacian_energy_v69_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       _ = _ := by
         rw [mul_assoc, Finset.sum_mul]
         congr 1
-        apply Finset.sum_congr rfl; intro j hj; ring
+        apply Finset.sum_congr rfl
+        intro j hj
+        ring
   rw [E, tsum_mul_left, tsum_finite_sign_exchange_candidate Finset.univ u (fun j _ => hu j)]
   simp_rw [u,edge_energy_v69_candidate f _ S]
   push_cast
@@ -104,7 +134,10 @@ theorem boundedOrbit_semigroup_v69_candidate {E : Type*} [NormedAddCommGroup E]
     NormedSpace.exp ℝ ((s+t) • A) = NormedSpace.exp ℝ (s • A) * NormedSpace.exp ℝ (t • A) := by
   have hc : Commute (s • A) (t • A) := by
     change (s • A)*(t • A) = (t • A)*(s • A)
-    rw [smul_mul_assoc,mul_smul_comm,smul_mul_assoc,mul_smul_comm,smul_smul,smul_smul,mul_comm s t]
+    apply ContinuousLinearMap.ext
+    intro x
+    simp only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.smul_apply,map_smul,smul_smul]
+    rw [mul_comm s t]
   rw [add_smul]
   first | exact NormedSpace.exp_add_of_commute ℝ hc | exact NormedSpace.exp_add_of_commute hc
 

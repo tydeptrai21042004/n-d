@@ -37,7 +37,7 @@ theorem character_atom_unit_v63_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     apply physicalL1Sequence_injective_candidate h hh
     rw [physicalL1Product_sequence_candidate]
     simp only [D,physicalL1_left_candidate,physicalL1Unit]
-    rw [physicalL1_left_candidate,convF_delta_pair_candidate h hh,add_neg_cancel]
+    rw [convF_delta_pair_candidate h hh,add_neg_cancel]
   have hp : ‖χ (D m)‖ * ‖χ (D (-m))‖ = 1 := by
     rw [← norm_mul,← hχ,hprod,hunit,norm_one]
   have H := hbound (D m)

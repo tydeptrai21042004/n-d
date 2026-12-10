@@ -19,8 +19,8 @@ theorem phase_level_null_v73_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   let S := AffineSubspace.comap L.toAffineMap (affineSpan ℝ ({c} : Set ℝ))
   have hS (y : Frequency d) : y ∈ S ↔ phase h n y = c := by
     change L y ∈ affineSpan ℝ ({c} : Set ℝ) ↔ _
-    rw [hL,affineSpan_singleton]
-    simp
+    rw [hL]
+    exact AffineSubspace.mem_affineSpan_singleton ℝ ℝ
   have hs : S ≠ ⊤ := by
     intro E
     have hz : phase h n 0 = c := (hS 0).mp (by rw [E]; trivial)
@@ -52,7 +52,7 @@ theorem phase_ae_nonsaturation_v73_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     unfold freqMeasure
     rw [Measure.smul_apply,Measure.restrict_apply]
     · rw [measure_mono_null Set.inter_subset_left E,smul_eq_mul,mul_zero]
-    · exact ((phase_continuous h n).isClosed_preimage _ isClosed_singleton).measurableSet
+    · exact (isClosed_singleton.preimage (phase_continuous h n)).measurableSet
   filter_upwards [ae_all_iff.mpr H] with y hy
   intro he
   have hs : Real.sin (phase h n y - Real.pi/4) = 0 := by
@@ -82,10 +82,10 @@ theorem strict_l2_comparison_v73_candidate {d : ℕ} (F G : Frequency d → ℂ)
   let V := fun y => ‖G y‖^2
   have iU : Integrable U (freqMeasure d 1) := by
     apply Integrable.of_bound (hF.norm.pow 2).aestronglyMeasurable (M^2)
-    exact Eventually.of_forall (fun y => by dsimp [U]; rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]; nlinarith [bF y,norm_nonneg (F y)])
+    exact Eventually.of_forall (fun y => by dsimp [U]; rw [abs_of_nonneg (sq_nonneg _)]; nlinarith [bF y,norm_nonneg (F y)])
   have iV : Integrable V (freqMeasure d 1) := by
     apply Integrable.of_bound (hG.norm.pow 2).aestronglyMeasurable (M^2)
-    exact Eventually.of_forall (fun y => by dsimp [V]; rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]; nlinarith [bG y,norm_nonneg (G y)])
+    exact Eventually.of_forall (fun y => by dsimp [V]; rw [abs_of_nonneg (sq_nonneg _)]; nlinarith [bG y,norm_nonneg (G y)])
   let D := fun y => V y-U y
   have hd (y : Frequency d) : 0 ≤ D y := by dsimp [D,U,V]; nlinarith [hle y,norm_nonneg (F y),norm_nonneg (G y)]
   have hs : freqMeasure d 1 (Function.support D) ≠ 0 := by
@@ -102,7 +102,8 @@ theorem strict_l2_comparison_v73_candidate {d : ℕ} (F G : Frequency d → ℂ)
     rw [freqNorm,eLpNorm_congr_ae hGzero,eLpNorm_zero]
   have hi : 0 < ∫ y, D y ∂freqMeasure d 1 :=
     (integral_pos_iff_support_of_nonneg hd (iV.sub iU)).2 (pos_iff_ne_zero.mpr hs)
-  rw [show D = V-U by rfl,integral_sub iV iU] at hi
+  change 0 < ∫ y, V y - U y ∂freqMeasure d 1 at hi
+  rw [integral_sub iV iU] at hi
   have hI : (∫ y, U y ∂freqMeasure d 1) < ∫ y, V y ∂freqMeasure d 1 := by linarith
   have hU : 0 ≤ ∫ y, U y ∂freqMeasure d 1 := integral_nonneg (fun y => sq_nonneg _)
   rw [freqNorm,bounded_eLpNorm_formula F hF M hM bF 2 (by norm_num) (by norm_num),
