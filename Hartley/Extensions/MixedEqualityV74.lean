@@ -29,7 +29,11 @@ theorem character_level_ae_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       simp [fourierKernel]
     have Q := congrArg Complex.im P
     have hs : Real.sin (phase h n y - phase h n y₀) = 0 := by
-      simpa [fourierKernel,Complex.exp_im,Complex.mul_im,Complex.mul_re,Real.sin_neg] using Q
+      have Q' : Real.sin (phase h n y₀ - phase h n y) = 0 := by
+        simpa [fourierKernel,Complex.exp_im,Complex.mul_im,Complex.mul_re,Real.sin_neg] using Q
+      rw [show phase h n y₀ - phase h n y = -(phase h n y - phase h n y₀) by ring,
+        Real.sin_neg,neg_eq_zero] at Q'
+      exact Q'
     obtain ⟨k,hk⟩ := Real.sin_eq_zero_iff.mp hs
     exact hy k (by linarith)
   · exact Eventually.of_forall (fun y hy => H ⟨y,hy⟩)
@@ -94,10 +98,13 @@ theorem fourier_two_support_ae_strict_v74_candidate {d : ℕ} (f : FinSeq d)
   have hn0 := Finsupp.mem_support_iff.mp hn
   filter_upwards [distinct_fourier_terms_ae_v74_candidate 1 (by norm_num) m n hmn (f m) (f n) hm0 hn0] with y hy
   let z := fun k => f k * fourierKernel (phase 1 k y)
-  have Nz (k : Lattice d) : ‖z k‖ = ‖f k‖ := by simp [z,norm_mul,fourierKernel_norm]
+  have Nz (k : Lattice d) : ‖z k‖ = ‖f k‖ := by simp [z,fourierKernel_norm]
   have zm : z m ≠ 0 := by intro E; have H := Nz m; rw [E,norm_zero] at H; exact hm0 (norm_eq_zero.mp H.symm)
   have zn : z n ≠ 0 := by intro E; have H := Nz n; rw [E,norm_zero] at H; exact hn0 (norm_eq_zero.mp H.symm)
-  have P := complex_scaled_triangle_v74_candidate (z m) (z n) zm zn (by simpa [Nz,z] using hy)
+  have hne : (‖z n‖:ℂ)*z m ≠ (‖z m‖:ℂ)*z n := by
+    rw [Nz n,Nz m]
+    exact hy
+  have P := complex_scaled_triangle_v74_candidate (z m) (z n) zm zn hne
   simp only [Nz] at P
   let s := (f.support.erase m).erase n
   have hn' : n ∈ f.support.erase m := Finset.mem_erase.mpr ⟨hmn.symm,hn⟩
@@ -142,9 +149,11 @@ theorem mixed_two_support_strict_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (f g : FinSeq d) (hg : g ≠ 0) (m n : Lattice d)
     (hm : m ∈ f.support) (hn : n ∈ f.support) (hmn : m ≠ n) :
     seqNorm h 2 (convHF h f g) < seqNorm h 1 f*seqNorm h 2 g := by
-  apply strict_young_weight_v73_candidate (@convHF d) h hh 1 2 2
-    (by norm_num [Targets.YoungAdmissible]) (convHF_scale h) f g 1
-  simp only [one_mul]
+  suffices H : seqNorm 1 2 (convHF 1 f g) < seqNorm 1 1 f * seqNorm 1 2 g by
+    have ha : Targets.YoungAdmissible 1 2 2 := by norm_num [Targets.YoungAdmissible]
+    have J := strict_young_weight_v73_candidate (@convHF d) h hh 1 2 2
+      ha (convHF_scale h) f g 1 (by simpa only [one_mul] using H)
+    simpa only [one_mul] using J
   let M := ∑ k ∈ f.support, ‖f k‖
   have hM : 0 < M := (norm_pos_iff.mpr (Finsupp.mem_support_iff.mp hm)).trans_le
     (Finset.single_le_sum (fun k _ => norm_nonneg (f k)) hm)

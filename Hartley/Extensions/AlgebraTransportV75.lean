@@ -109,7 +109,9 @@ theorem character_transport_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   · rintro ⟨y,hy,H⟩
     apply (fourier_character_iff_v75_candidate h hh χ).mpr
     refine ⟨y,hy,?_⟩
-    ext x
+    apply ContinuousLinearMap.ext
+    intro x
+    change χ x = fourier h (physicalL1Sequence h x) y
     have J := (H (hartleyL1Sequence h x) (hartleyL1Sequence_mem_candidate h hh x)).1
     rw [hartleyL1_right_candidate h hh x,joint_operator_weighted_l1 h hh _ (hartleyL1Sequence_mem_candidate h hh x)] at J
     rw [hartleyL1Sequence,phi_inverse'] at J
@@ -125,7 +127,10 @@ theorem evenCarrier_closed_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
   have E : evenCarrierV75 (d:=d) h = ⋂ n : Lattice d,
       {x : FourierL1Carrier d | heatCoordinateEval h hh (-n) x = heatCoordinateEval h hh n x} := by
     ext x
-    simp [evenCarrierV75,reflect,funext_iff,heatCoordinateEval]
+    simp only [evenCarrierV75,Set.mem_setOf_eq,Set.mem_iInter]
+    change reflect (physicalL1Sequence h x) = physicalL1Sequence h x ↔
+      ∀ n : Lattice d, physicalL1Sequence h x (-n) = physicalL1Sequence h x n
+    exact ⟨fun H n => congrFun H n,fun H => funext H⟩
   rw [E]
   exact isClosed_iInter (fun n => isClosed_eq (heatCoordinateEval h hh (-n)).continuous (heatCoordinateEval h hh n).continuous)
 

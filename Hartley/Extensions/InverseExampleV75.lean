@@ -26,7 +26,7 @@ theorem hartleyExample_symbol_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     fourier_add_absolute_candidate h hh _ _ (delta_mem_one h hh) ((phi_mem_one h hh _ hg).const_smul (t:ℂ))]
   simp only [Pi.add_apply,fourier_delta_zero_candidate h hh,fourier_smul_v36_candidate]
   rw [← joint_operator_weighted_l1 h hh _ hg,joint_delta_pair_kernel_candidate h hh,basis_phase_candidate]
-  push_cast; rfl
+  push_cast <;> rfl
 
 /-- The global cosine parametrization is used only to find a zero in the
 fundamental physical box, including the threshold itself. -/
@@ -71,7 +71,8 @@ theorem hartleyExample_nonzero_iff_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h
       rw [show θ-Real.pi/4 = -Real.arccos z by dsimp [θ]; ring,Real.cos_neg,Real.cos_arccos hzz.1 hzz.2]
     rw [C]
     have E : 1+t*(Real.sqrt 2*z) = 0 := by
-      dsimp [z]; field_simp [hrt]; ring
+      dsimp [z]
+      field_simp [hrt] <;> ring
     exact_mod_cast E
   · intro H y hy E
     rw [hartleyExample_symbol_v75_candidate h hh t j] at E
@@ -90,7 +91,13 @@ theorem phi_atom_norm_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m : Lattic
   let c : Fin 2 → ℂ := ![a,b]
   have hd : m ≠ -m := fun E => hm (lattice_eq_neg_v62_candidate m E)
   have hx : Function.Injective x := by
-    intro i j H; fin_cases i <;> fin_cases j <;> simp_all [x]
+    intro i j H
+    fin_cases i <;> fin_cases j <;> try rfl
+    all_goals
+      exfalso
+      first
+      | exact hd H
+      | exact hd H.symm
   have E : phi (delta h m) = fun n => ∑ i, c i*delta h (x i) n := by
     funext n
     have H : -n=m ↔ n= -m := by constructor <;> intro E <;> simpa using congrArg Neg.neg E
