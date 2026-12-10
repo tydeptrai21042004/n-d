@@ -26,7 +26,8 @@ theorem hartleyExample_symbol_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     fourier_add_absolute_candidate h hh _ _ (delta_mem_one h hh) ((phi_mem_one h hh _ hg).const_smul (t:ℂ))]
   simp only [Pi.add_apply,fourier_delta_zero_candidate h hh,fourier_smul_v36_candidate]
   rw [← joint_operator_weighted_l1 h hh _ hg,joint_delta_pair_kernel_candidate h hh,basis_phase_candidate]
-  push_cast <;> rfl
+  push_cast
+  rfl
 
 /-- The global cosine parametrization is used only to find a zero in the
 fundamental physical box, including the threshold itself. -/
@@ -52,7 +53,9 @@ theorem hartleyExample_nonzero_iff_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h
     have hrt : Real.sqrt 2*t ≠ 0 := by
       intro E
       have T : t = 0 := (mul_eq_zero.mp E).resolve_left (ne_of_gt (Real.sqrt_pos.2 (by norm_num)))
-      simp [T] at ht
+      have bad : (1 : ℝ) ≤ 0 := by
+        simpa only [T, abs_zero, mul_zero] using ht
+      exact (not_le_of_gt zero_lt_one) bad
     let z := -1/(Real.sqrt 2*t)
     have hz : |z| ≤ 1 := by
       dsimp [z]
@@ -72,7 +75,12 @@ theorem hartleyExample_nonzero_iff_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < h
     rw [C]
     have E : 1+t*(Real.sqrt 2*z) = 0 := by
       dsimp [z]
-      field_simp [hrt] <;> ring
+      calc
+        1 + t * (Real.sqrt 2 * (-1 / (Real.sqrt 2 * t))) =
+            1 + (-1) * ((Real.sqrt 2 * t) * (Real.sqrt 2 * t)⁻¹) := by
+              rw [div_eq_mul_inv]
+              ring
+        _ = 0 := by rw [mul_inv_cancel₀ hrt]; norm_num
     exact_mod_cast E
   · intro H y hy E
     rw [hartleyExample_symbol_v75_candidate h hh t j] at E
@@ -166,6 +174,8 @@ theorem hartleyExample_inverse_norm_v75_candidate {d : ℕ} (h : ℝ) (hh : 0 < 
     rw [physicalL1_left_candidate]
     unfold hartleyExampleV75
     rw [(reflection_sequence_linear_candidate d).1.1,(reflection_sequence_linear_candidate d).1.2,phi_delta_zero]
+    funext k
+    simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, smul_eq_mul, m]
   have hprod := hartley_product_carrier_v56_candidate h hh _ g (hartleyExample_mem_v75_candidate h hh t j) hg
   have hprod' : physicalL1Product h hh (physicalL1Unit h hh+x) u = physicalL1Unit h hh := by
     rw [← hF,show u = hartleyL1Coefficients h hh g hg from rfl,← hprod]
