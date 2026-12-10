@@ -17,11 +17,11 @@ theorem waveSymbol_derivatives_v65_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c
   have hS (s : ℝ) : ((waveSinSymbol h c s y).re:ℂ) = waveSinSymbol h c s y := by
     by_cases E : omega h y = 0 <;> simp [waveSinSymbol,E]
   constructor
-  · have H := (Complex.hasDerivAt_ofReal _).comp t (wave_cos_system_candidate h c t hc y)
+  · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_cos_system_candidate h c t hc y)
     convert H using 1
     · funext s; exact (hC s).symm
     · rw [← hS t]; simp [Complex.real_smul] <;> ring
-  · have H := (Complex.hasDerivAt_ofReal _).comp t (wave_sin_derivative_candidate h c t hc y)
+  · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_sin_derivative_candidate h c t hc y)
     convert H using 1
     · funext s; exact (hS s).symm
     · simpa using (hC t).symm

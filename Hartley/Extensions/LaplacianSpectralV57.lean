@@ -34,8 +34,10 @@ theorem negative_generator_symbol_v57_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
 
 theorem omega_complex_range_v57_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
     (fun y => (omega (d:=d) h y : ℂ)) '' box d h = Complex.ofReal '' Icc 0 (4*(d:ℝ)/h^2) := by
-  rw [← omega_range_candidate d h hd hh, Set.image_image] <;> rfl
+  rw [← omega_range_candidate d h hd hh, Set.image_image]
 
+set_option maxHeartbeats 1500000 in
+set_option synthInstance.maxHeartbeats 200000 in
 /-- The exact spectrum and norm of the actual negative lattice Laplacian,
 including self-adjointness. Energy and operator exponential are not in this
 statement and are not claimed by it. -/
@@ -74,6 +76,7 @@ theorem laplacian_spectral_core_v57_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (
       exact H.trans (physicalMultiplier53_ae h _ _ _ _ _ (U x)).symm
     rw [E,hilbertTransport54_adjoint]
     congr 1
+    symm
     apply (ContinuousLinearMap.eq_adjoint_iff _ _).2
     intro G J
     rw [MeasureTheory.L2.inner_def,MeasureTheory.L2.inner_def]
@@ -95,13 +98,18 @@ theorem laplacian_spectral_core_v57_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (
       · let y : Frequency d := fun _ => Real.pi/h
         have hy : y ∈ box d h := by
           constructor
-          · intro j; change -Real.pi/h ≤ Real.pi/h; linarith [div_pos Real.pi_pos hh]
+          · intro j
+            change -Real.pi/h ≤ Real.pi/h
+            rw [neg_div]
+            exact neg_le_self (div_nonneg Real.pi_pos.le hh.le)
           · intro j; exact le_rfl
         have H := physical_top_ge_v53_candidate h hh (fun y => (omega (d:=d) h y:ℂ))
           (Complex.continuous_ofReal.comp (omega_continuous_candidate h)) y hy
         simpa [y,omega_corner_candidate h hh,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0 ≤ 4*(d:ℝ)/h^2)] using H
     rw [hm] at hn
     have H := congrArg ENNReal.toReal hn
-    simpa [ENNReal.toReal_ofReal (norm_nonneg _),ENNReal.toReal_ofReal (by positivity : 0 ≤ 4*(d:ℝ)/h^2)] using H
+    have hM : 0 ≤ 4*(d:ℝ)/h^2 := by positivity
+    rw [ENNReal.toReal_ofReal (norm_nonneg A),ENNReal.toReal_ofReal hM] at H
+    exact H
 
 end Hartley

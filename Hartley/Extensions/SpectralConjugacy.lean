@@ -202,7 +202,7 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     obtain ⟨R,hR,hL,_⟩ := physical_resolvent_v54_candidate h hh K hK M hM hb z hn
     have he : (algebraMap ℂ (CoefficientL2 d →L[ℂ] CoefficientL2 d)) z - T = -(T-z • 1) := by
       apply ContinuousLinearMap.ext
-      intro x; simp <;> abel
+      intro x; simp
     have hu : IsUnit (T-z • 1) := ⟨⟨T-z • 1,R,hR,hL⟩,rfl⟩
     exact (spectrum.mem_iff.mp hz) (he.symm ▸ hu.neg)
   · rintro ⟨y,hy,rfl⟩

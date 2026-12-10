@@ -34,7 +34,7 @@ theorem operator_bound_from_ratios_v55_candidate {d : ℕ} (h : ℝ)
 /-- Recover a nonzero input sequence for a nonzero physical L² vector. -/
 theorem nonzero_hilbert_preimage_v55_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (k : HilbertKernel) (G : PhysicalL2 d h) (hG : G ≠ 0) :
-    ∃ f : Seq d, ∃ hf : SeqMem h 2 f, f ≠ 0 ∧
+    ∃ f : Seq d, ∃ _hf : SeqMem h 2 f, f ≠ 0 ∧
       hilbertTransform k h hh f = G ∧ seqNorm h 2 f = ENNReal.ofReal ‖G‖ := by
   obtain ⟨f,hf,E⟩ := weightedSynthesis_surjective_candidate k h hh G
   have H := weightedSynthesis_norm_candidate k h hh f hf
@@ -60,7 +60,9 @@ theorem sharp_l2_output_v55_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh : 0 <
   let K : Seq d := k
   have hk : SeqMem 1 1 K := finsupp_seqMem 1 (by norm_num) 1 one_ne_zero k
   have hkn : K ≠ 0 := by
-    intro H; have E := congrFun H (basisVec j); simpa [K,k] using E
+    intro H
+    have E := congrFun H (basisVec j)
+    simp [K,k] at E
   have hkN : seqNorm 1 1 K = 1 := unit_point_norm 1 one_ne_zero _
   let A := jointHartley 1 K
   have ha : Continuous A := joint_continuous 1 (by norm_num) K hk
@@ -83,7 +85,10 @@ theorem sharp_l2_output_v55_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh : 0 <
   have hu12 := (hyConvolution_candidate d 1 1 2 2 hd (by norm_num) h12 (by norm_num) le_rfl le_rfl).2
   have hu21 := hyConvolution_candidate d 1 2 1 2 hd (by norm_num) h21 le_rfl (by norm_num) le_rfl
   have huM : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (Real.sqrt 2) := by
-    simpa [Targets.reciprocal,Real.sqrt_eq_rpow] using hu21.1
+    have H : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (2 ^ (1 - (2:ℝ)⁻¹)) := by
+      simpa [Targets.reciprocal] using hu21.1
+    rw [show 1 - (2:ℝ)⁻¹ = (2:ℝ)⁻¹ by norm_num] at H
+    simpa [Real.sqrt_eq_rpow,one_div] using H
   have hcomm (f : Seq d) (hf : SeqMem 1 2 f) : convH 1 f K = convH 1 K f := by
     rw [joint_transport_full 1 (by norm_num) 2 1 2 h21 f K hf hk,
       joint_transport_full 1 (by norm_num) 1 2 2 h12 K f hk hf]

@@ -1,196 +1,166 @@
-diff --git a/Hartley/Extensions/EvolutionUniquenessV61.lean b/Hartley/Extensions/EvolutionUniquenessV61.lean
-index 07ec7aa..8c2f528 100644
---- a/Hartley/Extensions/EvolutionUniquenessV61.lean
-+++ b/Hartley/Extensions/EvolutionUniquenessV61.lean
-@@ -16,7 +16,7 @@ theorem integrating_factor_derivative_v61_candidate (A : E →L[ℝ] E)
-   have H := hasDerivAt_exp_smul_const (-A) t
-   have J := H.clm_apply hu
-   convert J using 1
--  simp [ContinuousLinearMap.mul_apply, map_neg]
-+  simp [ContinuousLinearMap.mul_apply]
+--- a/Hartley/Extensions/KernelEvolutionV62.lean
++++ b/Hartley/Extensions/KernelEvolutionV62.lean
+@@ -20,7 +20,10 @@
+     HasDerivAt (fun s : ℝ => Complex.exp ((s:ℂ)*a)*z)
+       (a*(Complex.exp ((t:ℂ)*a)*z)) t := by
+   have H : HasDerivAt (fun s : ℝ => (s:ℂ)*a) a t := by
+-    simpa using (Complex.hasDerivAt_ofReal t).mul_const a
++    have H₀ : HasDerivAt (fun s : ℝ => (s:ℂ)) 1 t := by
++      simpa [Function.comp_def] using
++        Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
++    simpa using H₀.mul_const a
+   convert (H.cexp.mul_const z) using 1 <;> ring
  
- /-- Inverse of the integrating factor, obtained within the bounded operator algebra. -/
- theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
-@@ -28,7 +28,6 @@ theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
-   first
-   | rw [← NormedSpace.exp_add_of_commute ℝ hc, hz, NormedSpace.exp_zero]
-   | rw [← NormedSpace.exp_add_of_commute hc, hz, NormedSpace.exp_zero]
--  | exact?
- 
- /-- Uniqueness on the closed nonnegative time axis, using derivatives
- within that axis (including the right derivative at zero). -/
-@@ -41,7 +40,7 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
-     have H := (hasDerivAt_exp_smul_const (-A) s).hasDerivWithinAt (s := Set.Ici (0:ℝ))
-     have J := H.clm_apply (hu s hs)
-     convert J using 1
--    simp [ContinuousLinearMap.mul_apply,map_neg]
-+    simp [ContinuousLinearMap.mul_apply]
-   have hw0 : w 0 = x := by simp [w,h0,NormedSpace.exp_zero]
-   have hconst : w t = w 0 := by
-     apply (convex_Ici (0:ℝ)).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ)
-@@ -50,9 +49,11 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
-       have hU : UniqueDiffOn ℝ (Set.Ici (0:ℝ)) := by
-         first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _ | exact?
-       have HD := (hw s hs).hasFDerivWithinAt.fderivWithin (hU s hs)
--      simpa using HD
-+      rw [HD]
-+      ext r
-+      simp
-     · exact ht
--    · exact le_rfl
-+    · exact Set.mem_Ici.mpr (le_refl (0 : ℝ))
-   have H := congrArg (fun z => NormedSpace.exp ℝ (t • A) z) (hconst.trans hw0)
-   change NormedSpace.exp ℝ (t • A) (NormedSpace.exp ℝ (t • (-A)) (u t)) = _ at H
-   rw [← ContinuousLinearMap.mul_apply, integrating_factor_inverse_v61_candidate] at H
-@@ -76,7 +77,7 @@ theorem waveBlock_unique_v61_candidate (A : E →L[ℝ] E) (c : ℝ) (f g : E)
-   · simp [hu0,hv0]
-   · intro s hs
-     rw [waveBlock_apply_v59_candidate]
--    first | exact (hu s hs).prod (hv s hs) | exact (hu s hs).prodMk (hv s hs)
-+    exact (hu s hs).prodMk (hv s hs)
-   · exact ht
- 
- /-- A continuous linear intertwiner carries a bounded-generator solution to
-@@ -103,12 +104,10 @@ theorem lattice_ae_eq_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     first
-     | exact (Measure.ae_ennreal_smul_measure_iff hw).mp H
-     | exact (Measure.ae_smul_measure_iff hw).mp H
--    | rw [Filter.EventuallyEq, ae_iff] at H ⊢
--      simpa only [Measure.smul_apply, smul_eq_mul, mul_eq_zero, hw, false_or] using H
-   funext n
-   exact (Measure.ae_count_iff.mp H') n
- 
--abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
-+noncomputable abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
- 
- theorem physicalLp_toLp_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     (p : ℝ≥0∞) (f : Seq d) (hf : SeqMem h p f) :
-@@ -127,9 +126,7 @@ theorem laplacian_add_v61_candidate {d : ℕ} (h : ℝ) (f g : Seq d) :
- theorem laplacian_smul_v61_candidate {d : ℕ} (h : ℝ) (c : ℂ) (f : Seq d) :
-     laplacian h (c • f) = c • laplacian h f := by
-   funext n
--  simp only [laplacian,Pi.smul_apply,smul_eq_mul]
--  rw [mul_left_comm c, Finset.mul_sum]
--  congr 1
-+  simp only [laplacian,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
-   apply Finset.sum_congr rfl
-   intro j hj
-   ring
-@@ -166,7 +163,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
-   rw [← ht f] at H
-   change eLpNorm (T f : Seq d) p _ ≤ _ at H
-   have E (g : PhysicalLpV61 d h p) : ENNReal.ofReal ‖g‖ = seqNorm h p (g : Seq d) := by
--    first | rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm] | exact?
-+    rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm]
-   have H' : ENNReal.ofReal ‖T f‖ ≤ ENNReal.ofReal (4*(d:ℝ)/h^2 * ‖f‖) := by
-     rw [E (T f),ENNReal.ofReal_mul (by positivity), E f]
-     exact H
-@@ -175,6 +172,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
- theorem physicalLaplacian_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
-     (physicalLaplacianV61 h hh p f : Seq d) = laplacian h (f : Seq d) := by
--  exact physicalLp_toLp_apply_v61_candidate h hh p _ _
-+  exact physicalLp_toLp_apply_v61_candidate h hh p _
-+    (laplacian_lp_mem_candidate h hh p Fact.out (f : Seq d) (Lp.memLp f))
+ /-- Identify the actual Fourier evaluation of the Banach-space exponential,
+@@ -41,6 +44,7 @@
+     (fun s => Complex.exp ((s:ℂ)*a)*L x) (by simp) (by
+       intro s hs
+       exact scalar_exp_derivative_v62_candidate a (L x) s) t ht
++  change L (boundedOrbitV59 A x t) = heatSymbol h t y * L x
+   rw [H,← S]
+   change Complex.exp ((t:ℂ)*(-(omega h y:ℂ))) * L x = _
+   rw [show (t:ℂ)*(-(omega h y:ℂ)) = ((-t*omega h y:ℝ):ℂ) by push_cast; ring,
+@@ -96,15 +100,20 @@
+   let x := physicalL1Coefficients h hh f hf
+   let u : ℝ → FourierL1Carrier d := fun t => boundedOrbitV59 A x (κ*t)
+   have hD (t : ℝ) : HasDerivAt u (κ • convolutionGeneratorV59 h hh (u t)) t := by
+-    have H := (boundedOrbit_derivative_v59_candidate A x (κ*t)).comp t ((hasDerivAt_id t).const_mul κ)
+-    simpa [u,A,Function.comp_def,smul_eq_mul] using H
+-  refine ⟨u,by simp [u,boundedOrbit_zero_v59_candidate],?_,hD,?_⟩
++    have H₀ : HasDerivAt (fun s : ℝ => κ*s) κ t := by
++      simpa using (hasDerivAt_id t).const_mul κ
++    have H := (boundedOrbit_derivative_v59_candidate A x (κ*t)).scomp t H₀
++    simpa [u,A,Function.comp_def] using H
++  have hu0 : u 0 = x := by
++    change boundedOrbitV59 A x (κ*0) = x
++    rw [mul_zero,boundedOrbit_zero_v59_candidate]
++  refine ⟨u,hu0,?_,hD,?_⟩
+   · intro t ht
+     exact heatSolution_orbit_l1_v62_candidate h κ t hh hκ ht f hf
+   · intro v hv hV t ht
+     let B := κ • A
+     exact (boundedOrbit_unique_v61_candidate B x v hv hV t ht).trans
+-      (boundedOrbit_unique_v61_candidate B x u (by simp [u,boundedOrbit_zero_v59_candidate])
++      (boundedOrbit_unique_v61_candidate B x u hu0
+         (fun s _ => hD s) t ht).symm
  
  end Hartley
-diff --git a/Hartley/Extensions/SpectralConjugacy.lean b/Hartley/Extensions/SpectralConjugacy.lean
-index cc63b37..e4e9f8f 100644
---- a/Hartley/Extensions/SpectralConjugacy.lean
-+++ b/Hartley/Extensions/SpectralConjugacy.lean
-@@ -28,7 +28,11 @@ theorem hilbertTransport54_norm {d : ℕ} (h : ℝ) (hh : 0 < h)
-     intro x
-     have E := congrArg norm (hilbertTransport54_apply h hh B x)
-     change ‖U (T x)‖ = ‖B (U x)‖ at E
--    simpa only [U.norm_map,E] using B.le_opNorm (U x)
-+    rw [U.norm_map] at E
-+    calc
-+      ‖T x‖ = ‖B (U x)‖ := E
-+      _ ≤ ‖B‖ * ‖U x‖ := B.le_opNorm (U x)
-+      _ = ‖B‖ * ‖x‖ := by rw [U.norm_map]
-   · apply B.opNorm_le_bound (norm_nonneg _)
-     intro G
-     have E := congrArg norm (hilbertTransport54_apply h hh B (U.symm G))
-@@ -152,8 +156,12 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-       Lp.coeFn_smul z (S (U x)),physicalMultiplier53_ae h A (joint_continuous h hh K hK).measurable M hM hb (S (U x)),
-       physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x),physical_ae_box_v41_candidate d h] with y h1 h2 h3 h4 hy
-     change ((B (S (U x)) - z • S (U x)) : PhysicalL2 d h) y = (U x) y
--    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3,h4]
--    simp only [Pi.smul_apply,smul_eq_mul,C]
-+    change (B (S (U x))) y = A y * (S (U x)) y at h3
-+    change (S (U x)) y = C y * (U x) y at h4
-+    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3]
-+    simp only [Pi.smul_apply,smul_eq_mul]
-+    rw [h4]
-+    dsimp only [C]
-     rw [← sub_mul,← mul_assoc,mul_inv_cancel₀ (hinv y hy),one_mul]
-   · apply ContinuousLinearMap.ext
-     intro x
-@@ -173,6 +181,8 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     rw [hR]
-     exact physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x)
+--- a/Hartley/Extensions/SharpLocalization.lean
++++ b/Hartley/Extensions/SharpLocalization.lean
+@@ -34,7 +34,7 @@
+ /-- Recover a nonzero input sequence for a nonzero physical L² vector. -/
+ theorem nonzero_hilbert_preimage_v55_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
+     (k : HilbertKernel) (G : PhysicalL2 d h) (hG : G ≠ 0) :
+-    ∃ f : Seq d, ∃ hf : SeqMem h 2 f, f ≠ 0 ∧
++    ∃ f : Seq d, ∃ _hf : SeqMem h 2 f, f ≠ 0 ∧
+       hilbertTransform k h hh f = G ∧ seqNorm h 2 f = ENNReal.ofReal ‖G‖ := by
+   obtain ⟨f,hf,E⟩ := weightedSynthesis_surjective_candidate k h hh G
+   have H := weightedSynthesis_norm_candidate k h hh f hf
+@@ -60,7 +60,9 @@
+   let K : Seq d := k
+   have hk : SeqMem 1 1 K := finsupp_seqMem 1 (by norm_num) 1 one_ne_zero k
+   have hkn : K ≠ 0 := by
+-    intro H; have E := congrFun H (basisVec j); simpa [K,k] using E
++    intro H
++    have E := congrFun H (basisVec j)
++    simp [K,k] at E
+   have hkN : seqNorm 1 1 K = 1 := unit_point_norm 1 one_ne_zero _
+   let A := jointHartley 1 K
+   have ha : Continuous A := joint_continuous 1 (by norm_num) K hk
+@@ -83,7 +85,10 @@
+   have hu12 := (hyConvolution_candidate d 1 1 2 2 hd (by norm_num) h12 (by norm_num) le_rfl le_rfl).2
+   have hu21 := hyConvolution_candidate d 1 2 1 2 hd (by norm_num) h21 le_rfl (by norm_num) le_rfl
+   have huM : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (Real.sqrt 2) := by
+-    simpa [Targets.reciprocal,Real.sqrt_eq_rpow] using hu21.1
++    have H : Targets.KFull (@convHF d) 1 2 1 2 ≤ ENNReal.ofReal (2 ^ (1 - (2:ℝ)⁻¹)) := by
++      simpa [Targets.reciprocal] using hu21.1
++    rw [show 1 - (2:ℝ)⁻¹ = (2:ℝ)⁻¹ by norm_num] at H
++    simpa [Real.sqrt_eq_rpow,one_div] using H
+   have hcomm (f : Seq d) (hf : SeqMem 1 2 f) : convH 1 f K = convH 1 K f := by
+     rw [joint_transport_full 1 (by norm_num) 2 1 2 h21 f K hf hk,
+       joint_transport_full 1 (by norm_num) 1 2 2 h12 K f hk hf]
+--- a/Hartley/Extensions/LaplacianSpectralV57.lean
++++ b/Hartley/Extensions/LaplacianSpectralV57.lean
+@@ -34,8 +34,10 @@
+ 
+ theorem omega_complex_range_v57_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h) :
+     (fun y => (omega (d:=d) h y : ℂ)) '' box d h = Complex.ofReal '' Icc 0 (4*(d:ℝ)/h^2) := by
+-  rw [← omega_range_candidate d h hd hh, Set.image_image] <;> rfl
++  rw [← omega_range_candidate d h hd hh, Set.image_image]
  
 +set_option maxHeartbeats 1500000 in
 +set_option synthInstance.maxHeartbeats 200000 in
- /-- Spectral inclusion at every symbol value follows from approximate
-  eigenvectors and the norm bound for any hypothetical bounded inverse. -/
- theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-@@ -201,13 +211,18 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-     obtain ⟨v,hv⟩ := hu
-     let R : CoefficientL2 d →L[ℂ] CoefficientL2 d := ↑(v⁻¹)
-     let ε := (2*(‖R‖+1))⁻¹
--    have hε : 0 < ε := by dsimp [ε]; positivity
-+    have hRn : 0 ≤ ‖R‖ := norm_nonneg R
-+    have hp : 0 < 2 * (‖R‖ + 1) := by linarith
-+    have hε : 0 < ε := inv_pos.mpr hp
-     obtain ⟨G,hG,herr⟩ := physical_approx_eigen_v53_candidate h hh A (joint_continuous h hh K hK) M hM hb y hy ε hε
-     let x := U.symm G
-     have hx : x ≠ 0 := by intro E; apply hG; simpa [x] using congrArg U E
-     have hres : ‖T x-A y • x‖ ≤ ε*‖x‖ := by
--      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hilbertTransport54_apply]
--      simpa [x,U.apply_symm_apply] using herr
-+      have hTx : U (T x) = B (U x) := hilbertTransport54_apply h hh B x
-+      have hxU : U x = G := U.apply_symm_apply G
-+      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hTx,hxU]
-+      rw [← U.norm_map x,hxU]
-+      exact herr
-     have hL : R*((algebraMap ℂ (CoefficientL2 d →L[ℂ] CoefficientL2 d)) (A y)-T) = 1 := by
-       rw [← hv]; simp [R]
-     have hI : R (A y • x-T x) = x := by
-@@ -221,15 +236,17 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-           apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-           rw [norm_sub_rev]
-           exact hres
-+    have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
-     have J : 1 ≤ ‖R‖*ε := by
-       have Hle : (1 : ℝ)*‖x‖ ≤ (‖R‖*ε)*‖x‖ := by
--        simpa [mul_assoc] using hnorm
--      by_contra! Hlt
--      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt (norm_pos_iff.mpr hx))
--    dsimp [ε] at J
--    have hp : 0 < 2*(‖R‖+1) := by positivity
-+        rw [one_mul,mul_assoc]
-+        exact hnorm
-+      by_contra H
-+      have Hlt : ‖R‖*ε < 1 := lt_of_not_ge H
-+      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt hxpos)
-+    change 1 ≤ ‖R‖ * (2*(‖R‖+1))⁻¹ at J
-     rw [← div_eq_mul_inv,le_div_iff₀ hp] at J
--    linarith [norm_nonneg R]
-+    linarith
+ /-- The exact spectrum and norm of the actual negative lattice Laplacian,
+ including self-adjointness. Energy and operator exponential are not in this
+ statement and are not claimed by it. -/
+@@ -74,6 +76,7 @@
+       exact H.trans (physicalMultiplier53_ae h _ _ _ _ _ (U x)).symm
+     rw [E,hilbertTransport54_adjoint]
+     congr 1
++    symm
+     apply (ContinuousLinearMap.eq_adjoint_iff _ _).2
+     intro G J
+     rw [MeasureTheory.L2.inner_def,MeasureTheory.L2.inner_def]
+@@ -95,13 +98,18 @@
+       · let y : Frequency d := fun _ => Real.pi/h
+         have hy : y ∈ box d h := by
+           constructor
+-          · intro j; change -Real.pi/h ≤ Real.pi/h; linarith [div_pos Real.pi_pos hh]
++          · intro j
++            change -Real.pi/h ≤ Real.pi/h
++            rw [neg_div]
++            exact neg_le_self (div_nonneg Real.pi_pos.le hh.le)
+           · intro j; exact le_rfl
+         have H := physical_top_ge_v53_candidate h hh (fun y => (omega (d:=d) h y:ℂ))
+           (Complex.continuous_ofReal.comp (omega_continuous_candidate h)) y hy
+         simpa [y,omega_corner_candidate h hh,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0 ≤ 4*(d:ℝ)/h^2)] using H
+     rw [hm] at hn
+     have H := congrArg ENNReal.toReal hn
+-    simpa [ENNReal.toReal_ofReal (norm_nonneg _),ENNReal.toReal_ofReal (by positivity : 0 ≤ 4*(d:ℝ)/h^2)] using H
++    have hM : 0 ≤ 4*(d:ℝ)/h^2 := by positivity
++    rw [ENNReal.toReal_ofReal (norm_nonneg A),ENNReal.toReal_ofReal hM] at H
++    exact H
  
- /-- Actual physical sequences are recovered after weighted coefficient transport. -/
- theorem unweighted_weighted_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
-diff --git a/Hartley/Extensions/SpectralLocalization.lean b/Hartley/Extensions/SpectralLocalization.lean
-index 7ffdd5b..be8c1aa 100644
---- a/Hartley/Extensions/SpectralLocalization.lean
-+++ b/Hartley/Extensions/SpectralLocalization.lean
-@@ -224,7 +224,7 @@ theorem physicalMultiplier53_lower {d : ℕ} (h : ℝ) (hh : 0 < h)
-   have H1 : ‖A y‖*‖G‖ ≤ ‖T G‖+‖T G-A y • G‖ := by
-     rw [← norm_smul]
-     calc
--      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1 <;> abel
-+      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1; abel
-       _ ≤ _ := norm_sub_le _ _
-   have H2 := T.le_opNorm G
-   have H3 : ‖A y‖*‖G‖ ≤ (‖T‖+ε)*‖G‖ := by
+ end Hartley
+--- a/Hartley/Extensions/EvolutionUniquenessV61.lean
++++ b/Hartley/Extensions/EvolutionUniquenessV61.lean
+@@ -47,10 +47,10 @@
+     · intro s hs; exact (hw s hs).differentiableWithinAt
+     · intro s hs
+       have hU : UniqueDiffOn ℝ (Set.Ici (0:ℝ)) := by
+-        first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _ | exact?
++        first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _
+       have HD := (hw s hs).hasFDerivWithinAt.fderivWithin (hU s hs)
+       rw [HD]
+-      ext r
++      ext
+       simp
+     · exact ht
+     · exact Set.mem_Ici.mpr (le_refl (0 : ℝ))
+--- a/Hartley/Extensions/SpectralConjugacy.lean
++++ b/Hartley/Extensions/SpectralConjugacy.lean
+@@ -202,7 +202,7 @@
+     obtain ⟨R,hR,hL,_⟩ := physical_resolvent_v54_candidate h hh K hK M hM hb z hn
+     have he : (algebraMap ℂ (CoefficientL2 d →L[ℂ] CoefficientL2 d)) z - T = -(T-z • 1) := by
+       apply ContinuousLinearMap.ext
+-      intro x; simp <;> abel
++      intro x; simp
+     have hu : IsUnit (T-z • 1) := ⟨⟨T-z • 1,R,hR,hL⟩,rfl⟩
+     exact (spectrum.mem_iff.mp hz) (he.symm ▸ hu.neg)
+   · rintro ⟨y,hy,rfl⟩
+--- a/Hartley/Extensions/WaveOrbitV65.lean
++++ b/Hartley/Extensions/WaveOrbitV65.lean
+@@ -17,11 +17,11 @@
+   have hS (s : ℝ) : ((waveSinSymbol h c s y).re:ℂ) = waveSinSymbol h c s y := by
+     by_cases E : omega h y = 0 <;> simp [waveSinSymbol,E]
+   constructor
+-  · have H := (Complex.hasDerivAt_ofReal _).comp t (wave_cos_system_candidate h c t hc y)
++  · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_cos_system_candidate h c t hc y)
+     convert H using 1
+     · funext s; exact (hC s).symm
+     · rw [← hS t]; simp [Complex.real_smul] <;> ring
+-  · have H := (Complex.hasDerivAt_ofReal _).comp t (wave_sin_derivative_candidate h c t hc y)
++  · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_sin_derivative_candidate h c t hc y)
+     convert H using 1
+     · funext s; exact (hS s).symm
+     · simpa using (hC t).symm

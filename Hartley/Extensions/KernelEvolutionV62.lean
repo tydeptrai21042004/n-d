@@ -20,7 +20,10 @@ theorem scalar_exp_derivative_v62_candidate (a z : ℂ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => Complex.exp ((s:ℂ)*a)*z)
       (a*(Complex.exp ((t:ℂ)*a)*z)) t := by
   have H : HasDerivAt (fun s : ℝ => (s:ℂ)*a) a t := by
-    simpa using (Complex.hasDerivAt_ofReal t).mul_const a
+    have H₀ : HasDerivAt (fun s : ℝ => (s:ℂ)) 1 t := by
+      simpa [Function.comp_def] using
+        Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
+    simpa using H₀.mul_const a
   convert (H.cexp.mul_const z) using 1 <;> ring
 
 /-- Identify the actual Fourier evaluation of the Banach-space exponential,
@@ -41,6 +44,7 @@ theorem orbit_Fourier_eval_v62_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (fun s => Complex.exp ((s:ℂ)*a)*L x) (by simp) (by
       intro s hs
       exact scalar_exp_derivative_v62_candidate a (L x) s) t ht
+  change L (boundedOrbitV59 A x t) = heatSymbol h t y * L x
   rw [H,← S]
   change Complex.exp ((t:ℂ)*(-(omega h y:ℂ))) * L x = _
   rw [show (t:ℂ)*(-(omega h y:ℂ)) = ((-t*omega h y:ℝ):ℂ) by push_cast; ring,
@@ -96,15 +100,20 @@ theorem heatSolution_l1_evolution_v62_candidate {d : ℕ} (h κ : ℝ) (hh : 0 <
   let x := physicalL1Coefficients h hh f hf
   let u : ℝ → FourierL1Carrier d := fun t => boundedOrbitV59 A x (κ*t)
   have hD (t : ℝ) : HasDerivAt u (κ • convolutionGeneratorV59 h hh (u t)) t := by
-    have H := (boundedOrbit_derivative_v59_candidate A x (κ*t)).comp t ((hasDerivAt_id t).const_mul κ)
-    simpa [u,A,Function.comp_def,smul_eq_mul] using H
-  refine ⟨u,by simp [u,boundedOrbit_zero_v59_candidate],?_,hD,?_⟩
+    have H₀ : HasDerivAt (fun s : ℝ => κ*s) κ t := by
+      simpa using (hasDerivAt_id t).const_mul κ
+    have H := (boundedOrbit_derivative_v59_candidate A x (κ*t)).scomp t H₀
+    simpa [u,A,Function.comp_def] using H
+  have hu0 : u 0 = x := by
+    change boundedOrbitV59 A x (κ*0) = x
+    rw [mul_zero,boundedOrbit_zero_v59_candidate]
+  refine ⟨u,hu0,?_,hD,?_⟩
   · intro t ht
     exact heatSolution_orbit_l1_v62_candidate h κ t hh hκ ht f hf
   · intro v hv hV t ht
     let B := κ • A
     exact (boundedOrbit_unique_v61_candidate B x v hv hV t ht).trans
-      (boundedOrbit_unique_v61_candidate B x u (by simp [u,boundedOrbit_zero_v59_candidate])
+      (boundedOrbit_unique_v61_candidate B x u hu0
         (fun s _ => hD s) t ht).symm
 
 end Hartley
