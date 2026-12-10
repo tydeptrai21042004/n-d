@@ -222,8 +222,10 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
           rw [norm_sub_rev]
           exact hres
     have J : 1 ≤ ‖R‖*ε := by
-      apply (mul_le_mul_right₀ (norm_pos_iff.mpr hx)).mp
-      simpa [mul_assoc] using hnorm
+      have Hle : (1 : ℝ)*‖x‖ ≤ (‖R‖*ε)*‖x‖ := by
+        simpa [mul_assoc] using hnorm
+      by_contra! Hlt
+      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt (norm_pos_iff.mpr hx))
     dsimp [ε] at J
     have hp : 0 < 2*(‖R‖+1) := by positivity
     rw [← div_eq_mul_inv,le_div_iff₀ hp] at J

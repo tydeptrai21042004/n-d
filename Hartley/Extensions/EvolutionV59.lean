@@ -31,6 +31,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 noncomputable def boundedOrbitV59 (A : E →L[ℝ] E) (x : E) (t : ℝ) : E :=
   NormedSpace.exp ℝ (t • A) x
 
+omit [CompleteSpace E] in
 theorem boundedOrbit_zero_v59_candidate (A : E →L[ℝ] E) (x : E) :
     boundedOrbitV59 A x 0 = x := by
   simp [boundedOrbitV59,NormedSpace.exp_zero]
@@ -39,13 +40,14 @@ theorem boundedOrbit_derivative_v59_candidate (A : E →L[ℝ] E) (x : E) (t : �
     HasDerivAt (boundedOrbitV59 A x) (A (boundedOrbitV59 A x t)) t := by
   let ev : (E →L[ℝ] E) →L[ℝ] E := ContinuousLinearMap.apply ℝ E x
   have H := hasDerivAt_exp_smul_const' A t
-  have J := ev.hasFDerivAt.comp_hasDerivAt H
+  have J := ev.hasFDerivAt.comp_hasDerivAt t H
   simpa [boundedOrbitV59,ev,Function.comp_def,ContinuousLinearMap.mul_apply] using J
 
 noncomputable def waveBlockV59 (A : E →L[ℝ] E) (c : ℝ) : E × E →L[ℝ] E × E :=
   (ContinuousLinearMap.snd ℝ E E).prod
     ((c^2 • A).comp (ContinuousLinearMap.fst ℝ E E))
 
+omit [CompleteSpace E] in
 theorem waveBlock_apply_v59_candidate (A : E →L[ℝ] E) (c : ℝ) (z : E × E) :
     waveBlockV59 A c z = (z.2,c^2 • A z.1) := by
   rfl
@@ -58,8 +60,8 @@ theorem waveOrbit_derivatives_v59_candidate (A : E →L[ℝ] E) (c : ℝ) (f g :
   have H := boundedOrbit_derivative_v59_candidate (waveBlockV59 A c) (f,g) t
   rw [waveBlock_apply_v59_candidate] at H
   constructor
-  · simpa [Function.comp_def] using (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt H
-  · simpa [Function.comp_def] using (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt H
+  · simpa [Function.comp_def] using (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt t H
+  · simpa [Function.comp_def] using (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt t H
 
 theorem waveOrbit_initial_v59_candidate (A : E →L[ℝ] E) (c : ℝ) (f g : E) :
     (boundedOrbitV59 (waveBlockV59 A c) (f,g) 0).1 = f ∧

@@ -89,7 +89,7 @@ theorem boundedOrbit_intertwine_v61_candidate {F : Type*}
   apply boundedOrbit_unique_v61_candidate B (L x) (fun s => L (boundedOrbitV59 A x s))
   · rw [boundedOrbit_zero_v59_candidate]
   · intro s hs
-    have H := L.hasFDerivAt.comp_hasDerivAt (boundedOrbit_derivative_v59_candidate A x s)
+    have H := L.hasFDerivAt.comp_hasDerivAt s (boundedOrbit_derivative_v59_candidate A x s)
     simpa [Function.comp_def,hL] using H
   · exact ht
 end Orbit

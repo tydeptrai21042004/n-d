@@ -1,87 +1,163 @@
---- a/Hartley/Extensions/LaplacianHilbert.lean
-+++ b/Hartley/Extensions/LaplacianHilbert.lean
-@@ -24,19 +24,25 @@
-   rw [tsum_eq_single (v j)]
-   · simp only [delta, eq_self, if_true]
-     have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
--    field_simp [hz] <;> ring
-+    field_simp [hz]
-   · intro m hm; simp [delta,hm]
+--- a/Hartley/Extensions/EvolutionV59.lean
++++ b/Hartley/Extensions/EvolutionV59.lean
+@@ -31,6 +31,7 @@
+ noncomputable def boundedOrbitV59 (A : E →L[ℝ] E) (x : E) (t : ℝ) : E :=
+   NormedSpace.exp ℝ (t • A) x
  
- /-- The generator is an explicitly supported convolution kernel. -/
- noncomputable def latticeGenerator {d : ℕ} (h : ℝ) : Seq d :=
--  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0)
-+  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, (delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0))
++omit [CompleteSpace E] in
+ theorem boundedOrbit_zero_v59_candidate (A : E →L[ℝ] E) (x : E) :
+     boundedOrbitV59 A x 0 = x := by
+   simp [boundedOrbitV59,NormedSpace.exp_zero]
+@@ -39,13 +40,14 @@
+     HasDerivAt (boundedOrbitV59 A x) (A (boundedOrbitV59 A x t)) t := by
+   let ev : (E →L[ℝ] E) →L[ℝ] E := ContinuousLinearMap.apply ℝ E x
+   have H := hasDerivAt_exp_smul_const' A t
+-  have J := ev.hasFDerivAt.comp_hasDerivAt H
++  have J := ev.hasFDerivAt.comp_hasDerivAt t H
+   simpa [boundedOrbitV59,ev,Function.comp_def,ContinuousLinearMap.mul_apply] using J
  
- theorem latticeGenerator_mem_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
-     SeqMem h 1 (latticeGenerator (d:=d) h) := by
--  unfold latticeGenerator
--  exact ((fourier_finset_sum_v36_candidate h hh Finset.univ _ (fun j _ =>
--    ((delta_shift_mem_candidate h hh (basisVec j)).add (delta_shift_mem_candidate h hh (-basisVec j))).sub
--    ((delta_mem_one h hh).const_smul (2:ℂ))) 0).1).const_smul _
-+  let u : Fin d → Seq d := fun j =>
-+    delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0
-+  have hu (j : Fin d) : SeqMem h 1 (u j) := by
-+    exact ((delta_shift_mem_candidate h hh (basisVec j)).add
-+      (delta_shift_mem_candidate h hh (-basisVec j))).sub
-+      ((delta_mem_one (d:=d) h hh).const_smul (2:ℂ))
-+  have hs : SeqMem h 1 (∑ j : Fin d, u j) :=
-+    (fourier_finset_sum_v36_candidate h hh Finset.univ u
-+      (fun j _ => hu j) (0 : Frequency d)).1
-+  exact hs.const_smul ((h:ℂ)⁻¹^2)
+ noncomputable def waveBlockV59 (A : E →L[ℝ] E) (c : ℝ) : E × E →L[ℝ] E × E :=
+   (ContinuousLinearMap.snd ℝ E E).prod
+     ((c^2 • A).comp (ContinuousLinearMap.fst ℝ E E))
  
- /-- Three terms per coordinate, with the repeated origin kept as a separate
- term; finite superposition is valid even when the second input is in lp∞. -/
-@@ -48,19 +54,24 @@
-   have E : latticeGenerator (d:=d) h = ∑ j ∈ (Finset.univ : Finset (Fin d × Fin 3)), a j • delta h (v j) := by
-     funext n
-     rw [Fintype.sum_prod_type]
--    simp only [latticeGenerator,Pi.smul_apply,smul_eq_mul,Finset.sum_apply,Pi.add_apply,Pi.sub_apply,Finset.mul_sum]
-+    simp only [latticeGenerator,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,
-+      Pi.add_apply,Pi.sub_apply]
-+    rw [Finset.mul_sum]
-     apply Finset.sum_congr rfl
-     intro j hj
-     rw [Fin.sum_univ_three]
--    simp [v,a] <;> ring
-+    simp [v,a]
-+    ring
-   rw [E,convF_finite_delta_sum_v50_candidate h hh _ v a f]
-   funext n
-   rw [Fintype.sum_prod_type]
--  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
-+  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
-+  rw [Finset.mul_sum]
-   apply Finset.sum_congr rfl
-   intro j hj
-   rw [Fin.sum_univ_three]
--  simp [v,a,sub_neg_eq_add] <;> ring
-+  simp [v,a,sub_neg_eq_add]
-+  ring
++omit [CompleteSpace E] in
+ theorem waveBlock_apply_v59_candidate (A : E →L[ℝ] E) (c : ℝ) (z : E × E) :
+     waveBlockV59 A c z = (z.2,c^2 • A z.1) := by
+   rfl
+@@ -58,8 +60,8 @@
+   have H := boundedOrbit_derivative_v59_candidate (waveBlockV59 A c) (f,g) t
+   rw [waveBlock_apply_v59_candidate] at H
+   constructor
+-  · simpa [Function.comp_def] using (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt H
+-  · simpa [Function.comp_def] using (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt H
++  · simpa [Function.comp_def] using (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt t H
++  · simpa [Function.comp_def] using (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt t H
  
- theorem latticeGenerator_symbol_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
-     fourier h (latticeGenerator (d:=d) h) = fun y => -(omega h y:ℂ) := by
-@@ -87,7 +98,9 @@
-   have he : reflect (latticeGenerator (d:=d) h) = latticeGenerator h := by
-     apply fourier_absolute_injective_candidate h hh _ _ (seqMem_reflect h hh 1 one_ne_zero _ hm) hm
-     funext y
--    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]
-+    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]
-+    change -(omega h (-y):ℂ) = -(omega h y:ℂ)
-+    rw [omega_even]
-   rw [← latticeGenerator_conv_v50_candidate h hh f,convF_comm_series h (latticeGenerator h) f]
-   have H := even_kernel_joint_L2_v49_candidate h hh f (latticeGenerator h) hf hm he
-   simpa only [latticeGenerator_symbol_v50_candidate h hh] using H
---- a/Hartley/Extensions/LaplacianSpectralV57.lean
-+++ b/Hartley/Extensions/LaplacianSpectralV57.lean
-@@ -12,7 +12,9 @@
-   have hm := latticeGenerator_mem_v50_candidate (d:=d) h hh
-   apply fourier_absolute_injective_candidate h hh _ _ (seqMem_reflect h hh 1 one_ne_zero _ hm) hm
-   funext y
--  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]
-+  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]
-+  change -(omega h (-y):ℂ) = -(omega h y:ℂ)
-+  rw [omega_even]
+ theorem waveOrbit_initial_v59_candidate (A : E →L[ℝ] E) (c : ℝ) (f g : E) :
+     (boundedOrbitV59 (waveBlockV59 A c) (f,g) 0).1 = f ∧
+--- a/Hartley/Extensions/HartleyMultiplierFull.lean
++++ b/Hartley/Extensions/HartleyMultiplierFull.lean
+@@ -47,7 +47,7 @@
+     SeqMem h 2 (convHF h f K) ∧
+     hilbertTransform .joint h hh (convHF h f K) =ᵐ[freqMeasure d h]
+       fun y => jointHartley h K y * hilbertTransform .fourier h hh f y := by
+-  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _
++  have ha : Targets.YoungAdmissible 2 1 2 := by norm_num [Targets.YoungAdmissible]; exact add_comm _ _
+   have hφK := phi_mem_one h hh K hK
+   let w := convF h f (phi K)
+   have hw : SeqMem h 2 w := fourier_conv_mem_two_candidate h hh _ _ hf hφK
+--- a/Hartley/Extensions/SpectralLocalization.lean
++++ b/Hartley/Extensions/SpectralLocalization.lean
+@@ -38,11 +38,14 @@
+     have hu : y j ≤ Real.pi/h := hy.2 j
+     constructor
+     · calc
+-        -Real.pi/h < t*(-Real.pi/h) := by nlinarith [mul_pos (sub_pos.mpr ht.2) hp]
++        -Real.pi/h < t*(-Real.pi/h) := by
++          simpa only [one_mul, ← neg_div] using
++            (mul_lt_mul_of_neg_right ht.2 (neg_lt_zero.mpr hp))
+         _ ≤ f t j := mul_le_mul_of_nonneg_left hl ht.1.le
+     · calc
+         f t j ≤ t*(Real.pi/h) := mul_le_mul_of_nonneg_left hu ht.1.le
+-        _ < Real.pi/h := by nlinarith [mul_pos (sub_pos.mpr ht.2) hp]
++        _ < Real.pi/h := by
++          simpa only [one_mul] using (mul_lt_mul_of_pos_right ht.2 hp)
+   have he : ∃ t ∈ Ioo (0:ℝ) 1, f t ∈ U := by
+     by_contra! H
+     have hs : Ioo (0:ℝ) 1 ⊆ f ⁻¹' Uᶜ := fun t ht => H t ht
+@@ -61,7 +64,7 @@
+     unfold freqMeasure
+     rw [Measure.smul_apply,Measure.restrict_apply hv.measurableSet,
+       Set.inter_eq_left.mpr hvsub,smul_eq_mul]
+-    exact mul_pos (ENNReal.ofReal_pos.mpr (by positivity)) hp
++    exact ENNReal.mul_pos_iff.mpr ⟨ENNReal.ofReal_pos.mpr (by positivity), hp⟩
+   exact hm.trans_le (measure_mono (fun x hx => hx.1))
  
- /-- Use the negative generator as the Hartley convolution kernel; it has
- exactly the nonnegative real Laplacian symbol. -/
+ /-- Pointwise maxima of continuous symbols cannot hide on null boundary sets. -/
+@@ -129,7 +132,10 @@
+          physicalMulVector53_ae h A ha M hM hb G,Lp.coeFn_smul c G,
+          Lp.coeFn_smul c (physicalMulVector53 h A ha M hM hb G)] with y h1 h2 h3 h4
+        simp only [Pi.smul_apply,smul_eq_mul] at h3 h4
+-       rw [h1,h4,h2,h3]
++       rw [h1]
++       change A y * (c • G : PhysicalL2 d h) y =
++         (c • physicalMulVector53 h A ha M hM hb G : PhysicalL2 d h) y
++       rw [h4,h2,h3]
+        ring } : PhysicalL2 d h →ₗ[ℂ] PhysicalL2 d h).mkContinuous M
+      (physicalMulVector53_norm h A ha M hM hb)
+ 
+@@ -151,7 +157,7 @@
+   have hf : MemLp F 2 (freqMeasure d h) := by
+     apply MemLp.of_bound (C := 1)
+     · exact (measurable_const.indicator hv).aestronglyMeasurable
+-    · exact Eventually.of_forall (fun y => by by_cases H : y ∈ V <;> simp [F,Set.indicator,H])
++    · exact Eventually.of_forall (fun y => by by_cases H : y ∈ V <;> simp [F,H])
+   let G := hf.toLp F
+   have he : (G : Frequency d → ℂ) =ᵐ[freqMeasure d h] F := MemLp.coeFn_toLp hf
+   refine ⟨G,?_,he⟩
+@@ -162,7 +168,7 @@
+   have H1 : ∀ᵐ y ∂freqMeasure d h, y ∉ V := by
+     filter_upwards [H0] with y hy
+     intro hyV
+-    simpa [F,Set.indicator_of_mem hyV] using hy
++    simp [F,Set.indicator_of_mem hyV] at hy
+   have hz : freqMeasure d h V = 0 := by simpa [ae_iff] using H1
+   exact hp.ne' hz
+ 
+@@ -185,11 +191,17 @@
+       physicalMultiplier53_ae h A ha.measurable M hM hb G,Lp.coeFn_smul (A y₀) G,hGe] with y h1 h2 h3 h4
+     change ‖B y‖ ≤ ‖(ε:ℂ)*G y‖
+     have E : B y = (A y-A y₀)*G y := by
+-      dsimp [B]; rw [h1,h2,h3]; simp [Pi.sub_apply,Pi.smul_apply,smul_eq_mul,sub_mul]
++      calc
++        B y = (physicalMultiplier53 h A ha.measurable M hM hb G) y - (A y₀ • G : PhysicalL2 d h) y := by
++          simpa only [Pi.sub_apply] using h1
++        _ = (A y-A y₀)*G y := by
++          rw [h2,h3]
++          simp only [Pi.smul_apply,smul_eq_mul,sub_mul]
+     rw [E,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hε]
+     by_cases hyV : y ∈ V
+     · exact mul_le_mul_of_nonneg_right (le_of_lt hyV) (norm_nonneg _)
+-    · rw [show G y = 0 by simpa [Set.indicator_of_notMem hyV] using h4,mul_zero,mul_zero]
++    · have hz : G y = 0 := by simpa [Set.indicator_of_notMem hyV] using h4
++      simp [hz]
+   have E : eLpNorm (fun y => (ε:ℂ)*G y) 2 (freqMeasure d h) =
+       ENNReal.ofReal ε*eLpNorm G 2 (freqMeasure d h) := by
+     simpa [Pi.smul_apply,smul_eq_mul,← ofReal_norm_eq_enorm,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hε] using
+@@ -217,7 +229,9 @@
+   have H2 := T.le_opNorm G
+   have H3 : ‖A y‖*‖G‖ ≤ (‖T‖+ε)*‖G‖ := by
+     rw [add_mul]; exact H1.trans (add_le_add H2 herr)
+-  have H4 := (mul_le_mul_right₀ hn).mp H3
++  have H4 : ‖A y‖ ≤ ‖T‖+ε := by
++    by_contra! Hlt
++    exact (not_lt_of_ge H3) (mul_lt_mul_of_pos_right Hlt hn)
+   dsimp [ε] at H4
+   linarith
+ 
+--- a/Hartley/Extensions/EvolutionUniquenessV61.lean
++++ b/Hartley/Extensions/EvolutionUniquenessV61.lean
+@@ -89,7 +89,7 @@
+   apply boundedOrbit_unique_v61_candidate B (L x) (fun s => L (boundedOrbitV59 A x s))
+   · rw [boundedOrbit_zero_v59_candidate]
+   · intro s hs
+-    have H := L.hasFDerivAt.comp_hasDerivAt (boundedOrbit_derivative_v59_candidate A x s)
++    have H := L.hasFDerivAt.comp_hasDerivAt s (boundedOrbit_derivative_v59_candidate A x s)
+     simpa [Function.comp_def,hL] using H
+   · exact ht
+ end Orbit
+--- a/Hartley/Extensions/SpectralConjugacy.lean
++++ b/Hartley/Extensions/SpectralConjugacy.lean
+@@ -222,8 +222,10 @@
+           rw [norm_sub_rev]
+           exact hres
+     have J : 1 ≤ ‖R‖*ε := by
+-      apply (mul_le_mul_right₀ (norm_pos_iff.mpr hx)).mp
+-      simpa [mul_assoc] using hnorm
++      have Hle : (1 : ℝ)*‖x‖ ≤ (‖R‖*ε)*‖x‖ := by
++        simpa [mul_assoc] using hnorm
++      by_contra! Hlt
++      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt (norm_pos_iff.mpr hx))
+     dsimp [ε] at J
+     have hp : 0 < 2*(‖R‖+1) := by positivity
+     rw [← div_eq_mul_inv,le_div_iff₀ hp] at J

@@ -38,11 +38,14 @@ theorem physical_neighborhood_positive_v53_candidate {d : ℕ} (h : ℝ) (hh : 0
     have hu : y j ≤ Real.pi/h := hy.2 j
     constructor
     · calc
-        -Real.pi/h < t*(-Real.pi/h) := by nlinarith [mul_pos (sub_pos.mpr ht.2) hp]
+        -Real.pi/h < t*(-Real.pi/h) := by
+          simpa only [one_mul, ← neg_div] using
+            (mul_lt_mul_of_neg_right ht.2 (neg_lt_zero.mpr hp))
         _ ≤ f t j := mul_le_mul_of_nonneg_left hl ht.1.le
     · calc
         f t j ≤ t*(Real.pi/h) := mul_le_mul_of_nonneg_left hu ht.1.le
-        _ < Real.pi/h := by nlinarith [mul_pos (sub_pos.mpr ht.2) hp]
+        _ < Real.pi/h := by
+          simpa only [one_mul] using (mul_lt_mul_of_pos_right ht.2 hp)
   have he : ∃ t ∈ Ioo (0:ℝ) 1, f t ∈ U := by
     by_contra! H
     have hs : Ioo (0:ℝ) 1 ⊆ f ⁻¹' Uᶜ := fun t ht => H t ht
@@ -61,7 +64,7 @@ theorem physical_neighborhood_positive_v53_candidate {d : ℕ} (h : ℝ) (hh : 0
     unfold freqMeasure
     rw [Measure.smul_apply,Measure.restrict_apply hv.measurableSet,
       Set.inter_eq_left.mpr hvsub,smul_eq_mul]
-    exact mul_pos (ENNReal.ofReal_pos.mpr (by positivity)) hp
+    exact ENNReal.mul_pos_iff.mpr ⟨ENNReal.ofReal_pos.mpr (by positivity), hp⟩
   exact hm.trans_le (measure_mono (fun x hx => hx.1))
 
 /-- Pointwise maxima of continuous symbols cannot hide on null boundary sets. -/
@@ -129,7 +132,10 @@ noncomputable def physicalMultiplier53 {d : ℕ} (h : ℝ) (A : Frequency d → 
          physicalMulVector53_ae h A ha M hM hb G,Lp.coeFn_smul c G,
          Lp.coeFn_smul c (physicalMulVector53 h A ha M hM hb G)] with y h1 h2 h3 h4
        simp only [Pi.smul_apply,smul_eq_mul] at h3 h4
-       rw [h1,h4,h2,h3]
+       rw [h1]
+       change A y * (c • G : PhysicalL2 d h) y =
+         (c • physicalMulVector53 h A ha M hM hb G : PhysicalL2 d h) y
+       rw [h4,h2,h3]
        ring } : PhysicalL2 d h →ₗ[ℂ] PhysicalL2 d h).mkContinuous M
      (physicalMulVector53_norm h A ha M hM hb)
 
@@ -151,7 +157,7 @@ theorem physical_indicator_v53_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have hf : MemLp F 2 (freqMeasure d h) := by
     apply MemLp.of_bound (C := 1)
     · exact (measurable_const.indicator hv).aestronglyMeasurable
-    · exact Eventually.of_forall (fun y => by by_cases H : y ∈ V <;> simp [F,Set.indicator,H])
+    · exact Eventually.of_forall (fun y => by by_cases H : y ∈ V <;> simp [F,H])
   let G := hf.toLp F
   have he : (G : Frequency d → ℂ) =ᵐ[freqMeasure d h] F := MemLp.coeFn_toLp hf
   refine ⟨G,?_,he⟩
@@ -162,7 +168,7 @@ theorem physical_indicator_v53_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   have H1 : ∀ᵐ y ∂freqMeasure d h, y ∉ V := by
     filter_upwards [H0] with y hy
     intro hyV
-    simpa [F,Set.indicator_of_mem hyV] using hy
+    simp [F,Set.indicator_of_mem hyV] at hy
   have hz : freqMeasure d h V = 0 := by simpa [ae_iff] using H1
   exact hp.ne' hz
 
@@ -185,11 +191,17 @@ theorem physical_approx_eigen_v53_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       physicalMultiplier53_ae h A ha.measurable M hM hb G,Lp.coeFn_smul (A y₀) G,hGe] with y h1 h2 h3 h4
     change ‖B y‖ ≤ ‖(ε:ℂ)*G y‖
     have E : B y = (A y-A y₀)*G y := by
-      dsimp [B]; rw [h1,h2,h3]; simp [Pi.sub_apply,Pi.smul_apply,smul_eq_mul,sub_mul]
+      calc
+        B y = (physicalMultiplier53 h A ha.measurable M hM hb G) y - (A y₀ • G : PhysicalL2 d h) y := by
+          simpa only [Pi.sub_apply] using h1
+        _ = (A y-A y₀)*G y := by
+          rw [h2,h3]
+          simp only [Pi.smul_apply,smul_eq_mul,sub_mul]
     rw [E,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hε]
     by_cases hyV : y ∈ V
     · exact mul_le_mul_of_nonneg_right (le_of_lt hyV) (norm_nonneg _)
-    · rw [show G y = 0 by simpa [Set.indicator_of_notMem hyV] using h4,mul_zero,mul_zero]
+    · have hz : G y = 0 := by simpa [Set.indicator_of_notMem hyV] using h4
+      simp [hz]
   have E : eLpNorm (fun y => (ε:ℂ)*G y) 2 (freqMeasure d h) =
       ENNReal.ofReal ε*eLpNorm G 2 (freqMeasure d h) := by
     simpa [Pi.smul_apply,smul_eq_mul,← ofReal_norm_eq_enorm,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hε] using
@@ -217,7 +229,9 @@ theorem physicalMultiplier53_lower {d : ℕ} (h : ℝ) (hh : 0 < h)
   have H2 := T.le_opNorm G
   have H3 : ‖A y‖*‖G‖ ≤ (‖T‖+ε)*‖G‖ := by
     rw [add_mul]; exact H1.trans (add_le_add H2 herr)
-  have H4 := (mul_le_mul_right₀ hn).mp H3
+  have H4 : ‖A y‖ ≤ ‖T‖+ε := by
+    by_contra! Hlt
+    exact (not_lt_of_ge H3) (mul_lt_mul_of_pos_right Hlt hn)
   dsimp [ε] at H4
   linarith
 
