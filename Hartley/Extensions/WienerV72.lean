@@ -36,6 +36,7 @@ theorem fourier_wiener_v72_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       exact (add_left_cancel J).symm
     mul_zero := by
       intro x
+      change physicalL1Product h hh x 0 = 0
       rw [physicalL1Product_comm_candidate h hh x 0]
       have E := physicalL1Product_add_v48_candidate h hh (0:A) 0 x
       rw [zero_add] at E

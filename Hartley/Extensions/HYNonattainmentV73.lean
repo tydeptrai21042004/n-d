@@ -56,7 +56,8 @@ theorem joint_strict_22top_v73_candidate {d : ℕ} (f g : FinSeq d) (hf : f ≠ 
     seqNorm 1 ⊤ (convH 1 f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm 1 2 f * seqNorm 1 2 g := by
   classical
   let s := insert (0 : Lattice d) (hartleyOutput f.support g.support)
-  obtain ⟨m,hm,hmax⟩ := Finset.exists_max_image s (fun n => ‖convH 1 f g n‖ₑ) (Finset.nonempty_insert _ _)
+  have hs : s.Nonempty := ⟨0, by simp [s]⟩
+  obtain ⟨m,hm,hmax⟩ := Finset.exists_max_image s (fun n => ‖convH 1 f g n‖ₑ) hs
   have H : seqNorm 1 ⊤ (convH 1 f g) ≤ ‖convH 1 f g m‖ₑ := by
     rw [lattice_norm_top 1 (by norm_num)]
     apply iSup_le; intro n
@@ -69,7 +70,12 @@ theorem joint_strict_22top_v73_candidate {d : ℕ} (f g : FinSeq d) (hf : f ≠ 
       simp
   apply H.trans_lt
   rw [← ofReal_norm_eq_enorm,hartley_point_pairing_v56_candidate]
-  apply (finite_pair_holder_v51_candidate f.support f (convH 1 (Finsupp.single m (1:ℂ)) g) 2 2 (by norm_num)).trans_lt
+  apply (finite_pair_holder_v51_candidate f.support f (convH 1 (Finsupp.single m (1:ℂ)) g) 2 2 (by
+    calc
+      (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+      _ = 1 := by
+        rw [← div_eq_mul_inv]
+        exact ENNReal.div_self (by norm_num) (by simp))).trans_lt
   have hp : (Finsupp.single m (1:ℂ) : FinSeq d) ≠ 0 := by
     intro E; have K := congrArg (fun u : FinSeq d => u m) E; simp at K
   have J := joint_strict_122_v73_candidate (Finsupp.single m (1:ℂ)) g hp hg
@@ -95,7 +101,13 @@ theorem mixed_strict_endpoints_v73_candidate {d : ℕ} (f g : FinSeq d) (hf : f 
     simpa [E,phi,mix] using J.symm
   have hn : seqNorm 1 2 u = seqNorm 1 2 f := by rw [Eu,phiInv_seqNorm_two 1 (by norm_num)]
   have E : convH 1 u g = convHF 1 f g := by
-    have J := joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) u g
+    have J := joint_eq_mixed_phi_full_candidate 1 (by norm_num) 2 2 ⊤ (by
+          norm_num [Targets.YoungAdmissible]
+          calc
+            (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+            _ = 1 := by
+              rw [← div_eq_mul_inv]
+              exact ENNReal.div_self (by norm_num) (by simp)) u g
       (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) u) (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g)
     simpa only [Ep] using J
   rw [← E,← hn]
@@ -138,9 +150,21 @@ theorem hy_nonattainment_v73_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     seqNorm h ⊤ (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 2 g := by
   exact ⟨strict_young_weight_v73_candidate (@convH d) h hh 1 2 2 (by norm_num [Targets.YoungAdmissible]) (convH_scale h) f g _ (joint_strict_122_v73_candidate f g hf hg),
     strict_young_weight_v73_candidate (@convH d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convH_scale h) f g _ (joint_strict_212_v73_candidate f g hf hg),
-    strict_young_weight_v73_candidate (@convH d) h hh 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) (convH_scale h) f g _ (joint_strict_22top_v73_candidate f g hf hg),
+    strict_young_weight_v73_candidate (@convH d) h hh 2 2 ⊤ (by
+          norm_num [Targets.YoungAdmissible]
+          calc
+            (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+            _ = 1 := by
+              rw [← div_eq_mul_inv]
+              exact ENNReal.div_self (by norm_num) (by simp)) (convH_scale h) f g _ (joint_strict_22top_v73_candidate f g hf hg),
     strict_young_weight_v73_candidate (@convHF d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).1,
-    strict_young_weight_v73_candidate (@convHF d) h hh 2 2 ⊤ (by norm_num [Targets.YoungAdmissible]) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).2⟩
+    strict_young_weight_v73_candidate (@convHF d) h hh 2 2 ⊤ (by
+          norm_num [Targets.YoungAdmissible]
+          calc
+            (2:ℝ≥0∞)⁻¹ + 2⁻¹ = 2 * 2⁻¹ := by rw [two_mul]
+            _ = 1 := by
+              rw [← div_eq_mul_inv]
+              exact ENNReal.div_self (by norm_num) (by simp)) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).2⟩
 
 /-- Finite-support sharp constants are bounded by the full-space constants. -/
 theorem K_finite_le_full_v73_candidate {d : ℕ} (B : Targets.Product d)
@@ -178,7 +202,7 @@ theorem hyConvolutionAll_v73_candidate :
       seqNorm h ⊤ (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 2 g) := by
   refine ⟨hyConvolution_candidate,sharpEndpoints_v56_candidate,?_,?_⟩
   · intro d h p q r hh ha hp hq hr
-    have H := hy_convolution_pointwise_candidate h hh p q r ha hp hq hr
+    have H := hy_convolution_pointwise_candidate (d:=d) h hh p q r ha hp hq hr
     refine ⟨H,(K_H_HF_lower_one (d:=d) h hh p q r ha).2,?_⟩
     exact (K_finite_le_full_v73_candidate (@convHF d) h hh p q r ha).trans
       (KFull_le_of_bound _ h hh p q r ha _ (fun f g hf hg => (H f g hf hg).1))

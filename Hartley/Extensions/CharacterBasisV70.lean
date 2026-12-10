@@ -87,7 +87,7 @@ theorem character_frequency_v70_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     push_cast
     rw [neg_neg]
     have P : (‖z j‖:ℂ)*Complex.exp ((Complex.arg (z j):ℂ)*Complex.I) = z j := by
-      first | exact Complex.norm_mul_exp_arg_mul_I (z j) | exact?
+      exact Complex.norm_mul_exp_arg_mul_I (z j)
     simpa [hz] using P.symm
 
 /-- The coordinate character determines the continuous functional on all l1,

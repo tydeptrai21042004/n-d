@@ -21,7 +21,7 @@ theorem character_level_ae_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       unfold freqMeasure
       rw [Measure.smul_apply,Measure.restrict_apply]
       · rw [measure_mono_null Set.inter_subset_left E,smul_eq_mul,mul_zero]
-      · exact ((phase_continuous h n).isClosed_preimage _ isClosed_singleton).measurableSet
+      · exact (isClosed_singleton.preimage (phase_continuous h n)).measurableSet
     filter_upwards [ae_all_iff.mpr N] with y hy
     intro E
     have P : fourierKernel (phase h n y - phase h n y₀) = 1 := by

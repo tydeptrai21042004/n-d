@@ -30,7 +30,7 @@ noncomputable def physicalToCoefficientsV70 {d : ℕ} (h : ℝ) (hh : 0 < h) :
   rw [seqNorm,← Lp.enorm_def,← ofReal_norm_eq_enorm] at H
   have E := congrArg ENNReal.toReal H
   simp only [ENNReal.toReal_ofReal (norm_nonneg _)] at E
-  simpa [L,W,E]
+  simp [L,W,E]
 
 theorem physicalToCoefficients_sequence_v70_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (x : PhysicalLpV61 d h 2) :
@@ -135,9 +135,10 @@ theorem laplacianAll_v70_candidate (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 < h)
     let B := (-A).restrictScalars ℝ
     refine ⟨boundedOrbit_semigroup_v69_candidate B,?_,?_,?_⟩
     · exact continuous_iff_continuousAt.mpr (fun t => (hasDerivAt_exp_smul_const' B t).continuousAt)
-    · simpa [NormedSpace.exp_zero] using hasDerivAt_exp_smul_const' B (0:ℝ)
+    · change HasDerivAt (fun t : ℝ => NormedSpace.exp ℝ (t • B)) B 0
+      simpa only [zero_smul, NormedSpace.exp_zero, mul_one, one_mul] using
+        hasDerivAt_exp_smul_const' B (0:ℝ)
     · intro t ht x
-      dsimp only
       let u := boundedOrbitV59 B x t
       let f := unweightedCoefficients h x
       have hf := unweightedCoefficients_mem_candidate h hh x
