@@ -149,7 +149,7 @@ theorem hy_nonattainment_v73_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     seqNorm h 2 (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 1 g ∧
     seqNorm h ⊤ (convHF h f g) < ENNReal.ofReal (Real.sqrt 2) * seqNorm h 2 f * seqNorm h 2 g := by
   exact ⟨strict_young_weight_v73_candidate (@convH d) h hh 1 2 2 (by norm_num [Targets.YoungAdmissible]) (convH_scale h) f g _ (joint_strict_122_v73_candidate f g hf hg),
-    strict_young_weight_v73_candidate (@convH d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convH_scale h) f g _ (joint_strict_212_v73_candidate f g hf hg),
+    strict_young_weight_v73_candidate (@convH d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible]; exact add_comm _ _) (convH_scale h) f g _ (joint_strict_212_v73_candidate f g hf hg),
     strict_young_weight_v73_candidate (@convH d) h hh 2 2 ⊤ (by
           norm_num [Targets.YoungAdmissible]
           calc
@@ -157,7 +157,7 @@ theorem hy_nonattainment_v73_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
             _ = 1 := by
               rw [← div_eq_mul_inv]
               exact ENNReal.div_self (by norm_num) (by simp)) (convH_scale h) f g _ (joint_strict_22top_v73_candidate f g hf hg),
-    strict_young_weight_v73_candidate (@convHF d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible] <;> exact add_comm _ _) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).1,
+    strict_young_weight_v73_candidate (@convHF d) h hh 2 1 2 (by norm_num [Targets.YoungAdmissible]; exact add_comm _ _) (convHF_scale h) f g _ (mixed_strict_endpoints_v73_candidate f g hf hg).1,
     strict_young_weight_v73_candidate (@convHF d) h hh 2 2 ⊤ (by
           norm_num [Targets.YoungAdmissible]
           calc

@@ -16,7 +16,8 @@ theorem infiniteTensor_sep_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) _
       ((lineLatticeEquiv.summable_iff.mpr (seqMem_one_summable h hh _ (hf j))).mul_right (Real.sqrt 2))
     intro k
-    rw [F,norm_mul,Complex.norm_real,Real.norm_eq_abs]
+    dsimp only [F]
+    rw [norm_mul,Complex.norm_real,Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_left (cas_abs_bound _) (norm_nonneg _)
   unfold sepHartley
   have E : (fun n : Lattice d => infiniteTensor f n * ∏ j, (cas (h*(n j:ℝ)*y j):ℂ)) =
@@ -37,14 +38,17 @@ theorem tensor_delta_v74_candidate {d : ℕ} (h : ℝ) (m : Lattice d) :
   funext n
   by_cases he : n=m
   · subst n
-    simp [infiniteTensor,delta,Finset.prod_const,inv_pow]
+    simp [infiniteTensor,delta,Finset.prod_const]
   · have H : ∃ j, n j ≠ m j := by
       by_contra! H; exact he (funext H)
     obtain ⟨j,hj⟩ := H
     rw [show delta h m n = 0 by simp [delta,he]]
     unfold infiniteTensor
     apply Finset.prod_eq_zero (Finset.mem_univ j)
-    simp [delta,hj,lineLatticeEquiv]
+    have hj' : lineLatticeEquiv (n j) ≠ lineLatticeEquiv (m j) :=
+      fun E => hj (lineLatticeEquiv.injective E)
+    change delta h (lineLatticeEquiv (m j)) (lineLatticeEquiv (n j)) = 0
+    simp only [delta, if_neg hj']
 
 /-- Factorization of separable convolution on arbitrary distinct factors. -/
 theorem infiniteTensor_convSep_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -84,11 +88,19 @@ theorem sep_collision_norm_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (m k :
     have B : lineLatticeEquiv (k j) = 0 ↔ k j = 0 := by simp [lineLatticeEquiv,funext_iff]
     have C : lineLatticeEquiv (m j) = -lineLatticeEquiv (k j) ↔ m j+k j = 0 := by
       simp [lineLatticeEquiv,funext_iff,eq_neg_iff_add_eq_zero]
-    rw [A,B,C]
-    split_ifs <;> simp_all
-  simp_rw [E]
-  rw [← Finset.prod_filter]
-  simp
+    simp only [A,B,C]
+    by_cases H : m j = 0 ∨ k j = 0 ∨ m j+k j = 0
+    · have H' : ¬ (m j ≠ 0 ∧ k j ≠ 0 ∧ m j+k j ≠ 0) := by tauto
+      rw [if_pos H, if_neg H']
+    · have H' : m j ≠ 0 ∧ k j ≠ 0 ∧ m j+k j ≠ 0 := by tauto
+      rw [if_neg H, if_pos H']
+  change (∏ j : Fin d, seqNorm h 1 (convH h (f j) (g j))) = _
+  calc
+    _ = ∏ j : Fin d, (if m j ≠ 0 ∧ k j ≠ 0 ∧ m j+k j ≠ 0 then (2:ℝ≥0∞) else 1) :=
+      Finset.prod_congr rfl (fun j _ => E j)
+    _ = ∏ j ∈ Finset.univ.filter (fun j : Fin d => m j ≠ 0 ∧ k j ≠ 0 ∧ m j+k j ≠ 0), (2:ℝ≥0∞) := by
+      rw [Finset.prod_filter]
+    _ = _ := by rw [Finset.prod_const]
 
 /-- The spacing independence claimed in the sharp-constant proposition,
 for each of the three actual products and every admissible exponent triple. -/
