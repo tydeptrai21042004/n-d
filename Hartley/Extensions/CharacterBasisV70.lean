@@ -39,7 +39,7 @@ theorem lattice_character_basis_v70_candidate {d : ℕ} (a b : Lattice d → ℂ
   funext n
   have D : (∑ j : Fin d, n j • basisVec j) = n := by
     funext k
-    simp [Finset.sum_apply,Pi.smul_apply,basisVec,zsmul_eq_mul,smul_eq_mul]
+    simp [Finset.sum_apply,basisVec,zsmul_eq_mul]
   have hs : ∀ j : Fin d, basisVec j ∈ S := he
   have H : (∑ j : Fin d, n j • basisVec j) ∈ S :=
     S.sum_mem (fun j _ => S.zsmul_mem (hs j) (n j))
@@ -81,7 +81,7 @@ theorem character_frequency_v70_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     · exact (div_le_div_iff_of_pos_right hh).mpr (by linarith [Complex.neg_pi_lt_arg (z j)])
   · intro j
     change z j = fourierKernel (h*(-Complex.arg (z j)/h))
-    rw [show h*(-Complex.arg (z j)/h) = -Complex.arg (z j) by field_simp [hh.ne']; ring]
+    rw [show h*(-Complex.arg (z j)/h) = -Complex.arg (z j) by field_simp [hh.ne']]
     have hz : ‖z j‖ = 1 := character_atom_unit_v68_candidate h hh χ hχ hunit (basisVec j)
     unfold fourierKernel
     push_cast
@@ -106,11 +106,8 @@ theorem character_fourier_v70_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     exact ha m
   apply lp.ext_continuousLinearMap (by norm_num : (1:ℝ≥0∞) ≠ ⊤)
   intro m
-  ext c
-  have E : lp.single 1 m c = c • characterAtomV70 h hh m := by
-    rw [characterAtom_single_v70_candidate h hh]
-    ext k; by_cases hk : k=m <;> simp [lp.single_apply,hk]
-  change χ (lp.single 1 m c) = heatFourierEval h hh y (lp.single 1 m c)
-  rw [E,map_smul,map_smul,evalAtom]
+  ext
+  change χ (lp.single 1 m (1:ℂ)) = heatFourierEval h hh y (lp.single 1 m (1:ℂ))
+  simpa only [characterAtom_single_v70_candidate h hh m] using evalAtom m
 
 end Hartley

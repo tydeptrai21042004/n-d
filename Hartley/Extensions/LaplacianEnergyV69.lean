@@ -62,7 +62,6 @@ theorem edge_energy_v69_candidate {d : ℕ} (f : Seq d) (v : Lattice d)
   rw [show (fun n => (2*f n-f (n+v)-f (n-v))*(starRingEnd ℂ) (f n)) =
     (fun n => 2*(f n*(starRingEnd ℂ) (f n))-f (n+v)*(starRingEnd ℂ) (f n)-f (n-v)*(starRingEnd ℂ) (f n)) by funext n; ring]
   rw [((A.mul_left 2).sub B).tsum_sub C,(A.mul_left 2).tsum_sub B,tsum_mul_left]
-  rw [Complex.ofReal_tsum]
   simp_rw [point]
   rw [((E.add A).sub B).tsum_sub D,(E.add A).tsum_sub B,E.tsum_add A,reindex1,reindex2]
   ring
@@ -118,7 +117,7 @@ theorem laplacian_energy_v69_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   simp_rw [u,edge_energy_v69_candidate f _ S]
   push_cast
   have hz : (h:ℂ) ≠ 0 := by exact_mod_cast hh.ne'
-  field_simp [hz] <;> ring
+  field_simp [hz]
 
 /-- Nonnegativity follows from the exact energy identity, rather than from
 an assumption on an abstract multiplier. -/

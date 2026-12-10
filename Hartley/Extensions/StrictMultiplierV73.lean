@@ -108,7 +108,7 @@ theorem strict_l2_comparison_v73_candidate {d : ℕ} (F G : Frequency d → ℂ)
   have hU : 0 ≤ ∫ y, U y ∂freqMeasure d 1 := integral_nonneg (fun y => sq_nonneg _)
   rw [freqNorm,bounded_eLpNorm_formula F hF M hM bF 2 (by norm_num) (by norm_num),
       freqNorm,bounded_eLpNorm_formula G hG M hM bG 2 (by norm_num) (by norm_num)]
-  simp only [ENNReal.toReal_ofNat,Real.rpow_natCast]
+  simp only [ENNReal.toReal_ofNat,Real.rpow_two]
   exact (ENNReal.rpow_lt_rpow_iff (by norm_num : 0 < (1:ℝ)/2)).mpr
     ((ENNReal.ofReal_lt_ofReal_iff (hU.trans_lt hI)).mpr hI)
 

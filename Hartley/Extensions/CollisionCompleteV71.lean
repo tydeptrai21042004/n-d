@@ -154,10 +154,10 @@ theorem mixed_special_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   constructor
   · rw [E,indexed_atom_norm_v71_candidate h hh x hx c]
     simp only [c,Fin.sum_univ_succ,Matrix.cons_val_zero,Matrix.cons_val_succ,mixed_collision_coefficient_v71_candidate.1]
-    congr 1; norm_num [norm_div,Complex.norm_I] <;> ring
+    congr 1; norm_num [norm_div,Complex.norm_I]; ring
   · rw [F,indexed_atom_norm_v71_candidate h hh x hx b]
     simp only [b,Fin.sum_univ_succ,Matrix.cons_val_zero,Matrix.cons_val_succ,mixed_collision_coefficient_v71_candidate.2]
-    congr 1; norm_num [norm_div,Complex.norm_I,norm_neg] <;> ring
+    congr 1; norm_num [norm_div,Complex.norm_I,norm_neg]; ring
 
 /-- Mixed right identity defect on a nonzero atom. -/
 theorem mixed_zero_right_norm_v71_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
