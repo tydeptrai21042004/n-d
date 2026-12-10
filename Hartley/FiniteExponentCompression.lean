@@ -134,7 +134,7 @@ theorem compressed_norm_eventual {d : ℕ} (f : FinSeq d) (hf : f ≠ 0) (q : �
   exact E.symm
 
 /-- Candidate closing the finite-q clause of the manuscript's compression
-lemma for the actual g_N in the one-dimensional FinSeq space. -/
+result for the actual g_N in the one-dimensional FinSeq space. -/
 theorem compression_norm_finite_candidate {d : ℕ} (f : FinSeq d) (hf : f ≠ 0)
     (q : ℝ≥0∞) (hq : q ≠ 0) (ht : q ≠ ⊤) :
     Tendsto (fun N : ℕ => freqNorm 1 q (jointHartley 1 (transformPush (encodeOne (N : ℤ)) f))) atTop

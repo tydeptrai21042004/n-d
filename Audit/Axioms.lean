@@ -652,7 +652,6 @@ import Hartley
 #print axioms Hartley.bounded_eLpNorm_formula
 #print axioms Hartley.charPoly_norm_limit
 #print axioms Hartley.compressed_norm_eventual
-#print axioms Hartley.for
 #print axioms Hartley.compression_norm_finite_candidate
 #print axioms Hartley.joint_dimension_finite_conjugate_candidate
 #print axioms Hartley.joint_dimension_interior_candidate
