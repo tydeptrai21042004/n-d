@@ -15,7 +15,7 @@ theorem exponential_diagonal_v66_candidate (z w : ℂ) (k : ℕ) :
   let F : ℕ × ℕ → ℂ := fun p => (z^p.1/(Nat.factorial p.1:ℂ))*(w^p.2/(Nat.factorial p.2:ℂ))
   calc
     _ = ∑' p : {p : ℕ × ℕ // p.1=p.2+k}, F p.val := by
-      rw [tsum_subtype]
+      rw [tsum_subtype ({p : ℕ × ℕ | p.1 = p.2+k} : Set (ℕ × ℕ)) F]
       apply tsum_congr; intro p
       have E : (p.1:ℤ)-(p.2:ℤ)=(k:ℤ) ↔ p.1=p.2+k := by omega
       simp [Set.indicator,F,E]
@@ -60,7 +60,7 @@ theorem besselI_cosine_v66_candidate (x : ℝ) (k : ℤ) :
   congr 1
   have E : fourierKernel (y 0)+fourierKernel (-y 0) = (2*Real.cos (y 0):ℝ) := by
     apply Complex.ext <;> simp [fourierKernel,Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im,
-      Real.cos_neg,Real.sin_neg] <;> ring
+      Real.cos_neg,Real.sin_neg,Complex.cos_ofReal_re] <;> ring
   rw [← mul_add,E]
   push_cast; ring
 
@@ -99,7 +99,8 @@ theorem freq_complex_product_v66_candidate {d : ℕ} (g : Fin d → ℝ → ℂ)
     ENNReal.toReal_ofReal (by positivity : 0 ≤ (2*Real.pi)⁻¹),Complex.real_smul]
   rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
   push_cast
-  simp [inv_pow] <;> ring
+  simp only [rawCircle,one_div]
+  ring
 
 /-- One normalized circle coefficient, including the exp(-s) factor. -/
 theorem heat_circle_coefficient_v66_candidate (x : ℝ) (k : ℤ) :
@@ -111,7 +112,7 @@ theorem heat_circle_coefficient_v66_candidate (x : ℝ) (k : ℤ) :
   unfold inverseFourier at H
   have E : (fun y : Frequency 1 => (Real.exp (2*x*Real.cos (y 0)):ℂ)*
       fourierKernel (-(phase 1 (fun _ => k) y))) = fun y => g (y 0) := by
-    funext y; simp [g,phase,Fin.sum_univ_one]; congr 2 <;> ring
+    funext y; simp [g,phase]
   rw [E,← integral_map (measurable_pi_apply (0:Fin 1)).aemeasurable hg.aestronglyMeasurable,
     freqMeasure_eval (0:Fin 1)] at H
   have E' : (fun t => ((Real.exp (-2*x)*Real.exp (2*x*Real.cos t):ℝ):ℂ)*fourierKernel (-(k:ℝ)*t)) =
@@ -150,21 +151,14 @@ theorem heatBesselIdentity_v66_candidate : Targets.HeatBesselIdentity := by
       fun y => ∏ j, g j (y j) := by
     funext y
     unfold G g phase
-    simp only [one_mul,← Finset.prod_mul_distrib,← Finset.sum_neg_distrib]
-    congr 1
-    have H (s : Finset (Fin d)) : fourierKernel (∑ j ∈ s, -(n j:ℝ)*y j) =
-        ∏ j ∈ s, fourierKernel (-(n j:ℝ)*y j) := by
-      classical
-      induction s using Finset.induction_on with
-      | empty => simp [fourierKernel]
-      | @insert j s hj ih => rw [Finset.sum_insert hj,Finset.prod_insert hj,fourierKernel_add,ih]
-    simpa only [← neg_mul,Finset.sum_neg_distrib] using H Finset.univ
+    rw [Finset.prod_mul_distrib,← fourierKernel_finset_sum]
+    simp only [one_mul,neg_mul,Finset.sum_neg_distrib]
   rw [E,freq_complex_product_v66_candidate g (by intro j; unfold g fourierKernel; fun_prop)]
   simp_rw [g,heat_circle_coefficient_v66_candidate]
   unfold heatBessel
-  rw [← Complex.ofReal_prod,Complex.real_smul]
-  push_cast
+  rw [← Complex.ofReal_prod,Complex.real_smul,← Complex.ofReal_mul]
   have X : 2*x=2*t/h^2 := by unfold x; ring
-  simp [X]
+  have Xn : -2*x= -(2*t/h^2) := by unfold x; ring
+  rw [Xn,X]
 
 end Hartley

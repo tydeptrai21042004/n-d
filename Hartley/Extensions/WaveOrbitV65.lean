@@ -13,18 +13,26 @@ theorem waveSymbol_derivatives_v65_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c
       ((-(c^2*omega h y):ℝ) • waveSinSymbol h c t y) t ∧
     HasDerivAt (fun s => waveSinSymbol h c s y) (waveCosSymbol h c t y) t := by
   have hC (s : ℝ) : ((waveCosSymbol h c s y).re:ℂ) = waveCosSymbol h c s y := by
-    simp [waveCosSymbol]
+    simp only [waveCosSymbol,Complex.ofReal_re]
   have hS (s : ℝ) : ((waveSinSymbol h c s y).re:ℂ) = waveSinSymbol h c s y := by
-    by_cases E : omega h y = 0 <;> simp [waveSinSymbol,E]
+    by_cases E : omega h y = 0
+    · simp only [waveSinSymbol,if_pos E,Complex.ofReal_re]
+    · simp only [waveSinSymbol,if_neg E,Complex.ofReal_re]
+  have C : (fun s : ℝ => ((waveCosSymbol h c s y).re:ℂ)) =
+      fun s => waveCosSymbol h c s y := funext hC
+  have S : (fun s : ℝ => ((waveSinSymbol h c s y).re:ℂ)) =
+      fun s => waveSinSymbol h c s y := funext hS
   constructor
   · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_cos_system_candidate h c t hc y)
-    convert H using 1
-    · funext s; exact (hC s).symm
-    · rw [← hS t]; simp [Complex.real_smul] <;> ring
+    change HasDerivAt (fun s : ℝ => ((waveCosSymbol h c s y).re:ℂ))
+      ((-(c^2*omega h y)*(waveSinSymbol h c t y).re : ℝ):ℂ) t at H
+    rw [C,Complex.ofReal_mul,hS t] at H
+    simpa only [Complex.real_smul] using H
   · have H := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (wave_sin_derivative_candidate h c t hc y)
-    convert H using 1
-    · funext s; exact (hS s).symm
-    · simpa using (hC t).symm
+    change HasDerivAt (fun s : ℝ => ((waveSinSymbol h c s y).re:ℂ))
+      ((waveCosSymbol h c t y).re:ℂ) t at H
+    rw [S,hC t] at H
+    exact H
 
 /-- Fourier evaluation sends the actual coefficient-space wave block to
 its scalar block. The second component is the initial-velocity channel. -/
@@ -44,9 +52,11 @@ theorem waveOrbit_fourier_v65_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc
     rcases v with ⟨a,b⟩
     rw [waveBlock_apply_v59_candidate,waveBlock_apply_v59_candidate]
     change (L b,L (c^2 • A a)) = (L b,c^2 • B (L a))
-    rw [map_smul]
-    congr 1
-    exact generator_Fourier_eval_v62_candidate h hh y a
+    have J : L (A a) = B (L a) := by
+      change heatFourierEval h hh y (convolutionGeneratorV59 h hh a) =
+        -(omega h y : ℂ) * heatFourierEval h hh y a
+      exact generator_Fourier_eval_v62_candidate h hh y a
+    rw [map_smul,J]
   have H := boundedOrbit_intertwine_v61_candidate (waveBlockV59 A c) (waveBlockV59 B c)
     P hP (x,z) t ht
   let a := L x
@@ -57,18 +67,19 @@ theorem waveOrbit_fourier_v65_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc
   have hv0 : v 0 = b := by simp [v,(wave_symbol_initial_candidate h c y).1,(wave_symbol_initial_candidate h c y).2]
   have hw (s : ℝ) : HasDerivAt w (v s) s := by
     obtain ⟨D,E⟩ := waveSymbol_derivatives_v65_candidate h c s hc y
-    convert (D.mul_const a).add (E.mul_const b) using 1 <;> simp [w,v,Complex.real_smul] <;> ring
+    convert (D.mul_const a).add (E.mul_const b) using 1 <;> simp [v,Complex.real_smul] <;> ring
   have hv (s : ℝ) : HasDerivAt v (c^2 • B (w s)) s := by
     obtain ⟨D,E⟩ := waveSymbol_derivatives_v65_candidate h c s hc y
     have J := ((E.mul_const a).const_smul (-(c^2*omega h y))).add (D.mul_const b)
-    convert J using 1 <;> simp [w,v,B,Complex.real_smul] <;> push_cast <;> ring
+    convert J using 1 <;> simp [w,B,Complex.real_smul] <;> push_cast <;> ring
   have K := waveBlock_unique_v61_candidate B c a b w v hw0 hv0 (fun s _ => hw s) (fun s _ => hv s) t ht
   have H1 := congrArg Prod.fst H
   have K1 := congrArg Prod.fst K
   change L (boundedOrbitV59 (waveBlockV59 A c) (x,z) t).1 =
     (boundedOrbitV59 (waveBlockV59 B c) (a,b) t).1 at H1
-  rw [H1,← K1]
-  rfl
+  change w t = (boundedOrbitV59 (waveBlockV59 B c) (a,b) t).1 at K1
+  change L (boundedOrbitV59 (waveBlockV59 A c) (x,z) t).1 = w t
+  exact H1.trans K1.symm
 
 /-- Identify the actual cosine and sine kernels with the two unit-seeded
 coefficient-space wave orbits. This uses Fourier injectivity, not a
@@ -138,7 +149,10 @@ theorem waveSolution_orbit_lp_v65_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h)
     rw [← show (f,0)+(0,g)=(f,g) by simp, boundedOrbitV59,map_add]
     rfl
   have H1 := congrArg Prod.fst H
-  change (boundedOrbitV59 (waveBlockV59 B c) (f,g) t).1 = _ at H1
+  change (boundedOrbitV59 (waveBlockV59 B c) (f,g) t).1 =
+    (boundedOrbitV59 (waveBlockV59 B c) (f,0) t).1 +
+      (boundedOrbitV59 (waveBlockV59 B c) (0,g) t).1 at H1
+  change ((boundedOrbitV59 (waveBlockV59 B c) (f,g) t).1 : Seq d) = _
   rw [H1,← F,← G]
   apply lattice_ae_eq_v61_candidate h hh
   filter_upwards [Lp.coeFn_add (kernelActionV64 h hh p f (boundedOrbitV59 (waveBlockV59 A c) (e,0) t).1)
@@ -190,7 +204,7 @@ theorem waveEquation_evolution_v65_candidate {d : ℕ} (h c : ℝ) (hh : 0 < h) 
       (by simp [ha,hb]) (by
         intro s hs
         rw [waveBlock_apply_v59_candidate]
-        first | exact (hA s hs).prod (hB s hs) | exact (hA s hs).prodMk (hB s hs)) t ht
+        exact (hA s hs).prodMk (hB s hs)) t ht
     exact ⟨congrArg Prod.fst H,congrArg Prod.snd H⟩
 
 end Hartley

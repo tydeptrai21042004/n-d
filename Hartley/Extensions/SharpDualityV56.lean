@@ -83,7 +83,10 @@ theorem point_norming_identity_v56_candidate {d : ℕ} (m : Lattice d) (g : FinS
   rw [seqNorm_finite_real u.support _ 2 (by norm_num) (by norm_num) (fun n hn => Finsupp.notMem_support_iff.mp hn)]
   simp only [ENNReal.toReal_ofNat,one_div]
   rw [show (2:ℝ)⁻¹ = (1:ℝ)/2 by norm_num,← Real.sqrt_eq_rpow]
-  rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _),Real.mul_self_sqrt (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
+  rw [← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
+  have hs : 0 ≤ ∑ x ∈ u.support, ‖u x‖^2 :=
+    Finset.sum_nonneg (fun x _ => sq_nonneg _)
+  exact congrArg ENNReal.ofReal (Real.mul_self_sqrt hs).symm
 
 /-- The same norming vector bounds both optimal infinity-output constants.
 For HF apply Phi to the first factor, preserving its l2 norm exactly. -/
@@ -140,7 +143,7 @@ theorem point_duality_bounds_v56_candidate {d : ℕ} (m : Lattice d) (g : FinSeq
   rw [hvN,← hfg] at L
   have cancel : (seqNorm 1 2 u * seqNorm 1 2 u) / (seqNorm 1 2 u * seqNorm 1 2 g) = seqNorm 1 2 u / seqNorm 1 2 g := by
     rw [mul_comm (seqNorm 1 2 u) (seqNorm 1 2 g)]
-    first | exact ENNReal.mul_div_mul_right _ _ h0 ht | exact?
+    exact ENNReal.mul_div_mul_right _ _ h0 ht
   have hg0 := seqNorm_ne_zero_of_ne_zero 1 (by norm_num) 2 (by norm_num) (g : Seq d)
     (fun E => hg (Finsupp.ext (congrFun E)))
   have hgT := (finsupp_seqMem 1 (by norm_num) 2 (by norm_num) g).2
@@ -228,7 +231,7 @@ theorem sharp_infinity_output_v56_candidate {d : ℕ} (hd : 0 < d) (h : ℝ) (hh
             rw [seqNorm_finite_real f.support _ 1 one_ne_zero ENNReal.one_ne_top (fun n hn => Finsupp.notMem_support_iff.mp hn)]
             simp only [ENNReal.toReal_one,Real.rpow_one,div_one]
             rw [ofReal_sum_nonnegative _ _ (fun n => norm_nonneg _)]
-            simp [ofReal_norm_eq_enorm]
+            simp
           rw [E1]; ac_rfl
     have Hsup : Targets.K (@convH d) 1 1 2 2 ≤ C := by
       unfold Targets.K

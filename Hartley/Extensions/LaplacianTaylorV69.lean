@@ -28,37 +28,37 @@ theorem cos_upper_six_v69_candidate : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1
   have H5 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + (1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + (1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + (1:ℝ) * Real.cos x)
     · intro x
-      convert ((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> ring
+      convert ((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1; ring
     · norm_num
     · exact H6
   have H4 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + (1:ℝ) * Real.sin x)
     · intro x
-      convert (((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H5
   have H3 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (-1:ℝ) * Real.cos x)
     · intro x
-      convert (((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H4
   have H2 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (-1:ℝ) * Real.sin x)
     · intro x
-      convert ((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert ((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H3
   have H1 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x) (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (1:ℝ) * Real.cos x)
     · intro x
-      convert ((((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert ((((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H2
   have H0 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (-1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (-1:ℝ) * Real.cos x) (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (1:ℝ) * Real.sin x)
     · intro x
-      convert (((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H1
   exact H0
@@ -71,37 +71,37 @@ theorem cos_lower_six_v69_candidate : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/
   have H5 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + (-1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + (-1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + (-1:ℝ) * Real.cos x)
     · intro x
-      convert ((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> ring
+      convert ((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1; ring
     · norm_num
     · exact H6
   have H4 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + (-1:ℝ) * Real.sin x)
     · intro x
-      convert (((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H5
   have H3 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x) (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + (1:ℝ) * Real.cos x)
     · intro x
-      convert (((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((((hasDerivAt_id x).pow 1).const_mul ((-1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((1:ℝ)/6))).add ((Real.hasDerivAt_sin x).const_mul (1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H4
   have H2 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x) (fun x => ((-1:ℝ)/1) * x^1 + ((1:ℝ)/6) * x^3 + (1:ℝ) * Real.sin x)
     · intro x
-      convert ((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert ((((hasDerivAt_const x ((1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((-1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((1:ℝ)/24))).add ((Real.hasDerivAt_cos x).const_mul (-1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H3
   have H1 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x) (fun x => ((1:ℝ)/1) * (1:ℝ) + ((-1:ℝ)/2) * x^2 + ((1:ℝ)/24) * x^4 + (-1:ℝ) * Real.cos x)
     · intro x
-      convert ((((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((-1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert ((((((hasDerivAt_id x).pow 1).const_mul ((1:ℝ)/1))).add (((hasDerivAt_id x).pow 3).const_mul ((-1:ℝ)/6))).add (((hasDerivAt_id x).pow 5).const_mul ((1:ℝ)/120))).add ((Real.hasDerivAt_sin x).const_mul (-1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H2
   have H0 : ∀ x : ℝ, 0 ≤ x → 0 ≤ (((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((-1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (1:ℝ) * Real.cos x) := by
     apply nonneg_from_derivative_v69_candidate (fun x => ((-1:ℝ)/1) * (1:ℝ) + ((1:ℝ)/2) * x^2 + ((-1:ℝ)/24) * x^4 + ((1:ℝ)/720) * x^6 + (1:ℝ) * Real.cos x) (fun x => ((1:ℝ)/1) * x^1 + ((-1:ℝ)/6) * x^3 + ((1:ℝ)/120) * x^5 + (-1:ℝ) * Real.sin x)
     · intro x
-      convert (((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((-1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1 <;> (try dsimp only [id]) <;> ring
+      convert (((((hasDerivAt_const x ((-1:ℝ)/1 * 1))).add (((hasDerivAt_id x).pow 2).const_mul ((1:ℝ)/2))).add (((hasDerivAt_id x).pow 4).const_mul ((-1:ℝ)/24))).add (((hasDerivAt_id x).pow 6).const_mul ((1:ℝ)/720))).add ((Real.hasDerivAt_cos x).const_mul (1:ℝ)) using 1; (try dsimp only [id]); ring
     · norm_num
     · exact H1
   exact H0
