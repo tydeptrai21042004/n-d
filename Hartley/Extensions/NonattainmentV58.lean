@@ -75,6 +75,9 @@ theorem unit_complex_sum_strict_v58_candidate (u v : ℂ) (hu : ‖u‖ = 1) (hv
     simp only [Complex.sq_norm,Complex.normSq_apply,Complex.sub_re,Complex.sub_im]
     ring
   have hdot : u.re*v.re+u.im*v.im < ‖u‖*‖v‖ := by rw [hu,hv] at E ⊢; nlinarith
-  simpa [hu,hv] using complex_triangle_strict_v58_candidate u v hdot
+  have H := complex_triangle_strict_v58_candidate u v hdot
+  rw [hu,hv] at H
+  norm_num at H
+  exact H
 
 end Hartley

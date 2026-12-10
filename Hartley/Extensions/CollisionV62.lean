@@ -16,27 +16,66 @@ theorem hartley_delta_formula_v62_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
     simp only [delta, eq_self, if_true]
     have h1 : n-m=j ↔ n=m+j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i-m i=j i at J
+        change n i=m i+j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=m i+j i at J
+        change n i-m i=j i
+        omega
     have h2 : m-n=j ↔ n=m-j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change m i-n i=j i at J
+        change n i=m i-j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=m i-j i at J
+        change m i-n i=j i
+        omega
     have h3 : n+m=j ↔ n=j-m := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i+m i=j i at J
+        change n i=j i-m i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=j i-m i at J
+        change n i+m i=j i
+        omega
     have h4 : -n-m=j ↔ n= -m-j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change -n i-m i=j i at J
+        change n i= -m i-j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i= -m i-j i at J
+        change -n i-m i=j i
+        omega
     simp only [h1,h2,h3,h4]
-    field_simp [hz] <;> ring
+    have hs : (h:ℂ)^d / 2 * ((h:ℂ)^d)⁻¹ = (1:ℂ)/2 := by
+      field_simp [hz]
+    rw [← mul_assoc,hs]
+    ring
   · intro k hk
     simp [delta,hk]
 
@@ -50,27 +89,66 @@ theorem mixed_delta_formula_v62_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
   · have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
     simp only [delta, eq_self, if_true]
     have h1 : n-m=j ↔ n=m+j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i-m i=j i at J
+        change n i=m i+j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=m i+j i at J
+        change n i-m i=j i
+        omega
     have h2 : m-n=j ↔ n=m-j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change m i-n i=j i at J
+        change n i=m i-j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=m i-j i at J
+        change m i-n i=j i
+        omega
     have h3 : n+m=j ↔ n=j-m := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i+m i=j i at J
+        change n i=j i-m i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i=j i-m i at J
+        change n i+m i=j i
+        omega
     have h4 : -n-m=j ↔ n= -m-j := by
-      constructor <;> intro H
-      · calc
-          _ = _ := by rw [← H]; abel
-      · rw [H]; abel
+      constructor
+      · intro H
+        funext i
+        have J := congrFun H i
+        change -n i-m i=j i at J
+        change n i= -m i-j i
+        omega
+      · intro H
+        funext i
+        have J := congrFun H i
+        change n i= -m i-j i at J
+        change -n i-m i=j i
+        omega
     simp only [h1,h2,h3,h4]
-    field_simp [hz] <;> ring
+    have hs : (h:ℂ)^d / 2 * ((h:ℂ)^d)⁻¹ = (1:ℂ)/2 := by
+      field_simp [hz]
+    rw [← mul_assoc,hs]
+    ring
   · intro k hk
     simp [delta,hk]
 

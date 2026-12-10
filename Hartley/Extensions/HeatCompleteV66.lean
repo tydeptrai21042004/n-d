@@ -1,4 +1,5 @@
 import Hartley.Extensions.BesselPhysicalV66
+import Hartley.Extensions.HeatStrictPositive
 
 open MeasureTheory
 open scoped ENNReal BigOperators

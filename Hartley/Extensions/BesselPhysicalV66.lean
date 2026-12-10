@@ -86,7 +86,7 @@ theorem inverseFourier_dilation_v66_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
 /-- Product integration for coordinate-dependent complex factors, not only
 identical real functions. -/
 theorem freq_complex_product_v66_candidate {d : ℕ} (g : Fin d → ℝ → ℂ)
-    (hg : ∀ j, Continuous (g j)) :
+    (_hg : ∀ j, Continuous (g j)) :
     (∫ y : Frequency d, ∏ j, g j (y j) ∂freqMeasure d 1) =
       ∏ j, ∫ t, g j t ∂circleInterval := by
   classical

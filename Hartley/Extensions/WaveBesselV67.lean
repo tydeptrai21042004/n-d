@@ -34,13 +34,19 @@ theorem besselJ_character_v67_candidate (x : ℝ) (k : ℤ) :
   · have E : (k.natAbs:ℤ)=k := Int.natAbs_of_nonneg hk
     simpa only [E] using H x k.natAbs
   · have E : -(k.natAbs:ℤ)=k := by omega
-    have E2 : 2*k=-((2*k.natAbs:ℕ):ℤ) := by push_cast; omega
-    rw [E2,exponential_diagonal_negative_v66_candidate]
-    push_cast
+    have C : ((2*k.natAbs:ℕ):ℤ)=2*(k.natAbs:ℤ) := by
+      push_cast <;> ring
+    have E2 : 2*k=-((2*k.natAbs:ℕ):ℤ) := by
+      calc
+        2*k = 2*(-(k.natAbs:ℤ)) := congrArg (fun a : ℤ => 2*a) E.symm
+        _ = -((2*k.natAbs:ℕ):ℤ) := by rw [C]; ring
+    rw [E2,exponential_diagonal_negative_v66_candidate,C]
     have H' := H (-x) k.natAbs
     simp only [Complex.ofReal_neg,neg_neg] at H'
     rw [H',show 2*(-x)=-(2*x) by ring,besselJ_argument_even_v67_candidate]
-    rw [← E,besselJ_even_order_v58_candidate]
+    have J := besselJ_even_order_v58_candidate (k.natAbs:ℤ) (2*x)
+    rw [E] at J
+    exact congrArg Complex.ofReal J.symm
 
 /-- Reduce a one-dimensional physical inverse transform to the normalized
 circle integral. -/
@@ -52,7 +58,7 @@ theorem inverseFourier_circle_v67_candidate (g : ℝ → ℂ) (hg : Continuous g
   have hF : Continuous F := by unfold F fourierKernel; fun_prop
   have E : (fun y : Frequency 1 => g (y 0) * fourierKernel (-(phase 1 (fun _ => k) y))) =
       fun y => F (y 0) := by
-    funext y; simp [F,phase,Fin.sum_univ_one,neg_mul]
+    funext y; simp [F,phase,neg_mul]
   rw [E,← integral_map (measurable_pi_apply (0:Fin 1)).aemeasurable hF.aestronglyMeasurable,
     freqMeasure_eval (0:Fin 1)]
 
@@ -65,7 +71,8 @@ theorem alternating_exponential_v67_candidate (x t : ℝ) :
   unfold fourierKernel
   congr 1
   apply Complex.ext <;> simp [Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im,
-    Real.cos_neg,Real.sin_neg] <;> ring
+    Real.cos_neg,Real.sin_neg,Complex.sin_ofReal_re]
+  all_goals ring
 
 /-- Circle coefficient of cos(2x sin θ) at even order. Both exponential
 signs have the same coefficient, so their arithmetic mean does as well. -/
@@ -98,16 +105,21 @@ theorem besselJ_cosine_circle_v67_candidate (x : ℝ) (k : ℤ) :
   letI : IsFiniteMeasure circleInterval := ⟨by rw [circleInterval_mass]; exact ENNReal.one_lt_top⟩
   have ia : Integrable (fun t => a t*w t) circleInterval := by
     apply Integrable.of_bound (ha.mul hw).aestronglyMeasurable 1
-    exact Filter.Eventually.of_forall (fun t => by simp [a,w,norm_mul,fourierKernel_norm])
+    exact Filter.Eventually.of_forall (fun t => by simp [a,w,fourierKernel_norm])
   have ib : Integrable (fun t => b t*w t) circleInterval := by
     apply Integrable.of_bound (hb.mul hw).aestronglyMeasurable 1
-    exact Filter.Eventually.of_forall (fun t => by simp [b,w,norm_mul,fourierKernel_norm])
+    exact Filter.Eventually.of_forall (fun t => by simp [b,w,fourierKernel_norm])
   have E : (fun t => (Real.cos (2*x*Real.sin t):ℂ)*w t) =
       fun t => ((a t*w t)+(b t*w t))/2 := by
     funext t
     have H : a t+b t = 2*(Real.cos (2*x*Real.sin t):ℂ) := by
-      apply Complex.ext <;> simp [a,b,fourierKernel,Complex.exp_re,Complex.exp_im,Complex.mul_re,
-        Complex.mul_im,Real.cos_neg,Real.sin_neg] <;> ring
+      have H0 (s : ℝ) : fourierKernel s + fourierKernel (-s) = (2*Real.cos s:ℝ) := by
+        apply Complex.ext <;> simp [fourierKernel,Complex.exp_re,Complex.exp_im,Complex.mul_re,
+          Complex.mul_im,Real.cos_neg,Real.sin_neg,Complex.cos_ofReal_re]
+        all_goals ring
+      change fourierKernel (2*x*Real.sin t) + fourierKernel (2*(-x)*Real.sin t) = _
+      rw [show 2*(-x)*Real.sin t = -(2*x*Real.sin t) by ring, H0]
+      push_cast <;> ring
     rw [← add_mul,H]; ring
   change (∫ t, (Real.cos (2*x*Real.sin t):ℂ)*w t ∂circleInterval) = _
   rw [E,integral_div,integral_add ia ib,A',B']
@@ -127,8 +139,9 @@ theorem halfAngle_circle_v67_candidate (g : ℝ → ℂ) (hg : Continuous g)
   have H2 := hp.intervalIntegral_add_eq (-Real.pi/2) 0
   rw [show -Real.pi/2+Real.pi=Real.pi/2 by ring,neg_add_cancel] at H1
   rw [show -Real.pi/2+Real.pi=Real.pi/2 by ring,zero_add] at H2
-  have H3 := intervalIntegral.integral_add_adjacent_intervals
-    (hg.intervalIntegrable (-Real.pi) 0) (hg.intervalIntegrable 0 Real.pi)
+  have hi1 : IntervalIntegrable g volume (-Real.pi) 0 := hg.intervalIntegrable _ _
+  have hi2 : IntervalIntegrable g volume 0 Real.pi := hg.intervalIntegrable _ _
+  have H3 := intervalIntegral.integral_add_adjacent_intervals hi1 hi2
   rw [← H3,← H1,← H2,show (-Real.pi)/2= -Real.pi/2 by ring]
   rw [two_smul]
 
@@ -137,7 +150,8 @@ because the order is even. -/
 theorem wave_halfAngle_coefficient_v67_candidate (x : ℝ) (k : ℤ) :
     inverseFourier 1 (fun y : Frequency 1 => (Real.cos (2*x*Real.sin (y 0/2)):ℂ)) (fun _ => k) =
       (besselJEven k (2*x):ℂ) := by
-  rw [inverseFourier_circle_v67_candidate _ (by fun_prop)]
+  rw [inverseFourier_circle_v67_candidate
+    (fun t : ℝ => (Real.cos (2*x*Real.sin (t/2)):ℂ)) (by fun_prop) k]
   let g : ℝ → ℂ := fun t => (Real.cos (2*x*Real.sin t):ℂ)*fourierKernel (-(2*(k:ℝ))*t)
   have hg : Continuous g := by unfold g fourierKernel; fun_prop
   have hp : Function.Periodic g Real.pi := by
