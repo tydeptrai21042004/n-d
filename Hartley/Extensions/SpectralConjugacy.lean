@@ -28,7 +28,11 @@ theorem hilbertTransport54_norm {d : ℕ} (h : ℝ) (hh : 0 < h)
     intro x
     have E := congrArg norm (hilbertTransport54_apply h hh B x)
     change ‖U (T x)‖ = ‖B (U x)‖ at E
-    simpa only [U.norm_map,E] using B.le_opNorm (U x)
+    rw [U.norm_map] at E
+    calc
+      ‖T x‖ = ‖B (U x)‖ := E
+      _ ≤ ‖B‖ * ‖U x‖ := B.le_opNorm (U x)
+      _ = ‖B‖ * ‖x‖ := by rw [U.norm_map]
   · apply B.opNorm_le_bound (norm_nonneg _)
     intro G
     have E := congrArg norm (hilbertTransport54_apply h hh B (U.symm G))
@@ -152,8 +156,12 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
       Lp.coeFn_smul z (S (U x)),physicalMultiplier53_ae h A (joint_continuous h hh K hK).measurable M hM hb (S (U x)),
       physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x),physical_ae_box_v41_candidate d h] with y h1 h2 h3 h4 hy
     change ((B (S (U x)) - z • S (U x)) : PhysicalL2 d h) y = (U x) y
-    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3,h4]
-    simp only [Pi.smul_apply,smul_eq_mul,C]
+    change (B (S (U x))) y = A y * (S (U x)) y at h3
+    change (S (U x)) y = C y * (U x) y at h4
+    rw [h1]; simp only [Pi.sub_apply]; rw [h2,h3]
+    simp only [Pi.smul_apply,smul_eq_mul]
+    rw [h4]
+    dsimp only [C]
     rw [← sub_mul,← mul_assoc,mul_inv_cancel₀ (hinv y hy),one_mul]
   · apply ContinuousLinearMap.ext
     intro x
@@ -173,6 +181,8 @@ theorem physical_resolvent_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     rw [hR]
     exact physicalMultiplier53_ae h C hc δ⁻¹ (by positivity) hcB (U x)
 
+set_option maxHeartbeats 1500000 in
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Spectral inclusion at every symbol value follows from approximate
  eigenvectors and the norm bound for any hypothetical bounded inverse. -/
 theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
@@ -201,13 +211,18 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     obtain ⟨v,hv⟩ := hu
     let R : CoefficientL2 d →L[ℂ] CoefficientL2 d := ↑(v⁻¹)
     let ε := (2*(‖R‖+1))⁻¹
-    have hε : 0 < ε := by dsimp [ε]; positivity
+    have hRn : 0 ≤ ‖R‖ := norm_nonneg R
+    have hp : 0 < 2 * (‖R‖ + 1) := by linarith
+    have hε : 0 < ε := inv_pos.mpr hp
     obtain ⟨G,hG,herr⟩ := physical_approx_eigen_v53_candidate h hh A (joint_continuous h hh K hK) M hM hb y hy ε hε
     let x := U.symm G
     have hx : x ≠ 0 := by intro E; apply hG; simpa [x] using congrArg U E
     have hres : ‖T x-A y • x‖ ≤ ε*‖x‖ := by
-      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hilbertTransport54_apply]
-      simpa [x,U.apply_symm_apply] using herr
+      have hTx : U (T x) = B (U x) := hilbertTransport54_apply h hh B x
+      have hxU : U x = G := U.apply_symm_apply G
+      rw [← U.norm_map (T x-A y • x),map_sub,map_smul,hTx,hxU]
+      rw [← U.norm_map x,hxU]
+      exact herr
     have hL : R*((algebraMap ℂ (CoefficientL2 d →L[ℂ] CoefficientL2 d)) (A y)-T) = 1 := by
       rw [← hv]; simp [R]
     have hI : R (A y • x-T x) = x := by
@@ -221,15 +236,17 @@ theorem physical_spectrum_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
           apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
           rw [norm_sub_rev]
           exact hres
+    have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
     have J : 1 ≤ ‖R‖*ε := by
       have Hle : (1 : ℝ)*‖x‖ ≤ (‖R‖*ε)*‖x‖ := by
-        simpa [mul_assoc] using hnorm
-      by_contra! Hlt
-      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt (norm_pos_iff.mpr hx))
-    dsimp [ε] at J
-    have hp : 0 < 2*(‖R‖+1) := by positivity
+        rw [one_mul,mul_assoc]
+        exact hnorm
+      by_contra H
+      have Hlt : ‖R‖*ε < 1 := lt_of_not_ge H
+      exact (not_lt_of_ge Hle) (mul_lt_mul_of_pos_right Hlt hxpos)
+    change 1 ≤ ‖R‖ * (2*(‖R‖+1))⁻¹ at J
     rw [← div_eq_mul_inv,le_div_iff₀ hp] at J
-    linarith [norm_nonneg R]
+    linarith
 
 /-- Actual physical sequences are recovered after weighted coefficient transport. -/
 theorem unweighted_weighted_v54_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)

@@ -224,7 +224,7 @@ theorem physicalMultiplier53_lower {d : ℕ} (h : ℝ) (hh : 0 < h)
   have H1 : ‖A y‖*‖G‖ ≤ ‖T G‖+‖T G-A y • G‖ := by
     rw [← norm_smul]
     calc
-      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1 <;> abel
+      ‖A y • G‖ = ‖T G-(T G-A y • G)‖ := by congr 1; abel
       _ ≤ _ := norm_sub_le _ _
   have H2 := T.le_opNorm G
   have H3 : ‖A y‖*‖G‖ ≤ (‖T‖+ε)*‖G‖ := by

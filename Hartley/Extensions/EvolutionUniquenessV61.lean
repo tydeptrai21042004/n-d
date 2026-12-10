@@ -16,7 +16,7 @@ theorem integrating_factor_derivative_v61_candidate (A : E →L[ℝ] E)
   have H := hasDerivAt_exp_smul_const (-A) t
   have J := H.clm_apply hu
   convert J using 1
-  simp [ContinuousLinearMap.mul_apply, map_neg]
+  simp [ContinuousLinearMap.mul_apply]
 
 /-- Inverse of the integrating factor, obtained within the bounded operator algebra. -/
 theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
@@ -28,7 +28,6 @@ theorem integrating_factor_inverse_v61_candidate (A : E →L[ℝ] E) (t : ℝ) :
   first
   | rw [← NormedSpace.exp_add_of_commute ℝ hc, hz, NormedSpace.exp_zero]
   | rw [← NormedSpace.exp_add_of_commute hc, hz, NormedSpace.exp_zero]
-  | exact?
 
 /-- Uniqueness on the closed nonnegative time axis, using derivatives
 within that axis (including the right derivative at zero). -/
@@ -41,7 +40,7 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
     have H := (hasDerivAt_exp_smul_const (-A) s).hasDerivWithinAt (s := Set.Ici (0:ℝ))
     have J := H.clm_apply (hu s hs)
     convert J using 1
-    simp [ContinuousLinearMap.mul_apply,map_neg]
+    simp [ContinuousLinearMap.mul_apply]
   have hw0 : w 0 = x := by simp [w,h0,NormedSpace.exp_zero]
   have hconst : w t = w 0 := by
     apply (convex_Ici (0:ℝ)).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ)
@@ -50,9 +49,11 @@ theorem boundedOrbit_unique_halfline_v64_candidate (A : E →L[ℝ] E) (x : E)
       have hU : UniqueDiffOn ℝ (Set.Ici (0:ℝ)) := by
         first | exact uniqueDiffOn_Ici | exact uniqueDiffOn_Ici _ | exact?
       have HD := (hw s hs).hasFDerivWithinAt.fderivWithin (hU s hs)
-      simpa using HD
+      rw [HD]
+      ext r
+      simp
     · exact ht
-    · exact le_rfl
+    · exact Set.mem_Ici.mpr (le_refl (0 : ℝ))
   have H := congrArg (fun z => NormedSpace.exp ℝ (t • A) z) (hconst.trans hw0)
   change NormedSpace.exp ℝ (t • A) (NormedSpace.exp ℝ (t • (-A)) (u t)) = _ at H
   rw [← ContinuousLinearMap.mul_apply, integrating_factor_inverse_v61_candidate] at H
@@ -76,7 +77,7 @@ theorem waveBlock_unique_v61_candidate (A : E →L[ℝ] E) (c : ℝ) (f g : E)
   · simp [hu0,hv0]
   · intro s hs
     rw [waveBlock_apply_v59_candidate]
-    first | exact (hu s hs).prod (hv s hs) | exact (hu s hs).prodMk (hv s hs)
+    exact (hu s hs).prodMk (hv s hs)
   · exact ht
 
 /-- A continuous linear intertwiner carries a bounded-generator solution to
@@ -103,12 +104,10 @@ theorem lattice_ae_eq_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     first
     | exact (Measure.ae_ennreal_smul_measure_iff hw).mp H
     | exact (Measure.ae_smul_measure_iff hw).mp H
-    | rw [Filter.EventuallyEq, ae_iff] at H ⊢
-      simpa only [Measure.smul_apply, smul_eq_mul, mul_eq_zero, hw, false_or] using H
   funext n
   exact (Measure.ae_count_iff.mp H') n
 
-abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
+noncomputable abbrev PhysicalLpV61 (d : ℕ) (h : ℝ) (p : ℝ≥0∞) := Lp ℂ p (latticeMeasure d h)
 
 theorem physicalLp_toLp_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (p : ℝ≥0∞) (f : Seq d) (hf : SeqMem h p f) :
@@ -127,9 +126,7 @@ theorem laplacian_add_v61_candidate {d : ℕ} (h : ℝ) (f g : Seq d) :
 theorem laplacian_smul_v61_candidate {d : ℕ} (h : ℝ) (c : ℂ) (f : Seq d) :
     laplacian h (c • f) = c • laplacian h f := by
   funext n
-  simp only [laplacian,Pi.smul_apply,smul_eq_mul]
-  rw [mul_left_comm c, Finset.mul_sum]
-  congr 1
+  simp only [laplacian,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
   ring
@@ -166,7 +163,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
   rw [← ht f] at H
   change eLpNorm (T f : Seq d) p _ ≤ _ at H
   have E (g : PhysicalLpV61 d h p) : ENNReal.ofReal ‖g‖ = seqNorm h p (g : Seq d) := by
-    first | rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm] | exact?
+    rw [seqNorm,← Lp.enorm_def,ofReal_norm_eq_enorm]
   have H' : ENNReal.ofReal ‖T f‖ ≤ ENNReal.ofReal (4*(d:ℝ)/h^2 * ‖f‖) := by
     rw [E (T f),ENNReal.ofReal_mul (by positivity), E f]
     exact H
@@ -175,6 +172,7 @@ noncomputable def physicalLaplacianV61 {d : ℕ} (h : ℝ) (hh : 0 < h)
 theorem physicalLaplacian_apply_v61_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : PhysicalLpV61 d h p) :
     (physicalLaplacianV61 h hh p f : Seq d) = laplacian h (f : Seq d) := by
-  exact physicalLp_toLp_apply_v61_candidate h hh p _ _
+  exact physicalLp_toLp_apply_v61_candidate h hh p _
+    (laplacian_lp_mem_candidate h hh p Fact.out (f : Seq d) (Lp.memLp f))
 
 end Hartley
