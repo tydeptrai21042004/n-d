@@ -166,5 +166,21 @@
       "  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate] <;> rfl",
       "  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate]\n  rfl"
     ]
+  ],
+  "Hartley/Extensions/LaplacianReflection.lean": [
+    [
+      "      show basisVec j + -n = -n+basisVec j by abel]",
+      "      show basisVec j - n = -n+basisVec j by abel]"
+    ]
+  ],
+  "Hartley/Extensions/PDEHilbertComplete.lean": [
+    [
+      "    · intro y; simp [H.1.2.2,waveCosSymbol]",
+      "    · intro y\n      simp only [H.1.2.2, waveCosSymbol, Complex.ofReal_im]"
+    ],
+    [
+      "    · intro y; by_cases E : omega h y = 0 <;> simp [H.2.2.2,waveSinSymbol,E]",
+      "    · intro y\n      by_cases E : omega h y = 0\n      · simp only [H.2.2.2, waveSinSymbol, if_pos E, Complex.ofReal_im]\n      · simp only [H.2.2.2, waveSinSymbol, if_neg E, Complex.ofReal_im]"
+    ]
   ]
 }

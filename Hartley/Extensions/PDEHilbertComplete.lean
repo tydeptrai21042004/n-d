@@ -148,9 +148,13 @@ theorem waveKernel_real_v49_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc :
   constructor
   · apply real_even_symbol_kernel_real_v49_candidate h hh _ H.1.1
     · intro y; rw [H.1.2.2,wave_cos_symbol_even]
-    · intro y; simp [H.1.2.2,waveCosSymbol]
+    · intro y
+      simp only [H.1.2.2, waveCosSymbol, Complex.ofReal_im]
   · apply real_even_symbol_kernel_real_v49_candidate h hh _ H.2.1
     · intro y; rw [H.2.2.2,wave_sin_symbol_even]
-    · intro y; by_cases E : omega h y = 0 <;> simp [H.2.2.2,waveSinSymbol,E]
+    · intro y
+      by_cases E : omega h y = 0
+      · simp only [H.2.2.2, waveSinSymbol, if_pos E, Complex.ofReal_im]
+      · simp only [H.2.2.2, waveSinSymbol, if_neg E, Complex.ofReal_im]
 
 end Hartley

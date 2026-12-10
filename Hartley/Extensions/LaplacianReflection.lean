@@ -13,7 +13,7 @@ theorem laplacian_reflection_v47_candidate {d : ℕ} (h : ℝ) (f : Seq d) :
   apply Finset.sum_congr rfl
   intro j hj
   rw [show -basisVec j + -n = -n-basisVec j by abel,
-      show basisVec j + -n = -n+basisVec j by abel]
+      show basisVec j - n = -n+basisVec j by abel]
   ring
 
 /-- The joint Hartley transform diagonalizes the actual l1 Laplacian.

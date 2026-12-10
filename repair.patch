@@ -1,22 +1,31 @@
-diff --git a/Hartley/Extensions/WaveSeries.lean b/Hartley/Extensions/WaveSeries.lean
---- a/Hartley/Extensions/WaveSeries.lean
-+++ b/Hartley/Extensions/WaveSeries.lean
-@@ -31,7 +31,8 @@
-       rw [waveAPower,physicalL1_norm_candidate]
-       rw [show -laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k)) =
-         fun n => (-1:ℂ)*laplacian h (physicalL1Sequence h (waveAPower h hh k)) n by ext n; simp]
--      simp [seqNorm_scalar]
-+      rw [seqNorm_scalar]
-+      simp
-     rw [← E] at H
-     have B := (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hM (norm_nonneg _))).mp H
-     rw [pow_succ']
-@@ -139,7 +140,7 @@
-     rw [← Complex.ofReal_tsum,Real.cos_eq_tsum]
-     congr 1
-     apply tsum_congr; intro k
--    rw [hx]; simp <;> ring
-+    rw [hx]; simp; ring
-   · by_cases ho : omega h y = 0
-     · rw [waveSinSymbol,if_pos ho,tsum_eq_single 0]
-       · simp
+diff --git a/Hartley/Extensions/LaplacianReflection.lean b/Hartley/Extensions/LaplacianReflection.lean
+--- a/Hartley/Extensions/LaplacianReflection.lean
++++ b/Hartley/Extensions/LaplacianReflection.lean
+@@ -13,7 +13,7 @@
+   apply Finset.sum_congr rfl
+   intro j hj
+   rw [show -basisVec j + -n = -n-basisVec j by abel,
+-      show basisVec j + -n = -n+basisVec j by abel]
++      show basisVec j - n = -n+basisVec j by abel]
+   ring
+ 
+ /-- The joint Hartley transform diagonalizes the actual l1 Laplacian.
+diff --git a/Hartley/Extensions/PDEHilbertComplete.lean b/Hartley/Extensions/PDEHilbertComplete.lean
+--- a/Hartley/Extensions/PDEHilbertComplete.lean
++++ b/Hartley/Extensions/PDEHilbertComplete.lean
+@@ -148,9 +148,13 @@
+   constructor
+   · apply real_even_symbol_kernel_real_v49_candidate h hh _ H.1.1
+     · intro y; rw [H.1.2.2,wave_cos_symbol_even]
+-    · intro y; simp [H.1.2.2,waveCosSymbol]
++    · intro y
++      simp only [H.1.2.2, waveCosSymbol, Complex.ofReal_im]
+   · apply real_even_symbol_kernel_real_v49_candidate h hh _ H.2.1
+     · intro y; rw [H.2.2.2,wave_sin_symbol_even]
+-    · intro y; by_cases E : omega h y = 0 <;> simp [H.2.2.2,waveSinSymbol,E]
++    · intro y
++      by_cases E : omega h y = 0
++      · simp only [H.2.2.2, waveSinSymbol, if_pos E, Complex.ofReal_im]
++      · simp only [H.2.2.2, waveSinSymbol, if_neg E, Complex.ofReal_im]
+ 
+ end Hartley
