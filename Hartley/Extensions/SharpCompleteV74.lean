@@ -37,7 +37,7 @@ theorem mixed_equality_iff_v74_candidate {d : ℕ} (h : ℝ) (hh : 0 < h)
     refine ⟨m,c,mul_ne_zero hz (Finsupp.mem_support_iff.mp hm),?_⟩
     funext n
     by_cases hn : n=m
-    · subst n; simp [c,delta,hz]; field_simp [hz]
+    · subst n; simp [c,delta]; field_simp [hz]
     · have hzero : f n = 0 := Finsupp.notMem_support_iff.mp (fun H => hn (unique n H))
       simp [delta,hn,hzero]
   · rintro ⟨m,c,hc,E⟩
@@ -97,7 +97,7 @@ theorem original_norm_not_submul_v74_candidate (d : ℕ) (hd : 0 < d) (h : ℝ) 
     have H : (Finset.univ.filter (fun j : Fin d => m j ≠ 0 ∧ k j ≠ 0 ∧ m j+k j ≠ 0)) = Finset.univ := by
       ext j; simp [m,k]
     rw [H,Finset.card_univ,Fintype.card_fin,one_mul]
-    first | exact one_lt_pow₀ (by norm_num : (1:ℝ≥0∞) < 2) (Nat.ne_of_gt hd) | exact?
+    exact one_lt_pow₀ (by norm_num : (1:ℝ≥0∞) < 2) (Nat.ne_of_gt hd)
 
 theorem sharpAllWithDefect_v74_candidate : Targets.SharpAllV74 ∧
     (∀ (d : ℕ) (h : ℝ), 0 < d → 0 < h → ∃ f g : Seq d, SeqMem h 1 f ∧ SeqMem h 1 g ∧

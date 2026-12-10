@@ -50,7 +50,10 @@ theorem tensor_delta_zero_v75_candidate {d : ℕ} (h : ℝ) :
       · intro E; have J := congrArg (flip j) E
         rw [flip_involutive j n,show flip j (0:Lattice d) = 0 by funext k; simp [flip]] at J
         exact J
-      · intro E; simp [E,flip]
+      · intro E
+        subst n
+        funext k
+        simp [flip]
     simp only [delta,H]
   have fold (l : List (Fin d)) : l.foldl (fun g j => mix (flip j) g) (delta h (0:Lattice d)) = delta h 0 := by
     induction l with
