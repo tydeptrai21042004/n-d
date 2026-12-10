@@ -1,24 +1,11 @@
-Hartley repair for commit ce461b8a47084fd3e55c6020832b42d2c9a797f1
-Upload the six Lean source files and the updated edits.json to the repository,
-preserving relative paths. repair.patch is an alternative for the latest
-reconstructed pre-repair source; do not apply it after copying the files.
-The cumulative edits.json accepts the recorded baseline or final source for
-the changed files; for intermediate versions, use the full files or patch.
-Fixes all eight reported source error locations and nine distinct warning
-locations; also proactively replaces two unavailable derivative API calls in
-WaveOrbitV65. Local heartbeat limits raised only for laplacian_spectral_core.
-No theorem hypotheses or conclusions weakened; one unused existential binder
-renamed. No new sorry/admit/axioms, no linter disabled.
+Hartley repair for 4c7f6f4 (Lean 4.24.0)
 
-Static checks passed: integration 172/172, coverage 34 items (31 results),
-audit generation 1368 candidates, theorem header comparison, patch application,
-guard idempotency, V53–55 1044, V56–60 1226, V75 6396 numerical checks.
-Lean and Lake unavailable locally: no kernel compilation or axiom certification.
+Upload the files at their existing paths. This patch targets the reconstructed 4c7f6f4 source, not an older checkout. The guarded edits for the three changed modules start from that revision; other entries retain earlier repairs.
 
-In existing Colab runtime:
-  cd /content/n-d
-  git pull --ff-only origin main
-  export PATH="$HOME/.elan/bin:$PATH"
-  RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
-Keep .lake and existing dependencies. The current log confirms 143/172 local
-modules; three fail and 26 remain blocked.
+Changes: EvolutionUniquenessV61, SpectralLocalization, SpectralConjugacy. Local elaboration limits increased only for the spectrum theorem. No theorem conclusions weakened, no proof placeholders or linter suppression.
+
+Run in existing checkout:
+export PATH="$HOME/.elan/bin:$PATH"
+RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
+
+Static checks only; Lean kernel compilation must be confirmed on the pinned toolchain.
