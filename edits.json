@@ -147,6 +147,14 @@
     [
       "∧ fourier h (waveSinKernel h c t) = waveSinSymbol h c t) := by",
       "∧ fourier h (waveSinKernel (d:=d) h c t) = waveSinSymbol h c t) := by"
+    ],
+    [
+      "      simp [seqNorm_scalar]\n",
+      "      rw [seqNorm_scalar]\n      simp\n"
+    ],
+    [
+      "    rw [hx]; simp <;> ring\n",
+      "    rw [hx]; simp; ring\n"
     ]
   ],
   "Hartley/Extensions/FourierAlgebraComplete.lean": [

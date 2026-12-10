@@ -1,115 +1,22 @@
-diff --git a/Hartley/Extensions/HeatStrictPositive.lean b/Hartley/Extensions/HeatStrictPositive.lean
---- a/Hartley/Extensions/HeatStrictPositive.lean
-+++ b/Hartley/Extensions/HeatStrictPositive.lean
-@@ -29,7 +29,9 @@
-     rw [H'] at H
-     exact H.summable
-   have H : a x ≤ ∑' m, a m := by
--    simpa using Sa.sum_le_tsum ({x} : Finset (Lattice d)) (fun m _ => mul_nonneg (hfn m).1 (hgn _).1)
-+    have Hs : (∑ m ∈ ({x} : Finset (Lattice d)), a m) ≤ ∑' m, a m :=
-+      Sa.sum_le_tsum _ (fun m _ => mul_nonneg (hfn m).1 (hgn (x+y-m)).1)
-+    simpa only [Finset.sum_singleton] using Hs
-   have hp : 0 < a x := by
-     dsimp [a]; rw [show x+y-x=y by abel]; exact mul_pos hx hy
-   unfold convF
-@@ -83,10 +85,16 @@
-   | zero => simpa using hn
-   | succ z ih =>
-     have T := heatReach_step_v46_candidate h hh _ _ ih H.1
--    convert T using 1 <;> simp [add_zsmul] <;> abel
-+    convert T using 1
-+    funext i
-+    simp [zsmul_eq_mul]
-+    ring
-   | pred z ih =>
-     have T := heatReach_step_v46_candidate h hh _ _ ih H.2
--    convert T using 1 <;> simp [sub_zsmul] <;> abel
-+    convert T using 1
-+    funext i
-+    simp [zsmul_eq_mul]
-+    ring
- 
- /-- The coordinate basis spans the entire lattice, including dimension zero. -/
- theorem heatReach_all_v46_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (n : Lattice d) : heatReach h hh n := by
-@@ -99,7 +107,7 @@
-       exact heatReach_coord_v46_candidate h hh _ j ih (n j)
-   have E : (∑ j : Fin d, n j • basisVec j) = n := by
-     funext k
--    simp [Finset.sum_apply,Pi.smul_apply,basisVec,zsmul_eq_mul,smul_eq_mul]
-+    simp [Finset.sum_apply,basisVec,zsmul_eq_mul]
-   rw [← E]
-   exact H Finset.univ
- 
 diff --git a/Hartley/Extensions/WaveSeries.lean b/Hartley/Extensions/WaveSeries.lean
 --- a/Hartley/Extensions/WaveSeries.lean
 +++ b/Hartley/Extensions/WaveSeries.lean
-@@ -27,7 +27,7 @@
-     have H := laplacian_lp_bound_candidate h hh 1 le_rfl (physicalL1Sequence h (waveAPower (d:=d) h hh k))
-     rw [physicalL1Sequence_norm_candidate h hh,← ENNReal.ofReal_mul hM] at H
-     have E : ENNReal.ofReal ‖waveAPower (d:=d) h hh (k+1)‖ =
--        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower h hh k))) := by
-+        seqNorm h 1 (laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k))) := by
+@@ -31,7 +31,8 @@
        rw [waveAPower,physicalL1_norm_candidate]
        rw [show -laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k)) =
          fun n => (-1:ℂ)*laplacian h (physicalL1Sequence h (waveAPower h hh k)) n by ext n; simp]
-@@ -62,7 +62,7 @@
- 
- noncomputable def waveBeta (d : ℕ) (h c : ℝ) : ℝ := 2*c*Real.sqrt d/h
- 
--theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (hh : 0 < h) :
-+theorem waveBeta_sq_v47_candidate (d : ℕ) (h c : ℝ) (_hh : 0 < h) :
-     waveBeta d h c ^ 2 = c^2 * (4*(d:ℝ)/h^2) := by
-   unfold waveBeta
-   rw [div_pow,mul_pow,mul_pow,Real.sq_sqrt (by positivity : (0:ℝ) ≤ d)]
-@@ -96,7 +96,8 @@
-     _ = ((β*t)^(2*k+j)/(Nat.factorial (2*k+j):ℝ))/β^j := by
-       rw [show (c*t)^(2*k)*t^j/(Nat.factorial (2*k+j):ℝ)*(4*(d:ℝ)/h^2)^k =
-         ((c*t)^(2*k)*(4*(d:ℝ)/h^2)^k)*t^j/(Nat.factorial (2*k+j):ℝ) by ring,H,pow_add,mul_pow β t]
--      field_simp [hb.ne',hfac] <;> ring
-+      field_simp [hb.ne',hfac]
-+      ring
- 
- /-- Both the summability and the norm estimate follow from a HasSum of the
- majorant. No convergence assumption is added to the manuscript targets. -/
-@@ -149,7 +150,8 @@
-       apply tsum_congr; intro k
-       rw [pow_succ x (2*k),hx,pow_one]
-       change _ = (-1:ℝ)^k*((c*t)^(2*k)*(omega h y)^k*(c*t*Real.sqrt (omega h y)))/_ / _
--      field_simp [hz] <;> ring
-+      apply (eq_div_iff hz).mpr
-+      ring
- 
- /-- The actual inverse Fourier kernels are the two constructed l1 series. -/
- theorem waveKernel_bridge_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc : 0 < c) (ht : 0 ≤ t) (hd : 0 < d) :
-@@ -164,8 +166,8 @@
-     by rw [waveSinKernel,← Fs,inverseFourier_absolute_candidate h hh _ (physicalL1Sequence_mem_candidate h hh _)]⟩
- 
- theorem waveKernel_properties_v47_candidate {d : ℕ} (h c t : ℝ) (hh : 0 < h) (hc : 0 < c) (ht : 0 ≤ t) (hd : 0 < d) :
--    (SeqMem h 1 (waveCosKernel (d:=d) h c t) ∧ seqNorm h 1 (waveCosKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.cosh (waveBeta d h c*t)) ∧ fourier h (waveCosKernel h c t) = waveCosSymbol h c t) ∧
--    (SeqMem h 1 (waveSinKernel (d:=d) h c t) ∧ seqNorm h 1 (waveSinKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.sinh (waveBeta d h c*t)/waveBeta d h c) ∧ fourier h (waveSinKernel h c t) = waveSinSymbol h c t) := by
-+    (SeqMem h 1 (waveCosKernel (d:=d) h c t) ∧ seqNorm h 1 (waveCosKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.cosh (waveBeta d h c*t)) ∧ fourier h (waveCosKernel (d:=d) h c t) = waveCosSymbol h c t) ∧
-+    (SeqMem h 1 (waveSinKernel (d:=d) h c t) ∧ seqNorm h 1 (waveSinKernel (d:=d) h c t) ≤ ENNReal.ofReal (Real.sinh (waveBeta d h c*t)/waveBeta d h c) ∧ fourier h (waveSinKernel (d:=d) h c t) = waveSinSymbol h c t) := by
-   have H := waveSeries_bounds_v47_candidate (d:=d) h c t hh hc ht hd
-   obtain ⟨Ec,Es⟩ := waveKernel_bridge_v47_candidate (d:=d) h c t hh hc ht hd
-   rw [Ec,Es]
-diff --git a/Hartley/Extensions/FourierAlgebraComplete.lean b/Hartley/Extensions/FourierAlgebraComplete.lean
---- a/Hartley/Extensions/FourierAlgebraComplete.lean
-+++ b/Hartley/Extensions/FourierAlgebraComplete.lean
-@@ -61,13 +61,15 @@
-   ext z
-   change fourier h (physicalL1Sequence h (x+y)) z.val = _
-   rw [physicalL1_add_v48_candidate,fourier_add_absolute_candidate h hh _ _
--    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)] <;> rfl
-+    (physicalL1Sequence_mem_candidate h hh x) (physicalL1Sequence_mem_candidate h hh y)]
-+  rfl
- 
- theorem physicalFourier_smul_v48_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (c : ℂ) (x : FourierL1Carrier d) :
-     physicalFourierContinuous h hh (c • x) = c • physicalFourierContinuous h hh x := by
-   ext z
-   change fourier h (physicalL1Sequence h (c • x)) z.val = _
--  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate] <;> rfl
-+  rw [physicalL1_smul_v48_candidate,fourier_smul_v36_candidate]
-+  rfl
- 
- theorem physicalFourier_injective_v48_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
-     Function.Injective (physicalFourierContinuous (d:=d) h hh) := by
+-      simp [seqNorm_scalar]
++      rw [seqNorm_scalar]
++      simp
+     rw [← E] at H
+     have B := (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hM (norm_nonneg _))).mp H
+     rw [pow_succ']
+@@ -139,7 +140,7 @@
+     rw [← Complex.ofReal_tsum,Real.cos_eq_tsum]
+     congr 1
+     apply tsum_congr; intro k
+-    rw [hx]; simp <;> ring
++    rw [hx]; simp; ring
+   · by_cases ho : omega h y = 0
+     · rw [waveSinSymbol,if_pos ho,tsum_eq_single 0]
+       · simp

@@ -31,7 +31,8 @@ theorem waveAPower_norm_v47_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (k : ℕ)
       rw [waveAPower,physicalL1_norm_candidate]
       rw [show -laplacian h (physicalL1Sequence h (waveAPower (d:=d) h hh k)) =
         fun n => (-1:ℂ)*laplacian h (physicalL1Sequence h (waveAPower h hh k)) n by ext n; simp]
-      simp [seqNorm_scalar]
+      rw [seqNorm_scalar]
+      simp
     rw [← E] at H
     have B := (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hM (norm_nonneg _))).mp H
     rw [pow_succ']
@@ -139,7 +140,7 @@ theorem wave_scalar_series_v47_candidate {d : ℕ} (h c t : ℝ) (hc : 0 < c) (y
     rw [← Complex.ofReal_tsum,Real.cos_eq_tsum]
     congr 1
     apply tsum_congr; intro k
-    rw [hx]; simp <;> ring
+    rw [hx]; simp; ring
   · by_cases ho : omega h y = 0
     · rw [waveSinSymbol,if_pos ho,tsum_eq_single 0]
       · simp
