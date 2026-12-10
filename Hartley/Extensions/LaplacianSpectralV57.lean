@@ -12,7 +12,9 @@ theorem generator_even_v57_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
   have hm := latticeGenerator_mem_v50_candidate (d:=d) h hh
   apply fourier_absolute_injective_candidate h hh _ _ (seqMem_reflect h hh 1 one_ne_zero _ hm) hm
   funext y
-  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]
+  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]
+  change -(omega h (-y):ℂ) = -(omega h y:ℂ)
+  rw [omega_even]
 
 /-- Use the negative generator as the Hartley convolution kernel; it has
 exactly the nonnegative real Laplacian symbol. -/

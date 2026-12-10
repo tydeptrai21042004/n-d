@@ -24,19 +24,25 @@ theorem convF_finite_delta_sum_v50_candidate {d : ℕ} {J : Type*} (h : ℝ) (hh
   rw [tsum_eq_single (v j)]
   · simp only [delta, eq_self, if_true]
     have hz : (h:ℂ)^d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hh.ne')
-    field_simp [hz] <;> ring
+    field_simp [hz]
   · intro m hm; simp [delta,hm]
 
 /-- The generator is an explicitly supported convolution kernel. -/
 noncomputable def latticeGenerator {d : ℕ} (h : ℝ) : Seq d :=
-  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0)
+  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, (delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0))
 
 theorem latticeGenerator_mem_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     SeqMem h 1 (latticeGenerator (d:=d) h) := by
-  unfold latticeGenerator
-  exact ((fourier_finset_sum_v36_candidate h hh Finset.univ _ (fun j _ =>
-    ((delta_shift_mem_candidate h hh (basisVec j)).add (delta_shift_mem_candidate h hh (-basisVec j))).sub
-    ((delta_mem_one h hh).const_smul (2:ℂ))) 0).1).const_smul _
+  let u : Fin d → Seq d := fun j =>
+    delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0
+  have hu (j : Fin d) : SeqMem h 1 (u j) := by
+    exact ((delta_shift_mem_candidate h hh (basisVec j)).add
+      (delta_shift_mem_candidate h hh (-basisVec j))).sub
+      ((delta_mem_one (d:=d) h hh).const_smul (2:ℂ))
+  have hs : SeqMem h 1 (∑ j : Fin d, u j) :=
+    (fourier_finset_sum_v36_candidate h hh Finset.univ u
+      (fun j _ => hu j) (0 : Frequency d)).1
+  exact hs.const_smul ((h:ℂ)⁻¹^2)
 
 /-- Three terms per coordinate, with the repeated origin kept as a separate
 term; finite superposition is valid even when the second input is in lp∞. -/
@@ -48,19 +54,24 @@ theorem latticeGenerator_conv_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f 
   have E : latticeGenerator (d:=d) h = ∑ j ∈ (Finset.univ : Finset (Fin d × Fin 3)), a j • delta h (v j) := by
     funext n
     rw [Fintype.sum_prod_type]
-    simp only [latticeGenerator,Pi.smul_apply,smul_eq_mul,Finset.sum_apply,Pi.add_apply,Pi.sub_apply,Finset.mul_sum]
+    simp only [latticeGenerator,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,
+      Pi.add_apply,Pi.sub_apply]
+    rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j hj
     rw [Fin.sum_univ_three]
-    simp [v,a] <;> ring
+    simp [v,a]
+    ring
   rw [E,convF_finite_delta_sum_v50_candidate h hh _ v a f]
   funext n
   rw [Fintype.sum_prod_type]
-  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
+  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+  rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
   rw [Fin.sum_univ_three]
-  simp [v,a,sub_neg_eq_add] <;> ring
+  simp [v,a,sub_neg_eq_add]
+  ring
 
 theorem latticeGenerator_symbol_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) :
     fourier h (latticeGenerator (d:=d) h) = fun y => -(omega h y:ℂ) := by
@@ -87,7 +98,9 @@ theorem laplacian_Joint_L2_v50_candidate {d : ℕ} (h : ℝ) (hh : 0 < h) (f : S
   have he : reflect (latticeGenerator (d:=d) h) = latticeGenerator h := by
     apply fourier_absolute_injective_candidate h hh _ _ (seqMem_reflect h hh 1 one_ne_zero _ hm) hm
     funext y
-    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]
+    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]
+    change -(omega h (-y):ℂ) = -(omega h y:ℂ)
+    rw [omega_even]
   rw [← latticeGenerator_conv_v50_candidate h hh f,convF_comm_series h (latticeGenerator h) f]
   have H := even_kernel_joint_L2_v49_candidate h hh f (latticeGenerator h) hf hm he
   simpa only [latticeGenerator_symbol_v50_candidate h hh] using H

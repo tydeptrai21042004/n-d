@@ -1,25 +1,32 @@
-Hartley repair for commit e688f637a02986d2d8d946ff0d4d46d97cb0b1de
+Hartley repair for commit bbac011f003ec6e818a0df36117134021182f66f
 
-Upload the two Hartley/Extensions/*.lean files and edits.json preserving paths.
-repair.patch is an alternative to copying the two Lean files, not an additional
-patch to apply afterwards. README.txt is informational.
+Upload the two Hartley/Extensions/*.lean files and edits.json to the existing
+repository preserving paths. repair.patch is an alternative to copying the
+Lean files; README.txt documents the repair. Do not apply the patch twice.
 
-Fixes: LaplacianReflection line 16 matches subtraction rather than an
-addition of a negative; PDEHilbertComplete lines 151 and 154 restrict simp to
-real-to-complex imaginary-part reduction, with explicit sine zero/nonzero cases.
-All mathematical theorem statements, imports, and linter settings are unchanged.
+Changes:
+- LaplacianHilbert: remove unreachable ring after field_simp; delimit the
+  entire three-point summand of latticeGenerator; explicitly type the finite
+  family and its l1 membership; separate scalar distribution from simplification
+  in both finite-product-sum calculations; beta-reduce the Fourier symbol
+  before rewriting omega_even.
+- LaplacianSpectralV57: proactively repair the same omega_even rewrite.
+All public theorem signatures in both edited modules are unchanged. The generator
+body is corrected to express the intended three-point stencil per coordinate.
+No explicit proof placeholders added and no linter disabled.
 
-Validation: original archive plus six previous repair ZIPs reconstructed;
-25045 source lines before repair match supplied build log. Guarded application
-changed exactly two files; second application changed none. Root integration
-172/172, static coverage 34 items (31 results and 3 definitions), 1368 audit
-candidates, V46/47 3075/3075 and V75 6396/6396 numerical diagnostics passed.
-No new proof placeholders. Lean and Lake unavailable in editing environment:
-new proof elaboration and kernel compilation remain unverified. The supplied
-log confirms 135/172 compiled, two failed, 35 blocked, zero warnings.
+Validation: reconstructed previous source contains 25049 Lean lines as in
+supplied log. 172/172 integrated modules, 34 tracked items, 31 result candidates,
+1368 theorem candidates. V50 1458/1458, V46/47 3075/3075, V75 6396/6396
+numerical checks passed. Guarded patch application (2 files then 0), forward
+and reverse patch applicability passed. Lean/Lake unavailable locally;
+these are proposed source repairs, not kernel-certified proofs. Latest user
+log confirms 137/172 modules compiled, one failed, 34 blocked. The reported
+'sorry' warning occurs during elaboration of invalid source; no explicit
+sorry is present in the repaired source (static coverage check).
 
-Resume in the existing Colab checkout:
+Resume with existing cache:
   cd /content/n-d
   git pull --ff-only origin main
   export PATH="$HOME/.elan/bin:$PATH"
-  lake build +Hartley.Extensions.LaplacianReflection +Hartley.Extensions.PDEHilbertComplete && RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh
+  lake build +Hartley.Extensions.LaplacianHilbert && RUN_REGRESSIONS=0 FETCH_CACHE=0 bash scripts/verify.sh

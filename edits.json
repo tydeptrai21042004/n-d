@@ -182,5 +182,37 @@
       "    · intro y; by_cases E : omega h y = 0 <;> simp [H.2.2.2,waveSinSymbol,E]",
       "    · intro y\n      by_cases E : omega h y = 0\n      · simp only [H.2.2.2, waveSinSymbol, if_pos E, Complex.ofReal_im]\n      · simp only [H.2.2.2, waveSinSymbol, if_neg E, Complex.ofReal_im]"
     ]
+  ],
+  "Hartley/Extensions/LaplacianHilbert.lean": [
+    [
+      "    field_simp [hz] <;> ring\n",
+      "    field_simp [hz]\n"
+    ],
+    [
+      "  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0)",
+      "  ((h:ℂ)⁻¹^2) • (∑ j : Fin d, (delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0))"
+    ],
+    [
+      "  unfold latticeGenerator\n  exact ((fourier_finset_sum_v36_candidate h hh Finset.univ _ (fun j _ =>\n    ((delta_shift_mem_candidate h hh (basisVec j)).add (delta_shift_mem_candidate h hh (-basisVec j))).sub\n    ((delta_mem_one h hh).const_smul (2:ℂ))) 0).1).const_smul _",
+      "  let u : Fin d → Seq d := fun j =>\n    delta h (basisVec j) + delta h (-basisVec j) - (2:ℂ) • delta h 0\n  have hu (j : Fin d) : SeqMem h 1 (u j) := by\n    exact ((delta_shift_mem_candidate h hh (basisVec j)).add\n      (delta_shift_mem_candidate h hh (-basisVec j))).sub\n      ((delta_mem_one (d:=d) h hh).const_smul (2:ℂ))\n  have hs : SeqMem h 1 (∑ j : Fin d, u j) :=\n    (fourier_finset_sum_v36_candidate h hh Finset.univ u\n      (fun j _ => hu j) (0 : Frequency d)).1\n  exact hs.const_smul ((h:ℂ)⁻¹^2)"
+    ],
+    [
+      "    simp only [latticeGenerator,Pi.smul_apply,smul_eq_mul,Finset.sum_apply,Pi.add_apply,Pi.sub_apply,Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro j hj\n    rw [Fin.sum_univ_three]\n    simp [v,a] <;> ring",
+      "    simp only [latticeGenerator,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,\n      Pi.add_apply,Pi.sub_apply]\n    rw [Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro j hj\n    rw [Fin.sum_univ_three]\n    simp [v,a]\n    ring"
+    ],
+    [
+      "  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]\n  apply Finset.sum_congr rfl\n  intro j hj\n  rw [Fin.sum_univ_three]\n  simp [v,a,sub_neg_eq_add] <;> ring",
+      "  simp only [laplacian,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]\n  rw [Finset.mul_sum]\n  apply Finset.sum_congr rfl\n  intro j hj\n  rw [Fin.sum_univ_three]\n  simp [v,a,sub_neg_eq_add]\n  ring"
+    ],
+    [
+      "    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]",
+      "    rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]\n    change -(omega h (-y):ℂ) = -(omega h y:ℂ)\n    rw [omega_even]"
+    ]
+  ],
+  "Hartley/Extensions/LaplacianSpectralV57.lean": [
+    [
+      "  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh,omega_even]",
+      "  rw [fourier_reflect,latticeGenerator_symbol_v50_candidate h hh]\n  change -(omega h (-y):ℂ) = -(omega h y:ℂ)\n  rw [omega_even]"
+    ]
   ]
 }
